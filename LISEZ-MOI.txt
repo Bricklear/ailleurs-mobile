@@ -1,3 +1,6 @@
+AILLEURS. MOBILE 1.1.0 / RC16.24
+Atelier et Chansons distincts, dossiers repliés au démarrage, recherche, idées audio en premier, annotations et accords dans les idées, scènes et paroles masquées sans suppression. Les nouvelles prises peuvent être enregistrées dans une fiche idée existante ou dans Idées libres. Le mobile reste lecteur de la bibliothèque Mac et émetteur de prises WAV : création/classement des fiches et déplacement des fichiers existants restent sur Mac. Aucun changement OAuth, stockage local ou protocole Drive. Cache PWA 110. Tests réels Android/iPad et OAuth non effectués.
+
 AILLEURS. MOBILE V1.0 — CANDIDATE
 Android et iPad : une application web installable (PWA), sans App Store.
 
