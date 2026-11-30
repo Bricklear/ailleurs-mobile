@@ -1,3 +1,5 @@
+MOBILE 1.2.8 / RC16.34 : affichage des fiches audio importées dans l’Atelier sur Mac, libellé Idées non classées pour la capture mobile sans fiche. Dépôt WAV dans la bibliothèque réservé au Mac. Protocole Drive inchangé.
+
 MOBILE 1.2.7 / RC16.33 : les noms et catégories des idées audio des chansons sont lus depuis la bibliothèque Mac ; plusieurs idées par chanson restent prises en charge. Classification et glisser-déposer réservés au Mac. Aucun changement de capture ni de protocole Drive.
 
 MOBILE 1.2.6 / RC16.32 : alignement version Mac. Correctif de capture native exclusivement Mac ; aucun changement de l’enregistrement web ou du protocole Drive.
