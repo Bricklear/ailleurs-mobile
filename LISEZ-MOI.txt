@@ -1,3 +1,5 @@
+MOBILE 1.2.2 / RC16.28 : lecture des scènes au niveau source, gain du clip Mac appliqué, normalisation supprimée. Gain ajustable localement pendant la session mobile, sans écraser le mixage enregistré sur le Mac. Anciennes corrections converties en gain fixe. Tests réels iPad/Android et Drive non effectués.
+
 MOBILE 1.2.1 / RC16.27 : TRACK BACK remplace TRACK KEY en position 4, couleur et sources inchangées.
 
 AILLEURS. MOBILE 1.2.0 / RC16.25
