@@ -1,3 +1,5 @@
+MOBILE 1.2.1 / RC16.27 : TRACK BACK remplace TRACK KEY en position 4, couleur et sources inchangées.
+
 AILLEURS. MOBILE 1.2.0 / RC16.25
 Six pistes fixes : TRACK RYTHM1, TRACK RYTHM2, TRACK BASS, TRACK KEY, TRACK VOX, TRACK GTR. Noms et couleurs automatiques, Intro/Partie n/Outro. Compatibilité avec anciennes bibliothèques par emplacement sans modification des sources. Le moteur lit six pistes; la grille est en deux rangées sur écran étroit. OAuth, enregistrement et protocole Drive inchangés. Cache PWA 120. Tests réels iPad/Android à effectuer.
 
