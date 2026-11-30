@@ -1,3 +1,5 @@
+MOBILE 1.2.4 / RC16.30 : catégories et numérotation des fiches synchronisées depuis Mac, filtre transversal de l’Atelier, écoute directe de l’idée principale dans la bibliothèque. Le mobile reste lecteur de la bibliothèque et émetteur de prises WAV. Création/classification des fiches et copie vers les chansons restent sur Mac. OAuth et Drive inchangés. Tests réels iPad/Android non effectués.
+
 MOBILE 1.2.3 / RC16.29 : alignement de version Mac. Envoi direct Ableton réservé au Mac, aucune modification du format Drive ou du moteur audio mobile.
 
 MOBILE 1.2.2 / RC16.28 : lecture des scènes au niveau source, gain du clip Mac appliqué, normalisation supprimée. Gain ajustable localement pendant la session mobile, sans écraser le mixage enregistré sur le Mac. Anciennes corrections converties en gain fixe. Tests réels iPad/Android et Drive non effectués.
