@@ -1,3 +1,5 @@
+MOBILE 1.2.7 / RC16.33 : les noms et catégories des idées audio des chansons sont lus depuis la bibliothèque Mac ; plusieurs idées par chanson restent prises en charge. Classification et glisser-déposer réservés au Mac. Aucun changement de capture ni de protocole Drive.
+
 MOBILE 1.2.6 / RC16.32 : alignement version Mac. Correctif de capture native exclusivement Mac ; aucun changement de l’enregistrement web ou du protocole Drive.
 
 MOBILE 1.2.5 / RC16.31 : alignement version Mac, limites Crop synchronisées comme auparavant. Éditeur Crop réservé au Mac, aucun changement du moteur audio mobile ni du protocole Drive.
