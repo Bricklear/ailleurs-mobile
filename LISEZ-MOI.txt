@@ -1,3 +1,6 @@
+AILLEURS. MOBILE 1.2.0 / RC16.25
+Six pistes fixes : TRACK RYTHM1, TRACK RYTHM2, TRACK BASS, TRACK KEY, TRACK VOX, TRACK GTR. Noms et couleurs automatiques, Intro/Partie n/Outro. Compatibilité avec anciennes bibliothèques par emplacement sans modification des sources. Le moteur lit six pistes; la grille est en deux rangées sur écran étroit. OAuth, enregistrement et protocole Drive inchangés. Cache PWA 120. Tests réels iPad/Android à effectuer.
+
 AILLEURS. MOBILE 1.1.0 / RC16.24
 Atelier et Chansons distincts, dossiers repliés au démarrage, recherche, idées audio en premier, annotations et accords dans les idées, scènes et paroles masquées sans suppression. Les nouvelles prises peuvent être enregistrées dans une fiche idée existante ou dans Idées libres. Le mobile reste lecteur de la bibliothèque Mac et émetteur de prises WAV : création/classement des fiches et déplacement des fichiers existants restent sur Mac. Aucun changement OAuth, stockage local ou protocole Drive. Cache PWA 110. Tests réels Android/iPad et OAuth non effectués.
 
