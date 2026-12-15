@@ -1,0 +1,8 @@
+MOBILE 1.4.4 — Connexion Drive persistante
+
+1. Dans Cloudflare, créer un namespace Workers KV « ailleurs-drive-sessions ».
+2. Dans Workers & Pages > ailleurs-auth > Settings > Bindings, ajouter KV Namespace : nom de variable DRIVE_SESSIONS, sélectionner ailleurs-drive-sessions. Conserver les secrets GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET existants.
+3. Dans Edit code du Worker, remplacer son code par auth-worker.js de ce dépôt, puis Deploy. Ne jamais copier les secrets dans GitHub.
+4. Sur le téléphone, ouvrir Mobile 1.4.4, puis Google Drive et accepter une dernière fois l'autorisation hors connexion. Le serveur stocke le jeton de renouvellement chiffré (AES-GCM, clé dérivée du secret existant), le téléphone garde seulement un identifiant de session aléatoire. La session serveur expire après 180 jours maximum (nouvelle autorisation nécessaire) ou si Google révoque le jeton. Si Google Cloud reste en mode test, Google peut limiter la durée du jeton à 7 jours. Déconnecter Drive efface la session du téléphone et du Worker, pas les données locales ou la bibliothèque Drive.
+
+La 1.4.4 reste compatible avec l'ancien Worker : autorisation temporaire tant que le déploiement serveur n'est pas terminé. Le Mac ne change pas. Ne pas effacer les données du navigateur.
