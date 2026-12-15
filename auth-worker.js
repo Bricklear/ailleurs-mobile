@@ -28,7 +28,8 @@ async function unseal(env,raw,id){
 }
 async function google(env,fields){
  const body=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,...fields});
- const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),redirect:'error'});
+ let r;try{r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),redirect:'manual'});}catch{return {error:'google_token_connection_failed',status:502}}
+ if(r.status>=300&&r.status<400)return {error:'unexpected_google_redirect',status:502};
  let data;try{data=await r.json()}catch{return {error:'invalid_google_response',status:502}}
  if(!r.ok||!data.access_token)return {error:String(data.error||'token_exchange_failed').slice(0,100),status:data.error==='invalid_grant'?401:(r.status>=500?502:400)};
  if(typeof data.scope==='string'&&!data.scope.split(/\s+/).includes(SCOPE))return {error:'drive_permission_missing',status:403};
@@ -72,5 +73,5 @@ export default {async fetch(req,env){
   const data=result.data;
   if(data.refresh_token&&data.refresh_token!==token)await env.DRIVE_SESSIONS.put(key,await seal(env,data.refresh_token,id),{expirationTtl:TTL});
   return reply(publicToken(data));
- }catch{return reply({error:'service_temporarily_unavailable'},502)}
+ }catch(e){console.error('Ailleurs OAuth failure',path,e?.name||'Error');return reply({error:'service_temporarily_unavailable'},502)}
 }};
