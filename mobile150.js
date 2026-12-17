@@ -28,7 +28,7 @@
  }
  function remember(id){if(id){last[area]=id;saveView()}}
  function areaFor(id){const s=state.songs.find(x=>x.id===id);if(!s)return area;return isLegacy(s)?'carnet':isAtelierEntry(s)?'atelier':'repertoires'}
- function enter(next){if(!idMap.has(next))return;area=next;saveView();if(selected){stop();stopScene();selected=null;document.body.classList.remove('songOpen')}update();window.scrollTo(0,0)}
+ function enter(next){if(!idMap.has(next))return;if(selected)last[area]=selected;area=next;saveView();const resume=last[next];if(resume&&state.songs.some(s=>s.id===resume)&&areaFor(resume)===next){baseChoose(resume);update();return}if(selected){stop();stopScene();selected=null;document.body.classList.remove('songOpen')}update();window.scrollTo(0,0)}
  function openEntry(id){if(!id)return;area=areaFor(id);remember(id);saveView();baseChoose(id);update()}
  choose=function(id){if(id){area=areaFor(id);remember(id)}baseChoose(id);update()};
  showMobileHome=function(){if($('recordDialog').open)return;stop();stopScene();selected=null;document.body.classList.remove('songOpen');update();window.scrollTo(0,0)};
