@@ -87,8 +87,7 @@
  }
  async function fileImported(input){
   const files=Array.from(input.files||[]);input.value='';if(!files.length)return;
-  const cat=area==='expo'?'photographies':area==='carnet'&&category.carnet!=='all'?category.carnet:'musique';
-  for(const file of files){if(!file.size||file.size>75*1024*1024){alert('Fichier vide ou trop volumineux : '+file.name);continue}if(!DATA_TYPES.test(file.type||'')&&!/\.(png|jpe?g|webp|gif|heic|pdf|txt|docx?|mp3|wav|m4a|aif|ogg|flac)$/i.test(file.name)){alert('Format non accepté : '+file.name);continue}try{await keepItem(fileItem(file,cat))}catch(err){alert(err.message);break}}
+  for(const file of files){const cat=area==='expo'?'photographies':category.carnet!=='all'?category.carnet:(file.type.startsWith('audio/')?'samples':file.type==='application/pdf'?'articles':'musique');if(!file.size||file.size>75*1024*1024){alert('Fichier vide ou trop volumineux : '+file.name);continue}if(!DATA_TYPES.test(file.type||'')&&!/\.(png|jpe?g|webp|gif|heic|pdf|txt|docx?|mp3|wav|m4a|aif|ogg|flac)$/i.test(file.name)){alert('Format non accepté : '+file.name);continue}try{await keepItem(fileItem(file,cat))}catch(err){alert(err.message);break}}
  }
  let recStream=null,recorder=null,recChunks=[];
  async function recordCarnet(){
