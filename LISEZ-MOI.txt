@@ -1,3 +1,11 @@
+AILLEURS. MOBILE 1.5.0 / RC16.88 — 17 décembre 2026
+Navigation : Répertoires, Atelier, Carnet et Expo. Sélecteur de catégories compact, mémorisation de la chanson ouverte, recherche, étiquettes Samples.
+Carnet : notes, idées de reprise, URL, photo, import image/audio/PDF, enregistrement audio. Les ajouts sont d'abord sauvegardés dans IndexedDB sur le téléphone. Ils sont transmis par Google Drive comme propositions et fichiers immuables de type mobile-carnet-v1 et mobile-carnet-media-v1, SANS modifier le snapshot SONGBOOK directement.
+Le Mac doit être équipé de ailleurs. RC16.88 (réception Carnet Mobile) et synchronisé pour intégrer ces propositions à la bibliothèque de référence. Tant que le Mac ne les a pas récupérées, les éléments restent visibles localement comme « À synchroniser ». Ne pas effacer les données du navigateur avant leur réception par le Mac.
+Les fonctionnalités d'édition musicale, la création de chansons et « Développer en chanson » restent sur Mac.
+Le carnet existant et Expo sur Google Drive sont consultables depuis le téléphone, sans migration destructive.
+Conserver Google OAuth, service worker et l'ancien protocole de drafts audio/mobile-text inchangés. Aucun client secret dans le dépôt. Vérifications automatiques du code et du déploiement GitHub Pages ; essais réels du micro, de la caméra et de Drive sur appareil nécessaires.
+
 MOBILE 1.3.1 / RC16.37 : affiche le capodastre, la tonalité réelle et les accords transposés définis sur le Mac. Les positions restent relatives au capo ; aucune transposition des fichiers audio. Synchronisation Drive inchangée.
 
 MOBILE 1.3.0 / RC16.36 : numéros des idées non tronqués. Dépôt de fichiers et édition Crop réservés au Mac. Capture et protocole Drive inchangés.
