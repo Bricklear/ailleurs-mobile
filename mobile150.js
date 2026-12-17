@@ -196,6 +196,7 @@
  // Barre commune hors de l’ancien panneau des dossiers.
  panel=node('section','mobile150-workspaces');
  document.querySelector('main').before(panel);
+ const searchWrap=node('div','mobile150-searchbar'),globalSearch=node('input');globalSearch.type='search';globalSearch.placeholder='Rechercher partout…';globalSearch.setAttribute('aria-label','Rechercher des chansons, idées, articles et samples');globalSearch.oninput=()=>{$('search').value=globalSearch.value;if(!selected)update()};searchWrap.append(globalSearch);panel.after(searchWrap);
  dialog=node('dialog','mobile150-dialog');
  fileInput=node('input');fileInput.type='file';fileInput.multiple=true;fileInput.accept='image/*,audio/*,.wav,.mp3,.m4a,.flac,.ogg,.pdf,.txt,.md,.doc,.docx';
  photoInput=node('input');photoInput.type='file';photoInput.accept='image/*';photoInput.capture='environment';
