@@ -48,3 +48,5 @@ body.mobile-v150-detail #back{display:none!important}
 .mobile150-record button{max-width:100%}
 @media(min-width:650px){.mobile150-workspaces{padding:18px 22px}.mobile150-tabs{gap:10px}.mobile150-tabs button{font-size:16px}.mobile150-choices{width:350px}.mobile150-list{gap:14px}}
 @media(max-width:390px){.mobile150-workspaces{padding-inline:8px}.mobile150-tabs{gap:3px}.mobile150-tabs button{letter-spacing:-.3px}.mobile150-card{padding:10px}}
+
+.mobile150-searchbar{width:min(980px,100%);margin:0 auto;padding:0 12px 6px}.mobile150-searchbar input{width:100%;min-height:42px;padding:8px 12px;font-size:15px;background:#102e3d;border:1px solid #32606d;border-radius:9px}
