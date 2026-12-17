@@ -1,0 +1,50 @@
+/* ailleurs. Mobile 1.5.0 — quatre espaces, catégories compactes, lecture native préservée */
+.mobile150-workspaces{padding:10px 12px 18px;max-width:980px;margin:0 auto;width:100%;min-width:0}
+.mobile150-top{position:relative;display:grid;gap:12px}
+.mobile150-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.mobile150-tabs button{font-size:clamp(11px,3vw,16px);min-width:0;min-height:44px;padding:8px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px}
+.mobile150-tabs button.active,.mobile150-sample-tags button.active{background:#246b6d;border-color:#65c7bb;color:#fff}
+.mobile150-choices{display:flex;align-items:end;gap:10px}
+.mobile150-picker-wrap{display:grid;gap:4px;flex:1;min-width:0;font-size:12px;color:#b1ccce}
+.mobile150-picker{width:100%;font-size:15px;max-width:100%;min-width:0;padding:9px 10px;background:#153b48;min-height:44px}
+.mobile150-add{font-size:26px;font-weight:600;min-width:54px;padding:4px 14px;min-height:44px;background:#256c6b}
+.mobile150-add-menu{position:absolute;right:0;top:100%;z-index:11;background:#143644;border:1px solid #477681;box-shadow:0 12px 30px #0009;border-radius:12px;padding:8px;display:grid;gap:3px;min-width:min(310px,90vw);max-height:62vh;overflow-y:auto}
+.mobile150-add-menu button{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #31515c;border-radius:3px}
+.mobile150-add-menu button:last-child{border-bottom:0}
+.mobile150-sample-tags{display:flex;gap:6px;max-width:100%;overflow:auto;scrollbar-width:thin;padding-bottom:4px}
+.mobile150-sample-tags button{font-size:12px;min-height:36px;padding:5px 11px;flex:0 0 auto;white-space:nowrap}
+.mobile150-list{padding:16px 0 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.mobile150-list h2{grid-column:1/-1;margin:0 0 6px;font-size:19px}
+.mobile150-card{background:#113340;border:1px solid #32606d;border-radius:12px;min-width:0;padding:13px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.mobile150-card strong{font-size:16px;overflow-wrap:anywhere}
+.mobile150-card small{font-size:12px;color:#9ebfc4;overflow-wrap:anywhere}
+.mobile150-card p{margin:0}
+.mobile150-card button{min-height:36px;padding:7px 10px}
+.mobile150-card-title{border:0;background:transparent;padding:0!important;min-height:24px!important;font-weight:650;font-size:16px;text-align:left;overflow-wrap:anywhere}
+.mobile150-card .mobile150-play{width:max-content}
+.mobile150-summary{white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.mobile150-card a{color:#77c7c6;overflow-wrap:anywhere;font-size:14px}
+.mobile150-reprise{color:#f2c783!important}
+.mobile150-empty{grid-column:1/-1;color:#b0c6ca;opacity:.85}
+.mobile150-back{margin-top:14px;padding:7px 14px;min-height:36px}
+body.mobile-v150-overview main{display:none!important}
+body.mobile-v150-detail main{display:block!important;min-height:0}
+body.mobile-v150-detail main aside{display:none!important}
+body.mobile-v150-detail main article{display:block!important;width:100%;min-height:0;margin:0 auto;max-width:980px;padding:12px}
+body.mobile-v150-detail #back{display:none!important}
+.mobile150-dialog{width:min(580px,calc(100vw - 22px));max-width:96vw;max-height:calc(100dvh - 40px);overflow:auto;border:1px solid #557681;border-radius:13px;background:#12313e;color:#eef7f7;padding:18px}
+.mobile150-dialog::backdrop{background:#000b}
+.mobile150-dialog h3{margin:0 0 18px;font-size:18px}
+.mobile150-note-form,.mobile150-record{display:grid;gap:12px}
+.mobile150-note-form label{display:grid;gap:5px;font-size:13px}
+.mobile150-note-form input,.mobile150-note-form textarea,.mobile150-note-form select,.mobile150-record input{width:100%;max-width:100%;min-width:0;color:#e8f4f4;background:#0b2531;border:1px solid #487282;border-radius:7px;padding:10px;font:inherit}
+.mobile150-note-form textarea{resize:vertical;min-height:110px}
+.mobile150-note-form .mobile150-inline{display:flex;align-items:center;gap:7px}
+.mobile150-inline input{width:auto;min-width:20px;min-height:20px}
+.mobile150-form-buttons{display:flex;justify-content:flex-end;gap:8px}
+.mobile150-preview>div{display:grid;gap:10px}
+.mobile150-preview img{max-width:100%;max-height:65dvh;object-fit:contain}
+.mobile150-preview audio{max-width:100%;width:100%}
+.mobile150-record button{max-width:100%}
+@media(min-width:650px){.mobile150-workspaces{padding:18px 22px}.mobile150-tabs{gap:10px}.mobile150-tabs button{font-size:16px}.mobile150-choices{width:350px}.mobile150-list{gap:14px}}
+@media(max-width:390px){.mobile150-workspaces{padding-inline:8px}.mobile150-tabs{gap:3px}.mobile150-tabs button{letter-spacing:-.3px}.mobile150-card{padding:10px}}
