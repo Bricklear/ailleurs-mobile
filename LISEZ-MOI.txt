@@ -1,3 +1,9 @@
+AILLEURS. MOBILE 1.5.4 / RC16.92 — 18 décembre 2026
+Carnet / Musique : boutons de filtres par étiquette, identiques aux étiquettes disponibles sur Mac. Les références qui portent une étiquette dans un moment précis sont incluses.
+Carte compacte : fond subtilement teinté et bordure de la couleur de la première étiquette. Les autres étiquettes restent visibles. L'URL brute n'apparaît pas sur les vignettes.
+Nouvelle étiquette « Ensemble » pour le morceau aimé globalement. Manuelle ou proposée en présence des formulations explicites (« le morceau entier », « dans sa globalité »).
+Les données, médias et protocoles de synchronisation sont inchangés. Mac RC16.92 pour concordance de couleurs et filtrage.
+
 AILLEURS. MOBILE 1.5.3 / RC16.91 — 18 décembre 2026
 Carnet / + / Capturer un moment Spotify / YouTube.
 - Coller un lien de morceau Spotify ou de vidéo YouTube. Un lien YouTube horodaté reprend automatiquement sa position (t=64, t=1m4s). Sur Spotify mobile, renseigner l'instant manuellement : le partage ne fournit pas la position.
