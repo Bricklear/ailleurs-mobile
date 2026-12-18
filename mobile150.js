@@ -7,7 +7,7 @@
  const OLD_INSP=new Set(['inspiration-rhythm','inspiration-cover','inspiration-sounds']);
  const DATA_TYPES=/^(image\/|audio\/|text\/|application\/(pdf|rtf|msword|octet-stream|vnd\.openxmlformats-officedocument\.wordprocessingml\.document))/;
  let area='repertoires',category={repertoires:'all',atelier:'all',carnet:'all',expo:'all'},sampleTag='all',last={repertoires:null,atelier:null,carnet:null,expo:null};
- let carnetOutbox=[],panel=null,dialog=null,fileInput=null,photoInput=null,attachments=[],activeObjectURL=null,initialized=false,addMenu=null;
+ let carnetOutbox=[],carnetEdits=[],panel=null,dialog=null,fileInput=null,photoInput=null,attachments=[],activeObjectURL=null,initialized=false,addMenu=null;
  try{const p=JSON.parse(localStorage.getItem('ailleurs-mobile-workspace-150')||'{}');area=SPACES.some(x=>x[0]===p.area)?p.area:area;category={...category,...(p.category||{})};last={...last,...(p.last||{})};sampleTag=p.sampleTag||'all'}catch{}
  const saveView=()=>{try{localStorage.setItem('ailleurs-mobile-workspace-150',JSON.stringify({area,category,last,sampleTag}))}catch{}};
  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -47,7 +47,17 @@
  function currentItems(){
   const local=new Set((state.carnet?.items||[]).map(x=>x.id));
   const remote=(state.carnet?.items||[]).filter(x=>x&&x.id);
-  return [...carnetOutbox.filter(x=>!local.has(x.id)).map(x=>({...x,pending:!x.sent})),...remote].sort((a,b)=>String(b.added||'').localeCompare(String(a.added||'')));
+  const receipts=new Set(state.mobileCarnetEditReceipts||[]);
+  const merged=[...carnetOutbox.filter(x=>!local.has(x.id)).map(x=>({...x,pending:!x.sent})),...remote];
+  return merged.map(x=>{
+    const item={...x};
+    for(const edit of carnetEdits){
+      if(edit.entryId!==item.id||receipts.has(edit.id))continue;
+      if(edit.action==='delete')return null;
+      Object.assign(item,edit.changes);item.pending=true;
+    }
+    return item;
+  }).filter(Boolean).sort((a,b)=>String(b.added||'').localeCompare(String(a.added||'')));
  }
  function fileItem(file,cat){return {id:uid(),kind:'file',category:cat,name:(file.name||'Capture').replace(/\.[^.]+$/,'').slice(0,160)||'Capture',originalName:file.name||'Capture',note:'',url:'',added:now(),sampleTag:cat==='samples'&&sampleTag!=='all'?sampleTag:'',file,sent:false}}
  async function keepItem(item){
@@ -56,6 +66,94 @@
   const next=[...carnetOutbox,item];await write('carnet-outbox-v1',next);carnetOutbox=next;update();
   status('Carnet enregistré sur le téléphone · à synchroniser');
   if(driveSession||driveAccess)void autoDrive();
+ }
+
+ // Mac owns the snapshot. The mobile queues immutable edit proposals (no media re-upload).
+ async function changeCarnetItem(item,changes=null,remove=false){
+  if(!item||!item.id)return;
+  const queued=carnetOutbox.find(x=>x.id===item.id&&!x.sent);
+  if(queued){
+   const next=remove?carnetOutbox.filter(x=>x.id!==item.id):carnetOutbox.map(x=>x.id===item.id?{...x,...changes}:x);
+   await write('carnet-outbox-v1',next);carnetOutbox=next;
+  }else{
+   const nextEdits=[...carnetEdits];
+   const pending=nextEdits.filter(x=>x.entryId===item.id&&!(state.mobileCarnetEditReceipts||[]).includes(x.id));
+   const lastEdit=pending[pending.length-1];
+   const proposal={
+    format:'ailleurs-mobile-carnet-edit-v1',id:uid(),entryId:item.id,
+    action:remove?'delete':'update',
+    base:{name:String(item.name||''),category:item.category,sampleTag:item.sampleTag||''},
+    ...(remove?{}:{changes}),...(lastEdit?{after:lastEdit.id}:{}),
+    created:now(),sent:false
+   };
+   nextEdits.push(proposal);
+   await write('carnet-edits-v1',nextEdits);carnetEdits=nextEdits;
+  }
+  update();status(remove?'Suppression enregistrée sur le téléphone · à synchroniser':'Modification enregistrée sur le téléphone · à synchroniser');
+  if(driveSession||driveAccess)void autoDrive();
+ }
+ function editCarnetItem(item){
+  const d=node('dialog','mobile150-dialog'),form=node('form','mobile150-note-form');
+  const title=node('h3',null,'Modifier « '+item.name+' »');form.append(title);
+  const nameLabel=node('label',null,'Nom'),name=node('input');name.required=true;name.maxLength=160;name.value=item.name;nameLabel.append(name);form.append(nameLabel);
+  const categoryLabel=node('label',null,'Emplacement'),cat=node('select');
+  const choices=[['photographies','EXPO · Photographies'],['articles','CARNET · Articles'],['musique','CARNET · Musique'],['films','CARNET · Films'],['samples','CARNET · Samples']];
+  for(const [value,text] of choices){const option=node('option',null,text);option.value=value;cat.append(option)}
+  cat.value=item.category==='photographies'?'photographies':(choices.some(x=>x[0]===item.category)?item.category:'musique');
+  categoryLabel.append(cat);form.append(categoryLabel);
+  const typeLabel=node('label',null,'Type de sample (facultatif)'),tag=node('select');
+  for(const [value,text] of [['','Sans sous-catégorie'],...SAMPLE_TAGS.filter(x=>x[0]!=='all')]){const opt=node('option',null,text);opt.value=value;tag.append(opt)}
+  tag.value=item.sampleTag||'';typeLabel.append(tag);form.append(typeLabel);
+  const typeVisibility=()=>{typeLabel.hidden=cat.value!=='samples'};cat.onchange=typeVisibility;typeVisibility();
+  const buttons=node('div','mobile150-form-buttons');buttons.append(act('Annuler',()=>d.close()));
+  const saveButton=act('Enregistrer',async()=>{
+   const nextName=name.value.trim();if(!nextName){name.focus();return}
+   const changes={};
+   if(nextName!==item.name)changes.name=nextName;
+   if(cat.value!==item.category)changes.category=cat.value;
+   const nextTag=cat.value==='samples'?tag.value:'';
+   if(nextTag!==(item.sampleTag||''))changes.sampleTag=nextTag;
+   if(!Object.keys(changes).length){d.close();return}
+   saveButton.disabled=true;
+   try{await changeCarnetItem(item,changes);d.close()}catch(e){alert(e.message);saveButton.disabled=false}
+  });
+  buttons.append(saveButton);form.append(buttons);d.append(form);d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+ }
+ async function deleteCarnetItem(item){
+  if(!confirm('Supprimer définitivement « '+item.name+' » du Carnet et d’EXPO ?'))return;
+  try{await changeCarnetItem(item,null,true)}catch(e){alert(e.message)}
+ }
+ function showCarnetActions(card,item){
+  const previous=card.querySelector('.mobile151-actions');
+  if(previous){previous.remove();return}
+  const actions=node('div','mobile151-actions');
+  actions.append(act('Renommer ou déplacer',()=>{actions.remove();editCarnetItem(item)}));
+  actions.append(act('Supprimer',()=>{actions.remove();void deleteCarnetItem(item)},'mobile151-danger'));
+  card.append(actions);
+ }
+ async function cleanAcknowledgedCarnetEdits(){
+  const accepted=new Set(state.mobileCarnetEditReceipts||[]);
+  if(!accepted.size)return;
+  const remaining=carnetEdits.filter(x=>!accepted.has(x.id));
+  if(remaining.length!==carnetEdits.length){await write('carnet-edits-v1',remaining);carnetEdits=remaining;update()}
+ }
+ async function sendCarnetEdits(f){
+  const pending=carnetEdits.filter(x=>!x.sent);
+  if(!pending.length)return;
+  const existing=await driveList("trashed = false and '"+f+"' in parents and appProperties has { key='songbook' and value='mobile-carnet-edit-v1' }");
+  for(const p of pending){
+   if(folder!==f)throw Error('Modifications Carnet : compte Drive différent.');
+   const {sent,...edit}=p;
+   const data=new Blob([JSON.stringify(edit)],{type:'application/json'});
+   const hash=await assetHash(data);
+   const other=existing.filter(x=>x.appProperties?.editId===p.id);
+   if(other.some(x=>x.appProperties.sha256!==hash))throw Error('Conflit de correction Carnet : aucune modification.');
+   if(!other.length)await driveUploadBlob(f,data,'CARNET_EDIT_'+p.id+'.json',{songbook:'mobile-carnet-edit-v1',editId:p.id,entryId:p.entryId,sha256:hash});
+   const next=carnetEdits.map(x=>x.id===p.id?{...x,sent:true}:x);
+   await write('carnet-edits-v1',next);carnetEdits=next;
+  }
+  status('Modifications du Carnet envoyées vers Drive · en attente du Mac');
+  update();
  }
  function categoryForItem(it){if(it.category==='photographies')return 'photographies';if(['inspiration-rhythm','inspiration-cover','inspiration-sounds'].includes(it.category))return 'samples';if(['articles','musique','films','samples'].includes(it.category))return it.category;if(['liens','link'].includes(it.category))return 'articles';return 'musique'}
  function categoryForLegacy(s){return 'samples'}
@@ -128,6 +226,8 @@
    if(i.reprise)c.append(node('small','mobile150-reprise','À reprendre'));
    if(i.kind==='file')c.append(act((i.file?.type||i.asset?.type||'').startsWith('audio/')?'▶ Écouter':'Ouvrir',()=>void showFile(i)));
    if(i.url){const a=node('a',null,'Lien d’origine');a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';c.append(a)}
+   const options=act('⋯',()=>showCarnetActions(c,i),'mobile151-menu-button');
+   options.setAttribute('aria-label','Options pour '+i.name);c.append(options);
   }
   return c;
  }
@@ -191,7 +291,7 @@
   }
   status('Carnet envoyé vers Drive · en attente de réception sur le Mac');update();
  }
- sync=async function(){await baseSync();if(!driveBusy&&folder&&mobileReady&&driveAccess){try{await sendCarnetProposals(folder)}catch(e){status('Carnet non synchronisé : '+e.message)}}};
+ sync=async function(){await baseSync();try{await cleanAcknowledgedCarnetEdits()}catch(e){status('Carnet local : '+e.message)}if(!driveBusy&&folder&&mobileReady&&driveAccess){try{await sendCarnetProposals(folder);await sendCarnetEdits(folder)}catch(e){status('Carnet non synchronisé : '+e.message)}}};
  // Barre commune hors de l’ancien panneau des dossiers.
  panel=node('section','mobile150-workspaces');
  document.querySelector('main').before(panel);
@@ -205,7 +305,7 @@
  $('homeBrand').onclick=()=>enter('repertoires');
  $('search').addEventListener('input',()=>{if(!selected)update()});
  // Actualisation après l’ouverture asynchrone de la bibliothèque.
- const loadOutbox=async()=>{for(let n=0;n<40&&!db;n++)await new Promise(r=>setTimeout(r,50));if(db){try{carnetOutbox=await read('carnet-outbox-v1')||[]}catch(e){console.warn('Carnet local',e)}}update()};
+ const loadOutbox=async()=>{for(let n=0;n<40&&!db;n++)await new Promise(r=>setTimeout(r,50));if(db){try{carnetOutbox=await read('carnet-outbox-v1')||[];carnetEdits=await read('carnet-edits-v1')||[]}catch(e){console.warn('Carnet local',e)}}update()};
  initialized=true;void loadOutbox();
  update();
 })();
