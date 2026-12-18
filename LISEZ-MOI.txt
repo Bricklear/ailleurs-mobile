@@ -1,3 +1,9 @@
+AILLEURS. MOBILE 1.5.6 / RC16.94 — 18 décembre 2026
+Carnet / Musique : les références texte et liens affichent désormais une petite vignette composée du titre seul et d’un liseré coloré selon la première étiquette (ou neutre en l’absence d’étiquette).
+Un toucher ouvre une unique fiche avec le lien, les éventuels moments et les actions. « Modifier la référence » réutilise cette même fenêtre au lieu d’en ouvrir une seconde.
+La commande « Créer une fiche de reprise » s’effectue uniquement sur Mac RC16.94 pour les références explicitement marquées « À reprendre ». Elle crée une chanson vide avec note et lien, jamais un téléchargement de l’audio Spotify/YouTube.
+Données, fichiers médias et protocole Drive inchangés.
+
 AILLEURS. MOBILE 1.5.5 / RC16.93 — 18 décembre 2026
 Affichage en lecture seule des séquences possédant leur propre capodastre (p.capo facultatif, case 0 = sans capo) et des accords entendus conservés séparément des noms de doigtés (c.soundingName facultatif).
 Le capo général est utilisé lorsque la séquence ne comporte pas de réglage propre. Aucun nouveau protocole Drive. Édition des diagrammes et propositions de doigtés réservées au Mac RC16.93.
