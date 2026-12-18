@@ -1,3 +1,8 @@
+AILLEURS. MOBILE 1.5.1 / RC16.89 — 18 décembre 2026
+Chaque élément du Carnet et d'EXPO possède un menu ⋯ : Renommer ou déplacer (vers EXPO ou Articles/Musique/Films/Samples), et Supprimer avec confirmation. Un fichier conserve son nom d'origine.
+Les corrections sont mémorisées dans IndexedDB, puis envoyées via des propositions immuables mobile-carnet-edit-v1 sur Drive. Le Mac RC16.89 les reçoit dans la synchronisation, sans réimporter les fichiers audio/images et sans écraser ses propres modifications concurrentes.
+Ne pas effacer les données du navigateur avant réception sur Mac. Les tests Drive et iOS/Android réels restent nécessaires.
+
 AILLEURS. MOBILE 1.5.0 / RC16.88 — 17 décembre 2026
 Navigation : Répertoires, Atelier, Carnet et Expo. Sélecteur de catégories compact, mémorisation de la chanson ouverte, recherche, étiquettes Samples.
 Carnet : notes, idées de reprise, URL, photo, import image/audio/PDF, enregistrement audio. Les ajouts sont d'abord sauvegardés dans IndexedDB sur le téléphone. Ils sont transmis par Google Drive comme propositions et fichiers immuables de type mobile-carnet-v1 et mobile-carnet-media-v1, SANS modifier le snapshot SONGBOOK directement.
