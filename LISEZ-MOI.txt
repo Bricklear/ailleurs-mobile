@@ -1,3 +1,14 @@
+AILLEURS. MOBILE 1.5.3 / RC16.91 — 18 décembre 2026
+Carnet / + / Capturer un moment Spotify / YouTube.
+- Coller un lien de morceau Spotify ou de vidéo YouTube. Un lien YouTube horodaté reprend automatiquement sa position (t=64, t=1m4s). Sur Spotify mobile, renseigner l'instant manuellement : le partage ne fournit pas la position.
+- Chaque référence musicale peut réunir plusieurs passages (début, fin facultative, commentaire et étiquettes libres ou proposées) ou une référence au morceau entier.
+- Android PWA installée : manifeste Web Share Target GET déclaré pour apparaître dans les destinations de partage des liens. Sur iPhone/iPad, le partage direct vers une PWA Safari n'est pas garanti : Copier le lien, ouvrir ailleurs. → Carnet → +.
+- Les nouvelles références et les nouveaux moments d'une référence déjà existante sont sauvegardés localement avant envoi en propositions Drive immuables. Le Mac doit être équipé de RC16.91 pour intégrer les champs moments.
+- Aucune copie audio Spotify/YouTube, aucun scraping, aucune analyse de structure automatique.
+- Sur Mac, Spotify app détecté par AppleScript. YouTube via navigateur (suivant autorisations de contrôle JS du navigateur); sinon entrée manuelle.
+- La touche ⌥⌘M n'est disponible que lorsque ailleurs. a le focus, pas un raccourci global système.
+Tests réels de partage Android/iOS, navigateur et synchronisation à effectuer sur appareils de l'utilisateur.
+
 AILLEURS. MOBILE 1.5.2 / RC16.90 — 18 décembre 2026
 Carnet : moteur d'étiquettes local et déterministe, sans connexion à une IA externe, sans accès à Spotify ou YouTube.
 Un titre est nécessaire, mais le commentaire est facultatif. Les étiquettes peuvent être sélectionnées seules, et les propositions automatiques déclenchées par la saisie restent modifiables.
