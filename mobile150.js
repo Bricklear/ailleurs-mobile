@@ -82,7 +82,7 @@
    const proposal={
     format:'ailleurs-mobile-carnet-edit-v1',id:uid(),entryId:item.id,
     action:remove?'delete':'update',
-    base:{name:String(item.name||''),category:item.category,sampleTag:item.sampleTag||''},
+    base:{name:String(item.name||''),category:item.category,sampleTag:item.sampleTag||'',note:item.note||'',tags:CarnetTags.valid(item.tags)},
     ...(remove?{}:{changes}),...(lastEdit?{after:lastEdit.id}:{}),
     created:now(),sent:false
    };
@@ -101,6 +101,9 @@
   for(const [value,text] of choices){const option=node('option',null,text);option.value=value;cat.append(option)}
   cat.value=item.category==='photographies'?'photographies':(choices.some(x=>x[0]===item.category)?item.category:'musique');
   categoryLabel.append(cat);form.append(categoryLabel);
+  const noteLabel=node('label',null,'Ma remarque (facultative)'),note=node('textarea');note.rows=4;note.value=item.note||'';noteLabel.append(note);form.append(noteLabel);
+  const tagHost=node('div','mobile151-tags');form.append(tagHost);
+  const tagsPicker=CarnetTags.mount(note,tagHost,item.tags||[]);
   const typeLabel=node('label',null,'Type de sample (facultatif)'),tag=node('select');
   for(const [value,text] of [['','Sans sous-catégorie'],...SAMPLE_TAGS.filter(x=>x[0]!=='all')]){const opt=node('option',null,text);opt.value=value;tag.append(opt)}
   tag.value=item.sampleTag||'';typeLabel.append(tag);form.append(typeLabel);
@@ -113,6 +116,9 @@
    if(cat.value!==item.category)changes.category=cat.value;
    const nextTag=cat.value==='samples'?tag.value:'';
    if(nextTag!==(item.sampleTag||''))changes.sampleTag=nextTag;
+   if(note.value!==(item.note||''))changes.note=note.value;
+   const tagIds=tagsPicker.getTags(),oldTags=CarnetTags.valid(item.tags);
+   if(JSON.stringify(tagIds)!==JSON.stringify(oldTags))changes.tags=tagIds;
    if(!Object.keys(changes).length){d.close();return}
    saveButton.disabled=true;
    try{await changeCarnetItem(item,changes);d.close()}catch(e){alert(e.message);saveButton.disabled=false}
@@ -173,12 +179,13 @@
   anchor.after(m);
  }
  function editNote(reprise=false,link=false){
-  const form=node('form','mobile150-note-form');form.innerHTML='<h3>'+(reprise?'Noter une reprise':'Nouvelle note')+'</h3><label>Titre<input name="name" maxlength="160" required placeholder="Titre ou artiste"></label><label>Mon idée<textarea name="note" rows="5" placeholder="Ce que je souhaite conserver…"></textarea></label><label>Lien facultatif<input name="url" type="url" placeholder="https://…"></label><label>Catégorie<select name="category"><option value="articles">Articles</option><option value="musique">Musique</option><option value="films">Films</option><option value="samples">Samples</option></select></label><label class="mobile150-inline"><input type="checkbox" name="reprise"> À reprendre</label><div class="mobile150-form-buttons"><button type="button" class="cancel">Annuler</button><button type="submit">Conserver</button></div>';
+  const form=node('form','mobile150-note-form');form.innerHTML='<h3>'+(reprise?'Noter une reprise':'Nouvelle note')+'</h3><label>Titre<input name="name" maxlength="160" required placeholder="Titre ou artiste"></label><label>Mon idée (facultative)<textarea name="note" rows="4" placeholder="Pourquoi ce morceau ou ce passage me plaît…"></textarea></label><div class="mobile151-tags"></div><label>Lien facultatif<input name="url" type="url" placeholder="https://…"></label><label>Catégorie<select name="category"><option value="articles">Articles</option><option value="musique">Musique</option><option value="films">Films</option><option value="samples">Samples</option></select></label><label class="mobile150-inline"><input type="checkbox" name="reprise"> À reprendre</label><div class="mobile150-form-buttons"><button type="button" class="cancel">Annuler</button><button type="submit">Conserver</button></div>';
+  const tagsPicker=CarnetTags.mount(form.elements.note,form.querySelector('.mobile151-tags'));
   form.elements.category.value=area==='carnet'&&category.carnet!=='all'?category.carnet:'musique';
   form.elements.reprise.checked=reprise;const d=node('dialog','mobile150-dialog');d.append(form);document.body.append(d);
   form.querySelector('.cancel').onclick=()=>d.close();
   form.onsubmit=async e=>{e.preventDefault();const n=form.elements.name.value.trim(),u=form.elements.url.value.trim();if(!n)return;if(u&&!/^https?:\/\/[^\s]+$/i.test(u)){alert('Lien invalide');return}
-   const item={id:uid(),kind:u?'link':'note',category:form.elements.category.value,name:n,note:form.elements.note.value.trim(),url:u,added:now(),reprise:form.elements.reprise.checked,selectedFrom:'mobile',sent:false};
+   const item={id:uid(),kind:u?'link':'note',category:form.elements.category.value,name:n,note:form.elements.note.value.trim(),url:u,added:now(),reprise:form.elements.reprise.checked,selectedFrom:'mobile',tags:tagsPicker.getTags(),sent:false};
    try{await keepItem(item);d.close()}catch(err){alert(err.message)}
   };
   d.onclose=()=>d.remove();d.showModal();if(link)form.elements.url.focus();else form.elements.name.focus();
@@ -223,7 +230,7 @@
    const i=item.i;
    c.append(node('strong',null,i.name),node('small',null,(i.pending?'À synchroniser · ':'')+categoryLabel(categoryForItem(i))+(i.sampleTag?' · '+i.sampleTag:'')));
    if(i.note)c.append(node('p','mobile150-summary',i.note));
-   if(i.reprise)c.append(node('small','mobile150-reprise','À reprendre'));
+   if(i.reprise)c.append(node('small','mobile150-reprise','À reprendre'));if(CarnetTags.valid(i.tags).length)c.append(CarnetTags.display(i.tags));
    if(i.kind==='file')c.append(act((i.file?.type||i.asset?.type||'').startsWith('audio/')?'▶ Écouter':'Ouvrir',()=>void showFile(i)));
    if(i.url){const a=node('a',null,'Lien d’origine');a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';c.append(a)}
    const options=act('⋯',()=>showCarnetActions(c,i),'mobile151-menu-button');
