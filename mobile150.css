@@ -50,3 +50,10 @@ body.mobile-v150-detail #back{display:none!important}
 @media(max-width:390px){.mobile150-workspaces{padding-inline:8px}.mobile150-tabs{gap:3px}.mobile150-tabs button{letter-spacing:-.3px}.mobile150-card{padding:10px}}
 
 .mobile150-searchbar{width:min(980px,100%);margin:0 auto;padding:0 12px 6px}.mobile150-searchbar input{width:100%;min-height:42px;padding:8px 12px;font-size:15px;background:#102e3d;border:1px solid #32606d;border-radius:9px}
+
+/* Mobile 1.5.1 — photo, notes, liens : opérations disponibles sans menu système */
+.mobile151-menu-button{align-self:flex-end;margin-top:3px;min-width:45px;padding:4px 14px!important;font-weight:650;font-size:20px!important;background:#153e4c}
+.mobile151-actions{display:grid;grid-template-columns:1fr;gap:6px;padding:8px;background:#193b49;border:1px solid #467482;border-radius:10px}
+.mobile151-actions button{text-align:left;min-height:44px;background:transparent}
+.mobile151-actions .mobile151-danger{color:#f4bebc;border-color:#95666b}
+.mobile150-note-form label[hidden]{display:none}
