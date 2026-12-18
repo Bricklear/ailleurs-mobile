@@ -89,7 +89,7 @@
    nextEdits.push(proposal);
    await write('carnet-edits-v1',nextEdits);carnetEdits=nextEdits;
   }
-  update();status(remove?'Suppression enregistrée sur le téléphone · à synchroniser':'Modification enregistrée sur le téléphone · à synchroniser');
+  if(changes?.category){area=changes.category==='photographies'?'expo':'carnet';category[area]=area==='expo'?'all':changes.category;sampleTag='all';saveView()}update();status(remove?'Suppression enregistrée sur le téléphone · à synchroniser':'Modification enregistrée sur le téléphone · à synchroniser');
   if(driveSession||driveAccess)void autoDrive();
  }
  function editCarnetItem(item){
