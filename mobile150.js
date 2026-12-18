@@ -7,7 +7,7 @@
  const OLD_INSP=new Set(['inspiration-rhythm','inspiration-cover','inspiration-sounds']);
  const DATA_TYPES=/^(image\/|audio\/|text\/|application\/(pdf|rtf|msword|octet-stream|vnd\.openxmlformats-officedocument\.wordprocessingml\.document))/;
  let area='repertoires',category={repertoires:'all',atelier:'all',carnet:'all',expo:'all'},sampleTag='all',last={repertoires:null,atelier:null,carnet:null,expo:null};
- let carnetOutbox=[],carnetEdits=[],panel=null,dialog=null,fileInput=null,photoInput=null,attachments=[],activeObjectURL=null,initialized=false,addMenu=null;
+ let carnetOutbox=[],carnetEdits=[],carnetTransferBusy=false,panel=null,dialog=null,fileInput=null,photoInput=null,attachments=[],activeObjectURL=null,initialized=false,addMenu=null;
  try{const p=JSON.parse(localStorage.getItem('ailleurs-mobile-workspace-150')||'{}');area=SPACES.some(x=>x[0]===p.area)?p.area:area;category={...category,...(p.category||{})};last={...last,...(p.last||{})};sampleTag=p.sampleTag||'all'}catch{}
  const saveView=()=>{try{localStorage.setItem('ailleurs-mobile-workspace-150',JSON.stringify({area,category,last,sampleTag}))}catch{}};
  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -71,7 +71,7 @@
  // Mac owns the snapshot. The mobile queues immutable edit proposals (no media re-upload).
  async function changeCarnetItem(item,changes=null,remove=false){
   if(!item||!item.id)return;
-  const queued=carnetOutbox.find(x=>x.id===item.id&&!x.sent);
+  const queued=!carnetTransferBusy&&carnetOutbox.find(x=>x.id===item.id&&!x.sent);
   if(queued){
    const next=remove?carnetOutbox.filter(x=>x.id!==item.id):carnetOutbox.map(x=>x.id===item.id?{...x,...changes}:x);
    await write('carnet-outbox-v1',next);carnetOutbox=next;
@@ -291,7 +291,7 @@
   }
   status('Carnet envoyé vers Drive · en attente de réception sur le Mac');update();
  }
- sync=async function(){await baseSync();try{await cleanAcknowledgedCarnetEdits()}catch(e){status('Carnet local : '+e.message)}if(!driveBusy&&folder&&mobileReady&&driveAccess){try{await sendCarnetProposals(folder);await sendCarnetEdits(folder)}catch(e){status('Carnet non synchronisé : '+e.message)}}};
+ sync=async function(){await baseSync();try{await cleanAcknowledgedCarnetEdits()}catch(e){status('Carnet local : '+e.message)}if(!driveBusy&&folder&&mobileReady&&driveAccess&&!carnetTransferBusy){carnetTransferBusy=true;try{await sendCarnetProposals(folder);await sendCarnetEdits(folder)}catch(e){status('Carnet non synchronisé : '+e.message)}finally{carnetTransferBusy=false}}};
  // Barre commune hors de l’ancien panneau des dossiers.
  panel=node('section','mobile150-workspaces');
  document.querySelector('main').before(panel);
