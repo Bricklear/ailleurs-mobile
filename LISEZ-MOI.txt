@@ -1,3 +1,8 @@
+AILLEURS. MOBILE 1.5.5 / RC16.93 — 18 décembre 2026
+Affichage en lecture seule des séquences possédant leur propre capodastre (p.capo facultatif, case 0 = sans capo) et des accords entendus conservés séparément des noms de doigtés (c.soundingName facultatif).
+Le capo général est utilisé lorsque la séquence ne comporte pas de réglage propre. Aucun nouveau protocole Drive. Édition des diagrammes et propositions de doigtés réservées au Mac RC16.93.
+Les anciens snapshots sont lisibles sans migration. Vérifier la synchro Drive réelle sur Mac/iPhone.
+
 AILLEURS. MOBILE 1.5.4 / RC16.92 — 18 décembre 2026
 Carnet / Musique : boutons de filtres par étiquette, identiques aux étiquettes disponibles sur Mac. Les références qui portent une étiquette dans un moment précis sont incluses.
 Carte compacte : fond subtilement teinté et bordure de la couleur de la première étiquette. Les autres étiquettes restent visibles. L'URL brute n'apparaît pas sur les vignettes.
