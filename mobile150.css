@@ -80,3 +80,6 @@ body.mobile-v150-detail #back{display:none!important}
 .mobile154-tag-filter.selected{border-color:var(--music-tint,#6ac1b8);background:#285362;color:white}
 @media(min-width:650px){.mobile150-list{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}}
 @media(max-width:390px){.mobile150-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mobile150-card{padding:8px}.mobile154-tag-filter{font-size:10px!important}}
+
+/* Mobile 1.5.5 — avertissement de doigté à vérifier (lecture seule). */
+.mobileCapoTarget{display:block;color:#e3ba76;font-size:11px;line-height:1.35;white-space:normal}
