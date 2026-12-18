@@ -1,3 +1,11 @@
+AILLEURS. MOBILE 1.5.2 / RC16.90 — 18 décembre 2026
+Carnet : moteur d'étiquettes local et déterministe, sans connexion à une IA externe, sans accès à Spotify ou YouTube.
+Un titre est nécessaire, mais le commentaire est facultatif. Les étiquettes peuvent être sélectionnées seules, et les propositions automatiques déclenchées par la saisie restent modifiables.
+Étiquettes proposées : Mélodie, Rythme, Percussion, Basse, Voix, Structure, Son, Production, Harmonie, Paroles, Interprétation et Arrangement.
+Les pastilles colorées figurent sur les fiches du Carnet. La modification d'une note ou d'une pièce jointe peut ajouter, retirer ou corriger des étiquettes et une remarque.
+Les étiquettes des nouvelles notes sont transmises au Mac dans les propositions mobile-carnet-v1 ; pour les fiches existantes, dans les corrections mobile-carnet-edit-v1. Le Mac doit être équipé de RC16.90 pour accepter les nouvelles valeurs et les synchroniser.
+Ne pas effacer les données du navigateur avant réception sur Mac. Tests sur les appareils réels à effectuer.
+
 AILLEURS. MOBILE 1.5.1 / RC16.89 — 18 décembre 2026
 Chaque élément du Carnet et d'EXPO possède un menu ⋯ : Renommer ou déplacer (vers EXPO ou Articles/Musique/Films/Samples), et Supprimer avec confirmation. Un fichier conserve son nom d'origine.
 Les corrections sont mémorisées dans IndexedDB, puis envoyées via des propositions immuables mobile-carnet-edit-v1 sur Drive. Le Mac RC16.89 les reçoit dans la synchronisation, sans réimporter les fichiers audio/images et sans écraser ses propres modifications concurrentes.
