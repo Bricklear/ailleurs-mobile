@@ -20,5 +20,15 @@
       "purpose": "any"
     }
   ],
-  "description": "recettes de cookies"
+  "description": "recettes de cookies",
+  "share_target": {
+    "action": "./?capture=1",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }
