@@ -3,6 +3,7 @@
 'use strict';
 window.CarnetTags = (() => {
   const defs = [
+    ['ensemble','Ensemble','#B7A58A',/(?:\bensemble\b|\bglobalite\b|\bmorceau\s+entier\b|\btout\s+(?:le\s+)?morceau\b|\bchanson\s+entiere\b)/],
     ['melodie','Mélodie','#d6a049',/(?:\bmelodi\w*|\bair\s+(?:principal|musical)|\btheme\s+melodique)/],
     ['rythme','Rythme','#cf8c52',/(?:\brythm\w*|\bbeat\b|\bgroove\b|\bpulsation\b|\btempo\b)/],
     ['percussion','Percussion','#d16f57',/(?:\bpercussion\w*|\bbatterie\b|\bdrum\w*|\bcloche\w*|\bcymbal\w*|\bcharley\b|\bhi[ -]?hat\b|\bsnare\b|\bkick\b|\bcaisse\s+claire\b|\bconga\w*)/],
