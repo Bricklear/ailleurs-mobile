@@ -57,3 +57,7 @@ body.mobile-v150-detail #back{display:none!important}
 .mobile151-actions button{text-align:left;min-height:44px;background:transparent}
 .mobile151-actions .mobile151-danger{color:#f4bebc;border-color:#95666b}
 .mobile150-note-form label[hidden]{display:none}
+
+/* Mobile 1.5.2 — étiquettes locales facultatives et indépendantes de la note */
+.carnetTagPicker{display:grid;gap:7px;margin:6px 0 11px}.carnetTagPickerTitle{font-size:13px;font-weight:650;color:#dcebef}.carnetTagHelp{font-size:11px;color:#99b9c3;line-height:1.45}.carnetTagChoices{display:flex;flex-wrap:wrap;gap:6px}.carnetSemanticChip{display:inline-flex!important;align-items:center;gap:6px;max-width:100%;font-size:12px!important;line-height:1.2;padding:6px 9px!important;min-height:32px!important;border-radius:20px!important;background:#14303d!important;color:#c7dce2!important;border:1px solid #355361!important;white-space:normal!important;text-align:left!important}.carnetTagChoices .carnetSemanticChip.active{background:#1d4655!important;border-color:#76a4ac!important;color:#fff!important}.carnetSemanticDot{flex:0 0 8px;width:8px;height:8px;border-radius:100%}.carnetSemanticList{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 5px}.carnetSemanticList .carnetSemanticChip{padding:3px 7px!important;min-height:23px!important;font-size:10px!important}
+.mobile150-note-form textarea{width:100%;min-height:80px;color:#e8f4f4;background:#0b2531;border:1px solid #487282;border-radius:7px;padding:10px;font:inherit}
