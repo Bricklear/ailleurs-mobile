@@ -82,7 +82,7 @@
    const proposal={
     format:'ailleurs-mobile-carnet-edit-v1',id:uid(),entryId:item.id,
     action:remove?'delete':'update',
-    base:{name:String(item.name||''),category:item.category,sampleTag:item.sampleTag||'',note:item.note||'',tags:CarnetTags.valid(item.tags)},
+    base:{name:String(item.name||''),category:item.category,sampleTag:item.sampleTag||'',note:item.note||'',tags:CarnetTags.valid(item.tags),moments:Array.isArray(item.moments)?item.moments:[]},
     ...(remove?{}:{changes}),...(lastEdit?{after:lastEdit.id}:{}),
     created:now(),sent:false
    };
@@ -171,10 +171,81 @@
   if(area==='carnet')all.push(...state.songs.filter(isLegacy).filter(s=>(cat==='all'||cat==='samples')&&sampleTag==='all').map(s=>({kind:'song',s,id:s.id,name:s.name,legacy:true})));
   return all.filter(v=>!q||[v.name,v.i?.note,v.i?.originalName,v.i?.url,v.s?.ideaCategory].some(x=>String(x||'').toLocaleLowerCase().includes(q)));
  }
+
+ function captureExisting(ref){return currentItems().find(it=>CaptureMoment.same(it,ref))}
+ async function addMusicMoment(ref,title,record){
+  const moment=CaptureMoment.moment(record);
+  const old=captureExisting(ref);
+  if(old){
+   const list=[...(old.moments||[]),moment];
+   await changeCarnetItem(old,{moments:list,tags:CarnetTags.valid([...(old.tags||[]),...(record.tags||[])])});
+  }else{
+   await keepItem({id:uid(),kind:'link',category:'musique',name:title,url:ref.url,added:now(),note:'',
+    mediaIdentity:ref.identity,sourceProvider:ref.provider,moments:[moment],tags:CarnetTags.valid(record.tags),sent:false});
+  }
+  area='carnet';category.carnet='musique';saveView();update();
+  status('Moment enregistré · '+ref.provider+' · Carnet / Musique');
+ }
+ async function captureMusicMobile(sharedLink='',sharedTitle=''){
+  let text=sharedLink;
+  if(!text){try{text=(await navigator.clipboard?.readText?.())||''}catch{}}
+  const parsed=CaptureMoment.parse(text);
+  const d=node('dialog','mobile150-dialog'),form=node('form','mobile150-note-form');
+  const h=node('h3',null,'Capturer un moment · Spotify / YouTube');form.append(h);
+  const urlLabel=node('label',null,'Lien du morceau ou de la vidéo'),url=node('input');url.type='url';url.required=true;url.placeholder='https://youtu.be/…';url.value=parsed?.url?text:'';urlLabel.append(url);form.append(urlLabel);
+  const titleLabel=node('label',null,'Titre / artiste'),title=node('input');title.required=true;title.maxLength=160;title.placeholder='Titre du morceau — Artiste';title.value=(sharedTitle||'').replace(/\s*[-–]\s*YouTube$/i,'').slice(0,160);
+  titleLabel.append(title);form.append(titleLabel);
+  const timeBox=node('div','mobile153-time'),startLabel=node('label',null,'Début (mm:ss)'),start=node('input');start.placeholder='Ex. 1:04';start.value=CaptureMoment.display(parsed?.seconds);startLabel.append(start);
+  const endLabel=node('label',null,'Fin (facultative)'),end=node('input');end.placeholder='Ex. 1:14';endLabel.append(end);timeBox.append(startLabel,endLabel);form.append(timeBox);
+  const wholeLabel=node('label','mobile150-inline'),whole=node('input');whole.type='checkbox';wholeLabel.append(whole,document.createTextNode(' Morceau entier'));form.append(wholeLabel);
+  const tip=node('small','mobile153-help','YouTube : le partage horodaté renseigne le temps. Spotify : indique-le manuellement si nécessaire.');form.append(tip);
+  const noteLabel=node('label',null,'Pourquoi ? (facultatif)'),note=node('textarea');note.rows=3;note.placeholder='Ou choisis seulement une étiquette…';noteLabel.append(note);form.append(noteLabel);
+  const host=node('div','mobile151-tags');form.append(host);const picker=CarnetTags.mount(note,host);
+  whole.onchange=()=>{start.disabled=whole.checked;end.disabled=whole.checked};
+  const buttons=node('div','mobile150-form-buttons');buttons.append(act('Annuler',()=>d.close()));const submit=node('button',null,'Conserver');submit.type='submit';buttons.append(submit);form.append(buttons);
+  const parseURL=()=>CaptureMoment.parse(url.value);
+  url.addEventListener('change',()=>{let p=parseURL();if(p&&start.value===''&&p.seconds!==null)start.value=CaptureMoment.display(p.seconds)});
+  form.onsubmit=async e=>{
+   e.preventDefault();const p=parseURL();if(!p){alert('Colle un lien de morceau Spotify ou une vidéo YouTube.');url.focus();return}
+   const label=title.value.trim();if(!label){title.focus();return}
+   const begin=start.value.trim()?CaptureMoment.time(start.value):p.seconds;
+   const finish=end.value.trim()?CaptureMoment.time(end.value):null;
+   if(!whole.checked&&(start.value.trim()&&begin===null||end.value.trim()&&(finish===null||begin===null||finish<=begin))){alert('Temps invalide. Utilise mm:ss.');return}
+   submit.disabled=true;
+   try{await addMusicMoment(p,label,{seconds:begin,end:finish,whole:whole.checked,note:note.value.trim(),tags:picker.getTags()});d.close()}
+   catch(err){alert('Capture : '+err.message);submit.disabled=false}
+  };
+  d.append(form);d.onclose=()=>d.remove();document.body.append(d);d.showModal();if(!parsed)url.focus();else if(!title.value)title.focus();else note.focus();
+ }
+ function displayMusicMoments(item){
+  const d=node('dialog','mobile150-dialog mobile153-moments'),inner=node('div');
+  inner.append(node('h3',null,item.name));
+  const reference=CaptureMoment.parse(item.url);
+  for(const m of item.moments||[]){
+   const row=node('div','mobile153-moment'),start=m.scope==='whole'?'Morceau entier':CaptureMoment.display(m.start)||'Moment sans horaire';
+   const label=node('strong',null,start+(m.end!==null&&m.end!==undefined?' – '+CaptureMoment.display(m.end):''));row.append(label);
+   if(m.note)row.append(node('p',null,m.note));if(CarnetTags.valid(m.tags).length)row.append(CarnetTags.display(m.tags));
+   const u=CaptureMoment.link(item.url,m.start);
+   if(u){const a=node('a',null,reference?.provider==='youtube'&&m.start!==null?'Ouvrir au repère':'Ouvrir le morceau');a.href=u;a.target='_blank';a.rel='noopener noreferrer';row.append(a)}
+   inner.append(row);
+  }
+  inner.append(act('+ Autre moment',()=>{d.close();void captureMusicMobile(item.url,item.name)}));
+  inner.append(act('Fermer',()=>d.close()));
+  d.append(inner);document.body.append(d);d.onclose=()=>d.remove();d.showModal();
+ }
+ async function resumeSharedCapture(){
+  const p=new URLSearchParams(location.search);
+  if(p.has('code')||p.has('error'))return;
+  const raw=p.get('url')||p.get('text')||'';
+  if(!CaptureMoment.parse(raw))return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  for(let i=0;i<80&&!mobileReady;i++)await new Promise(r=>setTimeout(r,70));
+  if(mobileReady)await captureMusicMobile(raw,p.get('title')||'');
+ }
  function closeAdd(){if(addMenu){addMenu.remove();addMenu=null}}
  function createAddMenu(anchor){
   closeAdd();const m=node('div','mobile150-add-menu');addMenu=m;
-  let actions=area==='repertoires'?[['Nouvel enregistrement',()=>openRecord(true)]]:area==='atelier'?[['Enregistrer un son',()=>openRecord(true)]]:area==='expo'?[['Prendre une photo',()=>photoInput.click()],['Importer des photos',()=>fileInput.click()]]:[['Noter une idée de reprise',()=>editNote(true)],['Écrire une note',()=>editNote(false)],['Ajouter un lien',()=>editNote(false,true)],['Enregistrer un son',()=>recordCarnet()],['Prendre une photo',()=>photoInput.click()],['Importer un fichier',()=>fileInput.click()]];
+  let actions=area==='repertoires'?[['Nouvel enregistrement',()=>openRecord(true)]]:area==='atelier'?[['Enregistrer un son',()=>openRecord(true)]]:area==='expo'?[['Prendre une photo',()=>photoInput.click()],['Importer des photos',()=>fileInput.click()]]:[['Capturer un moment Spotify / YouTube',()=>captureMusicMobile()],['Noter une idée de reprise',()=>editNote(true)],['Écrire une note',()=>editNote(false)],['Ajouter un lien',()=>editNote(false,true)],['Enregistrer un son',()=>recordCarnet()],['Prendre une photo',()=>photoInput.click()],['Importer un fichier',()=>fileInput.click()]];
   for(const [name,fn] of actions)m.append(act(name,()=>{closeAdd();fn()}));
   anchor.after(m);
  }
@@ -230,7 +301,7 @@
    const i=item.i;
    c.append(node('strong',null,i.name),node('small',null,(i.pending?'À synchroniser · ':'')+categoryLabel(categoryForItem(i))+(i.sampleTag?' · '+i.sampleTag:'')));
    if(i.note)c.append(node('p','mobile150-summary',i.note));
-   if(i.reprise)c.append(node('small','mobile150-reprise','À reprendre'));if(CarnetTags.valid(i.tags).length)c.append(CarnetTags.display(i.tags));
+   if(i.reprise)c.append(node('small','mobile150-reprise','À reprendre'));if(CarnetTags.valid(i.tags).length)c.append(CarnetTags.display(i.tags));if(i.moments?.length)c.append(act(i.moments.length+' moment'+(i.moments.length>1?'s':'')+' · Voir',()=>displayMusicMoments(i),'mobile153-open-moments'));
    if(i.kind==='file')c.append(act((i.file?.type||i.asset?.type||'').startsWith('audio/')?'▶ Écouter':'Ouvrir',()=>void showFile(i)));
    if(i.url){const a=node('a',null,'Lien d’origine');a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';c.append(a)}
    const options=act('⋯',()=>showCarnetActions(c,i),'mobile151-menu-button');
@@ -313,6 +384,6 @@
  $('search').addEventListener('input',()=>{if(!selected)update()});
  // Actualisation après l’ouverture asynchrone de la bibliothèque.
  const loadOutbox=async()=>{for(let n=0;n<40&&!db;n++)await new Promise(r=>setTimeout(r,50));if(db){try{carnetOutbox=await read('carnet-outbox-v1')||[];carnetEdits=await read('carnet-edits-v1')||[]}catch(e){console.warn('Carnet local',e)}}update()};
- initialized=true;void loadOutbox();
+ initialized=true;void loadOutbox();void resumeSharedCapture();
  update();
 })();
