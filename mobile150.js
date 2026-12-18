@@ -93,8 +93,9 @@
   if(changes?.category){area=changes.category==='photographies'?'expo':'carnet';category[area]=area==='expo'?'all':changes.category;sampleTag='all';saveView()}update();status(remove?'Suppression enregistrée sur le téléphone · à synchroniser':'Modification enregistrée sur le téléphone · à synchroniser');
   if(driveSession||driveAccess)void autoDrive();
  }
- function editCarnetItem(item){
-  const d=node('dialog','mobile150-dialog'),form=node('form','mobile150-note-form');
+ function editCarnetItem(item,existingDialog=null){
+  const d=existingDialog||node('dialog','mobile150-dialog'),form=node('form','mobile150-note-form');
+  if(existingDialog)d.replaceChildren();
   const title=node('h3',null,'Modifier « '+item.name+' »');form.append(title);
   const nameLabel=node('label',null,'Nom'),name=node('input');name.required=true;name.maxLength=160;name.value=item.name;nameLabel.append(name);form.append(nameLabel);
   const categoryLabel=node('label',null,'Emplacement'),cat=node('select');
@@ -124,7 +125,7 @@
    saveButton.disabled=true;
    try{await changeCarnetItem(item,changes);d.close()}catch(e){alert(e.message);saveButton.disabled=false}
   });
-  buttons.append(saveButton);form.append(buttons);d.append(form);d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+  buttons.append(saveButton);form.append(buttons);d.append(form);if(!existingDialog){d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
  }
  async function deleteCarnetItem(item){
   if(!confirm('Supprimer définitivement « '+item.name+' » du Carnet et d’EXPO ?'))return;
@@ -223,17 +224,31 @@
  function displayMusicMoments(item){
   const d=node('dialog','mobile150-dialog mobile153-moments'),inner=node('div');
   inner.append(node('h3',null,item.name));
+  if(item.reprise)inner.append(node('small','mobile150-reprise','À reprendre'));
+  if(musicLabels(item).length)inner.append(CarnetTags.display(musicLabels(item)));
+  if(item.note)inner.append(node('p','mobile150-summary',item.note));
   const reference=CaptureMoment.parse(item.url);
+  if(item.url){const a=node('a',null,reference?.provider==='spotify'?'Écouter sur Spotify':reference?.provider==='youtube'?'Voir sur YouTube':'Ouvrir la source');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';inner.append(a)}
+  if(item.moments?.length)inner.append(node('h4',null,'Mes moments · '+item.moments.length));
   for(const m of item.moments||[]){
    const row=node('div','mobile153-moment'),start=m.scope==='whole'?'Morceau entier':CaptureMoment.display(m.start)||'Moment sans horaire';
    const label=node('strong',null,start+(m.end!==null&&m.end!==undefined?' – '+CaptureMoment.display(m.end):''));row.append(label);
    if(m.note)row.append(node('p',null,m.note));if(CarnetTags.valid(m.tags).length)row.append(CarnetTags.display(m.tags));
-   const u=CaptureMoment.link(item.url,m.start);
-   if(u){const a=node('a',null,reference?.provider==='youtube'&&m.start!==null?'Ouvrir au repère':'Ouvrir le morceau');a.href=u;a.target='_blank';a.rel='noopener noreferrer';row.append(a)}
+   if(m.scope!=='whole'&&m.start!==null){
+    const u=CaptureMoment.link(item.url,m.start);
+    if(u){const a=node('a',null,reference?.provider==='youtube'?'Ouvrir au repère':'Ouvrir le morceau');a.href=u;a.target='_blank';a.rel='noopener noreferrer';row.append(a)}
+   }
    inner.append(row);
   }
-  inner.append(act('+ Autre moment',()=>{d.close();void captureMusicMobile(item.url,item.name)}));
-  inner.append(act('Fermer',()=>d.close()));
+  const actions=node('div','mobile156-dialog-actions');
+  actions.append(act('Modifier la référence',()=>editCarnetItem(item,d)));
+  actions.append(act('Supprimer',async()=>{
+   if(!confirm('Supprimer définitivement « '+item.name+' » ?'))return;
+   try{await changeCarnetItem(item,null,true);d.close()}catch(err){alert(err.message)}
+  },'mobile151-danger'));
+  if(reference)actions.append(act('+ Marquer un autre moment',()=>{d.close();void captureMusicMobile(item.url,item.name)}));
+  actions.append(act('Fermer',()=>d.close()));
+  inner.append(actions);
   d.append(inner);document.body.append(d);d.onclose=()=>d.remove();d.showModal();
  }
  async function resumeSharedCapture(){
@@ -302,6 +317,14 @@
    const a=primaryIdea(item.s);if(a)c.append(act('▶ Écouter',()=>void playNavIdea(a),'mobile150-play'));
   }else{
    const i=item.i;
+   if(categoryForItem(i)==='musique'&&i.kind!=='file'){
+    const tint=primaryMusicColor(i);
+    if(tint){c.style.setProperty('--music-tint',tint);c.classList.add('mobile154-tinted')}
+    c.classList.add('mobile156-music-card');
+    const title=act(i.name,()=>displayMusicMoments(i),'mobile156-music-title');
+    title.setAttribute('aria-label','Ouvrir la référence '+i.name);
+    c.append(title);return c;
+   }
    const tint=primaryMusicColor(i);if(tint){c.style.setProperty('--music-tint',tint);c.classList.add('mobile154-tinted')}
    c.append(node('strong',null,i.name),node('small',null,(i.pending?'À synchroniser · ':'')+categoryLabel(categoryForItem(i))+(i.sampleTag?' · '+i.sampleTag:'')));
    if(i.note)c.append(node('p','mobile150-summary',i.note));
