@@ -1,3 +1,11 @@
+AILLEURS. MOBILE 1.5.8 / MAC RC16.96 — 20 décembre 2026
+Le scénario reste dans la fiche de la chanson : titre, BPM, tonalité, capo et accès Lecture / Paroles / Accords / Captures.
+Les transitions annotées apparaissent sous les deux scènes reliées et occupent leur largeur commune (non plus une boîte étroite près de la flèche). Plusieurs liens sont décalés pour éviter les superpositions ; une flèche non annotée demeure discrète.
+Les groupes de paroles utilisent les lignes vides, comme sur le Mac. Les sélections du storyboard continuent de référencer les identifiants stables de la version Drive. Les groupes sont consultables et les numéros affichés près des passages associés.
+Correction du pliage/dépliage des scènes, recentrage au moment d’ouvrir l’onglet, zoom et navigation tactiles.
+Mode consultation : l’édition des scènes, des transitions et des associations avec les paroles reste dans la version Mac. Aucun changement de protocole Drive ni de stockage musical.
+Vérifications : syntaxe JavaScript et tests de regroupement et de positionnement validés ; essais réels iPad/Android et synchronisation Drive à confirmer.
+
 AILLEURS. MOBILE 1.5.7 / MAC RC16.95 — 20 décembre 2026
 Carnet : Musique / Culture / Samples. Anciennes rubriques Articles et Films lues comme Culture ; Film est reconnu comme étiquette héritée. Étiquettes Culture : Film, BD, Exposition, Série, Artiste, Réflexion.
 Notes libres : « Écrire une note » crée une réflexion personnelle dans Carnet > Tout, sans titre obligatoire et avec l'étiquette Réflexion. La création et la correction passent par les propositions immuables Drive, jamais par la réécriture directe du snapshot du Mac.
