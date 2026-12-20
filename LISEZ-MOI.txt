@@ -1,3 +1,6 @@
+AILLEURS. MOBILE 1.6.3 / MAC RC16.100 — GROUPES TACTILES
+Dans Paroles, toucher la marge à la première ligne, puis la dernière ligne. Toucher un numéro ouvre les actions Début, Fin, Nouveau et Supprimer. Après Début/Fin, toucher directement la phrase correspondante. Annuler ferme la sélection. Aucun glissement ni petite poignée tactile. Aucun texte n’est modifié par ces gestes. Compatibilité Mac RC16.100 inchangée. Tests des actions par simulation DOM et des données réussis ; le rendu et le toucher sur appareil réel restent à vérifier.
+
 AILLEURS. MOBILE 1.6.2 / MAC RC16.100 — 20 décembre 2026
 AILLEURS. RC16.100 / Build 200121 · 20 décembre 2026
 GROUPES DE PAROLES INDÉPENDANTS — MAC ET MOBILE 1.6.2

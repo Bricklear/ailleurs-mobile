@@ -42,3 +42,32 @@
 .mobile159-lyrics .lm-picker{margin-top:8px}
 .mobile159-lyrics{border:0!important;background:transparent!important;padding:0!important;max-height:none!important;overflow:visible!important}
 .lm-text-panel .lm-static-wrap{margin-top:7px}
+
+/* Mobile-only interaction: one real target per line, contextual actions in a bottom bar. */
+.lm-tap-wrap{min-width:0;margin-top:8px}
+.lm-tap-editor{position:relative;min-width:0;font:15px/1.6 system-ui,-apple-system,sans-serif}
+.lm-tap-rows{display:flex;flex-direction:column;min-width:0}
+.lm-tap-row{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:8px;align-items:stretch;min-height:28px;min-width:0}
+.lm-tap-gutter{position:relative;border-right:3px solid transparent;display:flex;align-items:flex-start;justify-content:center;min-height:100%}
+.lm-tap-gutter.lm-tap-bar{border-right-color:#80b5ab}
+.lm-tap-gutter.lm-tap-active{border-right-color:#d0f0e2;background:#80b8ac18}
+.lm-tap-hit{width:44px!important;min-width:44px!important;height:100%!important;min-height:28px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:4px!important;color:#b8dcd4!important;font-size:13px!important;font-weight:650!important;font-variant-numeric:tabular-nums;touch-action:manipulation;display:flex;align-items:flex-start;justify-content:center;line-height:28px!important}
+.lm-tap-number{background:#80b8ac16!important}
+.lm-tap-point::after{content:'';display:block;width:5px;height:5px;border-radius:50%;background:#83b2ae70;margin-top:11px}
+.lm-tap-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;padding:2px 3px;border-radius:4px}
+.lm-tap-blank{min-height:15px}
+.lm-tap-blank .lm-tap-text{padding:0}
+.lm-tap-selecting .lm-tap-row:not(.lm-tap-blank){cursor:pointer}
+.lm-tap-selecting .lm-tap-choice .lm-tap-text{background:#8cbbb00b}
+.lm-tap-anchor .lm-tap-text{background:#88c9b43a!important;color:#e3faf0}
+.lm-tap-anchor .lm-tap-gutter{background:#88c9b43a!important;border-right-color:#d2f0e5}
+.lm-tap-toolbar{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:8;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:11px;margin:6px 0 0;background:#16333f;border:1px solid #6c9e98;border-radius:10px;box-shadow:0 6px 18px #0006}
+.lm-tap-toolbar[hidden]{display:none!important}
+.lm-tap-prompt{width:100%;font-size:13px;font-weight:600;color:#d9ede8}
+.lm-tap-action,.lm-tap-cancel{min-height:44px!important;padding:8px 11px!important;font-size:13px!important;flex:1;white-space:nowrap;touch-action:manipulation}
+.lm-tap-danger{color:#ffbfb9!important}
+.lm-tap-cancel{flex:0 1 auto;background:transparent!important}
+.lm-tap-saving{opacity:.85}
+/* The contextual controls stay within thumb reach, even for long lyrics. */
+.lm-tap-toolbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;max-width:560px;margin:0 auto}
+.lm-tap-context{padding-bottom:115px}
