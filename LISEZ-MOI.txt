@@ -1,3 +1,16 @@
+AILLEURS. MOBILE 1.6.1 / MAC RC16.99 — 20 décembre 2026
+AILLEURS. RC16.99 / Build 200120 · 20 décembre 2026
+MARGE DES PAROLES — MAC ET MOBILE 1.6.1
+- Les paroles restent un texte continu. Dans Paroles, la marge porte les numéros 01, 02… et une barre verticale. Les cadres, titres de groupes et aperçus redondants sont supprimés.
+- Un + dans la marge démarre un groupe à la ligne correspondante. Une ligne vide le crée également.
+- Glisser un numéro vers un autre groupe, ou toucher son numéro puis utiliser ↑/↓, déplace le passage entier et ses styles.
+- Dans Scénario, sélectionner des groupes par leurs numéros ; la petite flèche permet de choisir des lignes dans le même texte.
+- Les références demeurent des identifiants de lignes, pas des copies. Les déplacements explicites de passages transportent la permutation des identifiants, même pour des refrains aux lignes identiques. Les propositions mobiles non compatibles restent soumises au mécanisme de conflit existant.
+- Le stockage local et la synchronisation Drive ne sont pas remplacés. Aucune migration destructive des textes.
+- Le lanceur et le contrôle de santé utilisent le build 200120 et un répertoire de ressources distinct de la version précédente.
+INSTALLATION : sauvegarder la bibliothèque, quitter ailleurs., puis lancer Installer ailleurs.app. Ne pas supprimer les données mobiles.
+VÉRIFICATIONS : syntaxe JavaScript et Python, intégrité ZIP, essais de préservation du texte, styles, lignes CRLF, identifiants de refrains répétés et associations aux scènes. Le test visuel/tactile réel et la synchronisation Drive entre les appareils restent à effectuer.
+
 AILLEURS. MOBILE 1.6.0 / MAC RC16.98 — 20 décembre 2026
 GROUPES DE PAROLES — ANDROID ET IPAD
 Dans une chanson : Paroles > Modifier ouvre l'éditeur existant et affiche maintenant les groupes en temps réel. Une ligne vide entre deux passages délimite un groupe. Bouton « + Séparer ici » pour en créer un à la position du curseur. Boutons haut/bas pour déplacer un groupe complet avec ses éventuels styles italiques/barrés. Les groupes sont également présentés en lecture simple, sans supprimer ni recopier les paroles.

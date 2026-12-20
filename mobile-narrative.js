@@ -49,9 +49,7 @@ window.MobileNarrative=(()=>{
   const lyrical=groupedLyrics(song,data);
   if(lyrical.groups.length){
    const details=el('details','mobile158-lyric-groups'),summary=el('summary','',lyrical.groups.length+' groupes de paroles de la chanson');details.append(summary);
-   for(const g of lyrical.groups){const item=el('div','mobile158-lyric-group');item.append(el('strong','', 'Groupe '+g.index+' · '+(g.side==='left'?'Colonne gauche':'Colonne droite')));
-    const passage=g.lines.map(r=>lyrical.lines.get(r.id)||'').filter(Boolean).join('\n');
-    item.append(el('p','mobile157-lyric',passage));details.append(item)}
+   for(const key of ['lyrics','lyricsRight']){const raw=visibleText(song,key);if(LyricMargin.structure(raw).visible.length)LyricMargin.present(details,raw)}
    host.append(details);
   }
   const toolbar=el('div','mobile157-toolbar'),view=el('div','mobile157-view'),space=el('div','mobile157-space'),board=el('div','mobile157-board');
@@ -72,7 +70,7 @@ window.MobileNarrative=(()=>{
    let lastGroup=null;
    for(const ref of scene.lyricRefs||[]){
     const g=lyrical.byId.get(ref),line=lyrical.lines.get(ref);
-    if(g&&g.id!==lastGroup){body.append(el('small','mobile158-group-label','Groupe '+g.index));lastGroup=g.id}
+    if(g&&g.id!==lastGroup){body.append(el('small','mobile158-group-label',String(g.index).padStart(2,'0')));lastGroup=g.id}
     body.append(el('p',line?'mobile157-lyric':'mobile157-lyric mobile157-missing',line||'Paroles absentes de la version synchronisée'));
    }
    if(scene.music)body.append(el('p','mobile157-music',scene.music));

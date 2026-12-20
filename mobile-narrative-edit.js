@@ -52,7 +52,22 @@ window.MobileNarrativeEditor=(()=>{
   for(const [side,key] of [['left','lyrics'],['right','lyricsRight']]){
    const lines=String(typeof TextStyle!=='undefined'&&typeof TextStyle.plain==='function'?TextStyle.plain(typeof visibleText==='function'?visibleText(s,key):s[key]||''):(typeof visibleText==='function'?visibleText(s,key):s[key]||'')).replace(/\r\n?/g,'\n').split('\n').map(t=>t.trim()).filter(Boolean);
    const refs=Array.isArray(n.lineRefs[side])?n.lineRefs[side]:[];
-   n.lineRefs[side]=reconcile(refs,lines);
+   let mapped=refs;
+   // Pending reorder proposals carry the exact permutation; identical refrains keep their own IDs.
+   const relevant=pendingText().filter(p=>p.song===s.id&&p.field===key);
+   if(relevant.length&&!current(s)){
+    for(const p of relevant){
+     const precise=LyricMargin.refsForOrder(mapped,p.base,p.text,p.lineOrder);
+     mapped=precise||reconcile(mapped,LyricMargin.linesOf(p.text));
+    }
+   }else if(relevant.length&&current(s)){
+    // Only the pending text edits newer than the last narrative proposal can change its line refs.
+    for(const p of relevant.filter(p=>p.created>current(s).created)){
+     const precise=LyricMargin.refsForOrder(mapped,p.base,p.text,p.lineOrder);
+     mapped=precise||reconcile(mapped,LyricMargin.linesOf(p.text));
+    }
+   }
+   n.lineRefs[side]=reconcile(mapped,lines);
   }
   return n;
  }
@@ -101,17 +116,9 @@ window.MobileNarrativeEditor=(()=>{
   const label=el('label','mobile159-field'),input=el('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(value||'')?value:'#b4c6bf';label.append(el('span','','Couleur'),input);parent.append(label);return input;
  }
  function lyricChoice(parent,s,n,selected){
-  const host=el('section','mobile159-lyrics');host.append(el('strong','','Paroles associées · groupes'));
-  const all=groups(s,n),set=new Set(selected||[]);const rows=[];
-  if(!all.length)host.append(el('p','','Écris des paroles dans la fiche de la chanson pour les associer.'));
-  for(const group of all){
-   const wrap=el('div','mobile159-lyric-group'),label=el('label','mobile159-lyric-head'),toggle=el('input');toggle.type='checkbox';
-   label.append(toggle,el('span','',(group.side==='left'?'Gauche':'Droite')+' · Groupe '+group.index));wrap.append(label);
-   const choices=el('div','mobile159-lyric-lines');
-   for(const line of group.rows){const row=el('label'),check=el('input');check.type='checkbox';check.checked=set.has(line.id);row.append(check,el('span','',line.text));choices.append(row);rows.push({id:line.id,check});check.onchange=()=>{toggle.checked=group.rows.every(t=>rows.find(r=>r.id===t.id)?.check.checked)}}
-   toggle.checked=group.rows.every(t=>set.has(t.id));toggle.onchange=()=>{for(const t of group.rows)rows.find(r=>r.id===t.id).check.checked=toggle.checked};
-   wrap.append(choices);host.append(wrap);
-  }parent.append(host);return ()=>rows.filter(r=>r.check.checked).map(r=>r.id);
+  const host=el('section','mobile159-lyrics');host.append(el('strong','','Paroles associées'));
+  const box=el('div','lm-picker');host.append(box);parent.append(host);
+  return LyricMargin.picker(box,[{label:'Gauche',raw:visibleText(s,'lyrics'),refs:n.lineRefs.left},{label:'Droite',raw:visibleText(s,'lyricsRight'),refs:n.lineRefs.right}],selected);
  }
  function editScene(s,id){
   const n=ensure(s),sc=n.scenes.find(x=>x.id===id);if(!sc)return;

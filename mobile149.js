@@ -110,11 +110,12 @@ function cancelTextEditor(){
 }
 async function keepTextEditor(){
  if(textSaving||!textEdit)return;
- let v=$('textValue').value;if(v===textEdit.base){textEdit=null;$('textDialog').close();return}
+ let v=$('textValue').value;if(v===textEdit.base&&!textEdit.lineOrder){textEdit=null;$('textDialog').close();return}
  if(v.length>200000){$('textMessage').textContent='Texte trop long (200 000 caractères maximum).';return}
  textSaving=true;$('textKeep').disabled=true;$('textCancel').disabled=true;
  try{
   const p={format:'ailleurs-mobile-text-v1',id:uid(),song:textEdit.song,field:textEdit.field,base:textEdit.base,text:v,after:textEdit.after,created:now(),folder:textEdit.folder,sent:false};
+  if(textEdit.lineOrder&&LyricMargin.validOrder(textEdit.base,v,textEdit.lineOrder))p.lineOrder=textEdit.lineOrder;
   const next=[...textOutbox,p];await write('text-outbox-v1',next);textOutbox=next;textEdit=null;$('textDialog').close();render();status('Texte enregistré sur le téléphone · à synchroniser');if(driveSession||driveAccess)void autoDrive();
  }catch(e){$('textMessage').textContent='Enregistrement impossible : '+(e?.message||String(e))}
  finally{textSaving=false;$('textKeep').disabled=false;$('textCancel').disabled=false}
