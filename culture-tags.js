@@ -1,0 +1,10 @@
+'use strict';
+/* Culture et réflexions — même schéma que sur Mac. */
+window.CultureTags=(()=>{
+ const defs=[['film','Film','#aab9cf'],['bd','BD','#d5bca4'],['exposition','Exposition','#b2c9b0'],['serie','Série','#b9accc'],['artiste','Artiste','#c9b7ac'],['reflexion','Réflexion','#a5bcbc']].map(([id,label,color])=>({id,label,color}));
+ const valid=tags=>[...new Set((Array.isArray(tags)?tags:[]).filter(id=>defs.some(t=>t.id===id)))];
+ const display=tags=>{const box=document.createElement('div');box.className='mobile157-tags';for(const id of valid(tags)){const t=defs.find(x=>x.id===id);const badge=document.createElement('span');badge.className='mobile157-tag';badge.style.setProperty('--culture-accent',t.color);badge.textContent=t.label;box.append(badge)}return box};
+ function mount(host,catSelect,initial=[]){const selected=new Set(valid(initial));host.className='mobile157-tag-editor';const label=document.createElement('small');label.textContent='Étiquettes culturelles (facultatives)';host.append(label);const list=document.createElement('div');list.className='mobile157-tags';host.append(list);
+  function paint(){const cat=catSelect.value;host.hidden=!['culture','libre'].includes(cat);list.replaceChildren();if(host.hidden)return;for(const t of defs.filter(t=>cat==='culture'||t.id==='reflexion')){const b=document.createElement('button');b.type='button';b.className='mobile157-tag'+(selected.has(t.id)?' selected':'');b.style.setProperty('--culture-accent',t.color);b.textContent=t.label;b.setAttribute('aria-pressed',String(selected.has(t.id)));b.onclick=()=>{selected.has(t.id)?selected.delete(t.id):selected.add(t.id);paint()};list.append(b)}}catSelect.addEventListener('change',paint);paint();return{getTags:()=>valid([...selected])};}
+ return Object.freeze({defs,valid,display,mount});
+})();
