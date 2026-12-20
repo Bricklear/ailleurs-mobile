@@ -34,3 +34,34 @@
 .mobile157-scene.is-folded{padding-bottom:7px}
 .mobile157-view{height:min(68vh,750px);-webkit-overflow-scrolling:touch}
 @media(min-width:700px){.mobile158-song-context{padding:16px 21px}.mobile158-song-title{font-size:27px!important}.mobile157-view{height:min(72vh,820px);max-height:820px}}
+
+/* Mobile 1.5.9 — outils de composition au toucher. */
+.mobile159-editor-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 4px 12px}
+.mobile159-btn{border:1px solid #47737c!important;background:#23414d!important;color:#e5efeb!important;border-radius:6px!important;padding:7px 10px!important;min-height:36px!important;font-size:12px!important;font-weight:600}
+.mobile159-primary{border:1px solid #6b9b93!important;background:#2c6e67!important;color:#f6faf8!important;border-radius:6px!important;padding:9px 13px!important;font-size:13px!important;font-weight:650}
+.mobile159-danger{border:1px solid #916f70!important;background:#573c41!important;color:#ffe7e6!important;border-radius:6px!important;padding:8px 11px!important}
+.mobile159-pending{font-size:11px;color:#e9c58f;line-height:1.35}
+.mobile159-synced{font-size:11px;color:#99bdb5}
+.mobile159-card-tools{display:flex;gap:4px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding-top:7px;border-top:1px solid #dfe5df;margin-top:8px}
+.mobile159-card-tools button{border:1px solid #c9d9cf!important;border-radius:4px!important;color:#4a665e!important;background:#f4f7f2!important;font-size:11px!important;font-weight:550;min-height:31px!important;padding:4px 7px!important}
+.mobile159-card-tools .mobile159-move{touch-action:none!important;font-size:21px!important;padding:1px 9px!important;cursor:grab}
+.mobile159-edit-link{margin-top:5px!important;border:1px solid #9dbbb4!important;border-radius:4px!important;background:#e8f0ea!important;color:#506e62!important;padding:5px 10px!important;align-self:flex-end;font-size:12px!important}
+.mobile159-dialog{max-height:min(86dvh,950px);max-width:min(96vw,630px)!important;width:min(94vw,630px)!important;overflow-y:auto!important}
+.mobile159-form{display:flex;flex-direction:column;gap:11px;padding:12px 8px;max-width:100%}
+.mobile159-form h3{margin:0 0 4px;color:#e1eeee}
+.mobile159-field{display:flex;flex-direction:column;gap:5px;color:#bdd2d0;font-size:13px}
+.mobile159-field input:not([type=color]),.mobile159-field textarea,.mobile159-field select{width:100%!important;box-sizing:border-box;min-height:40px!important;padding:8px 10px!important;border:1px solid #41626b!important;border-radius:5px;background:#0d2833!important;color:#e3f0e9!important;font-size:15px!important}
+.mobile159-field textarea{resize:vertical;min-height:84px!important;line-height:1.4}
+.mobile159-field input[type=color]{height:38px;width:62px;background:transparent;border:0}
+.mobile159-form-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;margin-top:9px}
+.mobile159-checkbox{display:flex;align-items:center;gap:8px;color:#cfdddd}
+.mobile159-lyrics{display:flex;flex-direction:column;gap:6px;padding:11px 9px;background:#173643;border:1px solid #3c6065;border-radius:7px;max-height:37vh;overflow-y:auto}
+.mobile159-lyrics>strong{font-size:13px;margin:2px 0 7px;color:#d4e4df}
+.mobile159-lyric-group{border-top:1px solid #426269;padding-top:8px}
+.mobile159-lyric-head{display:flex;align-items:center;gap:9px;font-size:13px;color:#dbeae7;font-weight:650}
+.mobile159-lyric-lines{display:flex;flex-direction:column;padding-left:17px}
+.mobile159-lyric-lines label{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #254b54;color:#d1e0df;font-size:12px;line-height:1.35}
+.mobile159-lyric-lines input{flex:0 0 auto;margin-top:1px}
+.mobile159-link-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.mobile159-link-list button{white-space:normal!important;text-align:left!important}
+.mobile159-empty-toolbar{height:0}
