@@ -90,11 +90,12 @@ window.MobileNarrative=(()=>{
    const tb=Math.min(finite(b.width,330)/2/(Math.abs(dx)||.001),bH/2/(Math.abs(dy)||.001));
    return {p:{x:ac.x+dx*ta,y:ac.y+dy*ta},q:{x:bc.x-dx*tb,y:bc.y-dy*tb},dx,dy};
   }
+  function scenePosition(sc){const card=cardMap.get(sc.id);if(!card)return sc;return {...sc,x:Number.parseFloat(card.style.left)||0,y:Number.parseFloat(card.style.top)||0,width:Number.parseFloat(card.style.width)||sc.width};}
   function drawLinks(){
    svg.querySelectorAll('path.mobile158-path').forEach(x=>x.remove());for(const c of linkCards)c.remove();linkCards.length=0;
    const placed=[];
    for(const l of data.links||[]){
-    const a=sceneMap.get(l.from),b=sceneMap.get(l.to);if(!a||!b)continue;
+    const originalA=sceneMap.get(l.from),originalB=sceneMap.get(l.to);if(!originalA||!originalB)continue;const a=scenePosition(originalA),b=scenePosition(originalB);
     const {p,q,dx,dy}=centers(a,b),bend=Math.min(160,Math.hypot(dx,dy)*.26),horizontal=Math.abs(dx)>=Math.abs(dy),dir=(horizontal?dx:dy)>=0?1:-1;
     const c1={x:horizontal?p.x+bend*dir:p.x,y:horizontal?p.y:p.y+bend*dir};
     const c2={x:horizontal?q.x-bend*dir:q.x,y:horizontal?q.y:q.y-bend*dir};
