@@ -8,6 +8,30 @@ window.MobileNarrativeEditor=(()=>{
  const el=(tag,cls='',text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!==undefined)a.textContent=String(text);return a};
  const btn=(name,fn,cls='mobile159-btn')=>{const b=el('button',cls,name);b.type='button';b.onclick=fn;return b};
  const rand=()=>crypto.randomUUID();
+
+ // Même stratégie que NarrativeCore du Mac : ancrer d'abord les lignes inchangées
+ // (sous-séquence commune), puis garder les ID des lignes simplement corrigées.
+ // Ne jamais créer un ID à partir du seul numéro de ligne.
+ function reconcile(existing,fresh){
+  const old=(Array.isArray(existing)?existing:[]).filter(r=>r&&typeof r.id==='string'&&typeof r.text==='string');
+  const N=old.length,M=fresh.length,matched=[];
+  if(N*M<=40000){
+   const dp=Array.from({length:N+1},()=>new Uint16Array(M+1));
+   for(let i=N-1;i>=0;i--)for(let j=M-1;j>=0;j--)
+    dp[i][j]=old[i].text===fresh[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+   let i=0,j=0;
+   while(i<N&&j<M){if(old[i].text===fresh[j]){matched.push([i,j]);i++;j++}
+    else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+  }
+  const out=Array(M).fill(null),anchors=[[-1,-1],...matched,[N,M]];
+  for(const [oi,nj] of matched)out[nj]={id:old[oi].id,text:fresh[nj]};
+  for(let k=1;k<anchors.length;k++){
+   const [oldStart,newStart]=anchors[k-1],[oldEnd,newEnd]=anchors[k];
+   let oi=oldStart+1,nj=newStart+1;
+   while(oi<oldEnd&&nj<newEnd){out[nj]={id:old[oi].id,text:fresh[nj]};oi++;nj++}
+  }
+  return out.map((line,i)=>line||{id:rand(),text:fresh[i]});
+ }
  const current=s=>edits.filter(p=>p.song===s.id&&!(s.mobileNarrativeReceipts||[]).includes(p.id)&&!(state.mobileNarrativeReceipts||[]).includes(p.id)).at(-1);
  const visible=s=>current(s)?.next||s.narrative||null;
  const pending=s=>edits.filter(p=>p.song===s.id&&!(state.mobileNarrativeReceipts||[]).includes(p.id));
@@ -19,7 +43,7 @@ window.MobileNarrativeEditor=(()=>{
   for(const [side,key] of [['left','lyrics'],['right','lyricsRight']]){
    const lines=String(typeof TextStyle!=='undefined'&&typeof TextStyle.plain==='function'?TextStyle.plain(typeof visibleText==='function'?visibleText(s,key):s[key]||''):(typeof visibleText==='function'?visibleText(s,key):s[key]||'')).replace(/\r\n?/g,'\n').split('\n').map(t=>t.trim()).filter(Boolean);
    const refs=Array.isArray(n.lineRefs[side])?n.lineRefs[side]:[];
-   n.lineRefs[side]=lines.map((text,i)=>({id:refs[i]?.id||rand(),text}));
+   n.lineRefs[side]=reconcile(refs,lines);
   }
   return n;
  }
