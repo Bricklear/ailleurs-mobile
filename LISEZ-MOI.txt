@@ -1,3 +1,12 @@
+AILLEURS. MOBILE 1.5.9 / MAC RC16.97 — 20 décembre 2026
+ÉDITION DU SCÉNARIO SUR TÉLÉPHONE ET IPAD
+Chaque chanson donne accès à un Scénario modifiable : + Scène, renommage, narration, annotations musicales, couleur, séquence A/B/C, association des groupes de paroles, pliage, duplication, suppression, déplacement au doigt, position et largeur.
+Les liens orientés se créent et se modifient depuis « Transitions » ou « ↗ » sur une scène. Leur narration, leur annotation musicale et leur couleur sont modifiables.
+La saisie reste enregistrée en local dans IndexedDB même si l’appareil est hors ligne. Dès que Drive est disponible, les modifications sont déposées comme propositions immuables mobile-narrative-edit-v1, enchaînées par identifiants ; le Mac RC16.97 les réceptionne sans jamais écraser une édition concurrente.
+Le Mac reste auteur du snapshot de bibliothèque. En cas de conflit, une proposition reste en attente : résoudre sur le Mac, ne pas effacer l’application mobile ni son stockage avant réception.
+IMPORTANT : Installer RC16.97 sur le Mac pour que les scénarios modifiés depuis le mobile entrent dans la bibliothèque de référence. RC16.96 sait les consulter mais pas recevoir les propositions.
+Contrôles automatisés : syntaxe JavaScript, chaîne locale de deux éditions et refus des écrasements en conflit côté Mac. Vérification réelle du toucher et de la synchronisation Google Drive encore nécessaire.
+
 AILLEURS. MOBILE 1.5.8 / MAC RC16.96 — 20 décembre 2026
 Le scénario reste dans la fiche de la chanson : titre, BPM, tonalité, capo et accès Lecture / Paroles / Accords / Captures.
 Les transitions annotées apparaissent sous les deux scènes reliées et occupent leur largeur commune (non plus une boîte étroite près de la flèche). Plusieurs liens sont décalés pour éviter les superpositions ; une flèche non annotée demeure discrète.
