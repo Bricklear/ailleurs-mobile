@@ -51,7 +51,7 @@ window.MobileNarrativeEditor=(()=>{
  function redraw(s){window.MobileNarrative?.render(s);window.MobileNarrative?.onTabShown?.()}
  function dialog(title,build){
   const d=el('dialog','mobile150-dialog mobile159-dialog'),form=el('form','mobile159-form');
-  const h=el('h3','',title);form.append(h);const finish=()=>d.close();
+  const h=el('h3','',title);form.append(h);form.onsubmit=e=>e.preventDefault();const finish=()=>d.close();
   const close=btn('Annuler',finish);const actions=el('div','mobile159-form-buttons');actions.append(close);
   build(form,actions,finish);
   form.append(actions);d.append(form);d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d;
@@ -129,7 +129,7 @@ window.MobileNarrativeEditor=(()=>{
  }
  function sceneTools(parent,s,scene,onMoved){
   const tools=el('div','mobile159-card-tools');
-  const move=btn('⠿','', 'mobile159-move');move.onclick=null;move.setAttribute('aria-label','Déplacer '+scene.title);
+  const move=btn('⠿',()=>{}, 'mobile159-move');move.onclick=null;move.setAttribute('aria-label','Déplacer '+scene.title);
   move.title='Glisser pour déplacer';move.style.touchAction='none';tools.append(move);
   tools.append(btn('Modifier',()=>editScene(s,scene.id)));
   tools.append(btn('↗',()=>linkEditor(s,scene.id)));
@@ -140,7 +140,7 @@ window.MobileNarrativeEditor=(()=>{
    if(e.button!==0)return;e.preventDefault();e.stopPropagation();
    move.setPointerCapture(e.pointerId);const n=ensure(s),sc=n.scenes.find(x=>x.id===scene.id);if(!sc)return;
    const sx=e.clientX,sy=e.clientY,ox=sc.x,oy=sc.y;let changed=false;
-   const shift=a=>{if(a.pointerId!==e.pointerId)return;let z=Number(parent.closest('.mobile157-board')?.dataset.zoom)||1;sc.x=Math.max(0,Math.min(6000,ox+(a.clientX-sx)/z));sc.y=Math.max(0,Math.min(4200,oy+(a.clientY-sy)/z));parent.style.left=sc.x+'px';parent.style.top=sc.y+'px';changed=true};
+   const shift=a=>{if(a.pointerId!==e.pointerId)return;let z=Number(parent.closest('.mobile157-board')?.dataset.zoom)||1;sc.x=Math.max(0,Math.min(6000,ox+(a.clientX-sx)/z));sc.y=Math.max(0,Math.min(4200,oy+(a.clientY-sy)/z));parent.style.left=sc.x+'px';parent.style.top=sc.y+'px';changed=true;if(typeof onMoved==='function')requestAnimationFrame(onMoved)};
    const end=async a=>{if(a.pointerId!==e.pointerId)return;move.removeEventListener('pointermove',shift);move.removeEventListener('pointerup',end);move.removeEventListener('pointercancel',end);if(changed){if(await save(s,n))redraw(s)}};
    move.addEventListener('pointermove',shift);move.addEventListener('pointerup',end);move.addEventListener('pointercancel',end);
   });
