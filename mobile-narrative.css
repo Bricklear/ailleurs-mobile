@@ -1,4 +1,4 @@
-/* ailleurs. Mobile 1.5.7 — scénario en lecture seule. */
+/* ailleurs. Mobile 1.5.8 / RC16.96 — storyboard de chanson en lecture seule. */
 .mobile157-hint,.mobile157-empty{font-size:12px;line-height:1.55;color:#92b0ac;margin:11px 8px}
 .mobile157-toolbar{display:flex;align-items:center;gap:8px;margin:9px 5px 12px}.mobile157-toolbar button{min-width:40px!important;padding:8px 11px!important;border-radius:6px;border:1px solid #416161;background:#294850;color:#dce7e1;font-size:12px}.mobile157-zoom{min-width:48px;text-align:center;font-size:12px;color:#bed3cc}
 .mobile157-view{height:65vh;min-height:320px;max-height:750px;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;border:1px solid #456563;border-radius:10px;background:linear-gradient(120deg,#dce3db,#d7e0da);scrollbar-width:thin}
@@ -10,6 +10,27 @@
 .mobile157-lyric{border-left:2px solid #bacfcc;padding:1px 0 1px 10px;color:#477c76;font-family:Georgia,serif;font-size:15px}
 .mobile157-music{font-style:italic!important;color:#687b77!important}
 .mobile157-missing{font-style:italic;color:#a4776b}
-.mobile157-link{position:absolute;max-width:230px;display:flex;flex-direction:column;gap:5px;border:1px solid #c8d8d0;border-left:3px solid #9dbbb4;border-radius:5px;background:#f4f4ef;padding:10px 12px;color:#526b67;box-sizing:border-box;font-size:12px;white-space:pre-wrap}
+.mobile157-link{position:absolute;display:flex;flex-direction:column;gap:5px;border:1px solid #c8d8d0;border-left:3px solid #9dbbb4;border-radius:5px;background:#f4f4ef;padding:10px 12px;color:#526b67;box-sizing:border-box;font-size:12px;white-space:pre-wrap}
 .mobile157-link em{font-style:italic}
 .mobile157-tag-editor[hidden]{display:none!important}.mobile157-tags{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.mobile157-tag{border:1px solid #6c8984;border-left:3px solid var(--culture-accent,#9bb4b4);border-radius:5px;padding:4px 7px;font-size:12px;color:#b8d0cc;background:transparent}.mobile157-tag.selected{background:#365653;color:white}
+
+/* La transition occupe la largeur des scènes qu'elle relie, sous celles-ci. */
+.mobile158-transition{max-width:none!important;min-height:74px;padding:13px 17px!important;border-radius:6px;line-height:1.55;box-shadow:0 6px 15px #455b5230}
+.mobile158-transition-title{font:600 12px/1.35 system-ui,sans-serif;color:#59736c;letter-spacing:.025em}
+.mobile158-transition .mobile157-prose{margin:0!important;white-space:pre-wrap;font:15px/1.5 Georgia,serif;color:#3c5851}
+.mobile158-transition .mobile157-music{margin:0!important;font:italic 14px/1.5 Georgia,serif;color:#687b77}
+.mobile158-song-context{background:#122c37;border:1px solid #33565f;border-left:4px solid #8aaca8;border-radius:8px;padding:13px 14px 12px;margin:9px 3px 12px}
+.mobile158-kicker{font-size:10px;font-weight:650;letter-spacing:.13em;color:#93aaa9;text-transform:uppercase}
+.mobile158-song-title{font-family:Georgia,serif;font-size:23px!important;line-height:1.25;color:#eff4ed!important;margin:6px 0!important;overflow-wrap:anywhere}
+.mobile158-song-info{font-size:12px!important;color:#a8c0bd!important;margin:0 0 9px!important}
+.mobile158-song-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mobile158-nav-button{background:#25444d!important;border:1px solid #53747a!important;border-radius:5px!important;color:#e0edea!important;min-height:34px!important;padding:7px 10px!important;font-size:12px!important}
+.mobile158-lyric-groups{border:1px solid #45676c;background:#142f3a;border-radius:7px;margin:9px 4px 13px;color:#d0e0df;padding:9px 12px}
+.mobile158-lyric-groups summary{font-size:12px;font-weight:600;cursor:pointer;min-height:24px}
+.mobile158-lyric-group{border-top:1px solid #294c53;padding:9px 0}
+.mobile158-lyric-group strong{font-size:11px;color:#b4cfca}
+.mobile158-lyric-group .mobile157-lyric{white-space:pre-line;color:#a5c9bf;border-left-color:#5f968b;margin:6px 0;font-size:13px;line-height:1.6}
+.mobile158-group-label{display:block;color:#72958d;font-size:11px!important;letter-spacing:.03em;margin:9px 0 0}
+.mobile157-scene.is-folded{padding-bottom:7px}
+.mobile157-view{height:min(68vh,750px);-webkit-overflow-scrolling:touch}
+@media(min-width:700px){.mobile158-song-context{padding:16px 21px}.mobile158-song-title{font-size:27px!important}.mobile157-view{height:min(72vh,820px);max-height:820px}}
