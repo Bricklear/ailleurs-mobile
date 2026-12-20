@@ -65,3 +65,10 @@
 .mobile159-link-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .mobile159-link-list button{white-space:normal!important;text-align:left!important}
 .mobile159-empty-toolbar{height:0}
+
+.mobile159-placement{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.mobile159-placement input{min-width:0}
+.mobile159-scene-list{border:1px solid #3b6369;border-radius:6px;padding:8px 11px;margin:6px 4px 11px;color:#c3d8d3}
+.mobile159-scene-list summary{cursor:pointer;font-size:12px;font-weight:650;min-height:29px;display:list-item}
+.mobile159-scene-row{display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px solid #244850}
+.mobile159-scene-row button:first-child{flex:1;text-align:left!important}
+.mobile159-scene-row button{border:1px solid #4d7278!important;border-radius:4px!important;color:#e3efea!important;background:#23454f!important;font-size:12px!important;padding:7px 9px!important;min-height:37px!important}
