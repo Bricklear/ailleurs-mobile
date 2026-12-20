@@ -1,3 +1,9 @@
+AILLEURS. MOBILE 1.5.7 / MAC RC16.95 — 20 décembre 2026
+Carnet : Musique / Culture / Samples. Anciennes rubriques Articles et Films lues comme Culture ; Film est reconnu comme étiquette héritée. Étiquettes Culture : Film, BD, Exposition, Série, Artiste, Réflexion.
+Notes libres : « Écrire une note » crée une réflexion personnelle dans Carnet > Tout, sans titre obligatoire et avec l'étiquette Réflexion. La création et la correction passent par les propositions immuables Drive, jamais par la réécriture directe du snapshot du Mac.
+Scénario : chaque chanson possède un onglet Scénario. Le téléphone et l'iPad consultent le storyboard complet avec positions, liens, textes, paroles référencées, zoom et déplacement tactile du plan. L'édition graphique du storyboard et des associations se fait sur Mac RC16.95, pour éviter les éditions concurrentes du snapshot.
+Le stockage local existant, les médias et les anciens protocoles Drive sont inchangés. Publication GitHub Pages et validation syntaxique vérifiées, vérification réelle sur iPad/Android nécessaire.
+
 AILLEURS. MOBILE 1.5.6 / RC16.94 — 18 décembre 2026
 Carnet / Musique : les références texte et liens affichent désormais une petite vignette composée du titre seul et d’un liseré coloré selon la première étiquette (ou neutre en l’absence d’étiquette).
 Un toucher ouvre une unique fiche avec le lien, les éventuels moments et les actions. « Modifier la référence » réutilise cette même fenêtre au lieu d’en ouvrir une seconde.
