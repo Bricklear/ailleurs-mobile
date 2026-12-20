@@ -1,0 +1,15 @@
+/* ailleurs. Mobile 1.5.7 — scénario en lecture seule. */
+.mobile157-hint,.mobile157-empty{font-size:12px;line-height:1.55;color:#92b0ac;margin:11px 8px}
+.mobile157-toolbar{display:flex;align-items:center;gap:8px;margin:9px 5px 12px}.mobile157-toolbar button{min-width:40px!important;padding:8px 11px!important;border-radius:6px;border:1px solid #416161;background:#294850;color:#dce7e1;font-size:12px}.mobile157-zoom{min-width:48px;text-align:center;font-size:12px;color:#bed3cc}
+.mobile157-view{height:65vh;min-height:320px;max-height:750px;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;border:1px solid #456563;border-radius:10px;background:linear-gradient(120deg,#dce3db,#d7e0da);scrollbar-width:thin}
+.mobile157-space{position:relative}.mobile157-board{position:absolute;inset:0;width:6400px;height:4400px;transform-origin:top left}.mobile157-arrows{position:absolute;inset:0;pointer-events:none}
+.mobile157-scene{position:absolute;padding:0 16px 14px;box-sizing:border-box;border:1px solid #cad6d0;border-top:4px solid #bac9c1;border-radius:7px;background:#faf9f4;box-shadow:0 5px 16px #2c444329;color:#304c4d;font-size:14px;line-height:1.5}
+.mobile157-header{font-family:Georgia,serif!important;font-size:21px!important;text-align:left!important;width:100%;padding:12px 0 6px!important;background:transparent!important;color:#305153!important;border:0!important;box-shadow:none!important}
+.mobile157-sequence{display:block;color:#63837c;font-size:11px;margin:0 0 8px}
+.mobile157-body p{margin:8px 0!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.mobile157-lyric{border-left:2px solid #bacfcc;padding:1px 0 1px 10px;color:#477c76;font-family:Georgia,serif;font-size:15px}
+.mobile157-music{font-style:italic!important;color:#687b77!important}
+.mobile157-missing{font-style:italic;color:#a4776b}
+.mobile157-link{position:absolute;max-width:230px;display:flex;flex-direction:column;gap:5px;border:1px solid #c8d8d0;border-left:3px solid #9dbbb4;border-radius:5px;background:#f4f4ef;padding:10px 12px;color:#526b67;box-sizing:border-box;font-size:12px;white-space:pre-wrap}
+.mobile157-link em{font-style:italic}
+.mobile157-tag-editor[hidden]{display:none!important}.mobile157-tags{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.mobile157-tag{border:1px solid #6c8984;border-left:3px solid var(--culture-accent,#9bb4b4);border-radius:5px;padding:4px 7px;font-size:12px;color:#b8d0cc;background:transparent}.mobile157-tag.selected{background:#365653;color:white}
