@@ -14,7 +14,7 @@ window.MobileNarrative=(()=>{
   for(const [side,key] of [['left','lyrics'],['right','lyricsRight']]){
    const refs=Array.isArray(data.lineRefs?.[side])?data.lineRefs[side]:[];
    for(const r of refs)if(r?.id)lines.set(r.id,typeof r.text==='string'?r.text:null);
-   const blocks=plain(song[key]||'').replace(/\r\n?/g,'\n').split(/\n[\t ]*\n+/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean)).filter(b=>b.length);
+   const blocks=plain(typeof visibleText==='function'?visibleText(song,key):song[key]||'').replace(/\r\n?/g,'\n').split(/\n[\t ]*\n+/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean)).filter(b=>b.length);
    let pos=0;
    for(const [i,block] of blocks.entries()){
     const entries=refs.slice(pos,pos+block.length);pos+=block.length;
@@ -43,7 +43,7 @@ window.MobileNarrative=(()=>{
   for(const [tab,title] of [['scenes','Lecture'],['lyrics','Paroles'],['chords','Accords'],['drafts','Captures']])
    links.append(btn(title,()=>{if(typeof setTab==='function')setTab(tab);else document.querySelector('#tabs [data-tab="'+tab+'"]')?.click()},'mobile158-nav-button'));
   top.append(links);host.append(top);
-  const data=window.MobileNarrativeEditor?.visible(song)??song.narrative;
+  const data=window.MobileNarrativeEditor?.ensure(song)??song.narrative;
   if(!data||!Array.isArray(data.scenes)||!data.scenes.length){const empty=el('div','mobile159-empty-toolbar');host.append(empty);window.MobileNarrativeEditor?.mount(host,song,empty);host.append(el('p','mobile157-empty','Aucune scène pour cette chanson. Appuie sur « + Scène » pour commencer à écrire.'));return}
   host.append(el('p','mobile157-hint','Plan de la chanson · édition tactile · sauvegarde locale et synchronisation Drive.'));
   const lyrical=groupedLyrics(song,data);
