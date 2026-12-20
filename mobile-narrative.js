@@ -43,9 +43,9 @@ window.MobileNarrative=(()=>{
   for(const [tab,title] of [['scenes','Lecture'],['lyrics','Paroles'],['chords','Accords'],['drafts','Captures']])
    links.append(btn(title,()=>{if(typeof setTab==='function')setTab(tab);else document.querySelector('#tabs [data-tab="'+tab+'"]')?.click()},'mobile158-nav-button'));
   top.append(links);host.append(top);
-  const data=song.narrative;
-  if(!data||!Array.isArray(data.scenes)||!data.scenes.length){host.append(el('p','mobile157-empty','Aucune scène pour cette chanson. Crée ton scénario sur le Mac.'));return}
-  host.append(el('p','mobile157-hint','Plan de la chanson · lecture et navigation tactiles. Modifications sur Mac.'));
+  const data=window.MobileNarrativeEditor?.visible(song)??song.narrative;
+  if(!data||!Array.isArray(data.scenes)||!data.scenes.length){const empty=el('div','mobile159-empty-toolbar');host.append(empty);window.MobileNarrativeEditor?.mount(host,song,empty);host.append(el('p','mobile157-empty','Aucune scène pour cette chanson. Appuie sur « + Scène » pour commencer à écrire.'));return}
+  host.append(el('p','mobile157-hint','Plan de la chanson · édition tactile · sauvegarde locale et synchronisation Drive.'));
   const lyrical=groupedLyrics(song,data);
   if(lyrical.groups.length){
    const details=el('details','mobile158-lyric-groups'),summary=el('summary','',lyrical.groups.length+' groupes de paroles de la chanson');details.append(summary);
@@ -64,7 +64,7 @@ window.MobileNarrative=(()=>{
    const foldKey=song.id+'/'+scene.id;
    const isFolded=()=>overrides.has(foldKey)?overrides.get(foldKey):!!scene.folded;
    const body=el('div','mobile157-body');
-   const header=btn(scene.title||'Scène',()=>{overrides.set(foldKey,!isFolded());body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);header.setAttribute('aria-expanded',String(!body.hidden));requestAnimationFrame(drawLinks)},'mobile157-header');
+   const header=btn(scene.title||'Scène',()=>{if(window.MobileNarrativeEditor?.ready()){void window.MobileNarrativeEditor.fold(song,scene.id);return}overrides.set(foldKey,!isFolded());body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);header.setAttribute('aria-expanded',String(!body.hidden));requestAnimationFrame(drawLinks)},'mobile157-header');
    header.setAttribute('aria-expanded',String(!isFolded()));card.append(header);
    const part=(song.parts||[]).find(p=>p.id===scene.partId);
    if(part)card.append(el('small','mobile157-sequence',part.name));
@@ -77,7 +77,7 @@ window.MobileNarrative=(()=>{
    }
    if(scene.music)body.append(el('p','mobile157-music',scene.music));
    body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);
-   card.append(body);board.append(card);cardMap.set(scene.id,card);
+   card.append(body);window.MobileNarrativeEditor?.sceneTools(card,song,scene,drawLinks);board.append(card);cardMap.set(scene.id,card);
   }
   const marker=svgEl('marker',{id:'mobile158-arrow',viewBox:'0 0 12 12',refX:10,refY:6,markerWidth:8,markerHeight:8,orient:'auto'});
   marker.append(svgEl('path',{d:'M 1 1 L 11 6 L 1 11',fill:'none',stroke:'#607b7b','stroke-width':1.6}));
@@ -110,11 +110,11 @@ window.MobileNarrative=(()=>{
     const rect=transitionBox(a,b,cardMap,estimate);
     let at=rect.y;for(let i=0;i<100;i++){const hit=placed.find(z=>rect.x<z.x+z.width&&rect.x+rect.width>z.x&&at<z.y+z.height+14&&at+rect.height>z.y-14);if(!hit)break;at=hit.y+hit.height+18}
     label.style.left=rect.x+'px';label.style.top=at+'px';label.style.width=rect.width+'px';
-    placed.push({...rect,y:at});board.append(label);linkCards.push(label);
+    if(window.MobileNarrativeEditor?.ready())label.append(btn('Modifier',()=>window.MobileNarrativeEditor.linkEditor(song,null,l.id),'mobile159-edit-link'));placed.push({...rect,y:at});board.append(label);linkCards.push(label);
    }
   }
   space.append(board);view.append(space);const zoomLabel=el('span','mobile157-zoom','');let zoom=1;
-  function setZoom(z){const old=zoom;zoom=Math.max(.12,Math.min(1.7,z));const cx=(view.scrollLeft+view.clientWidth/2)/old,cy=(view.scrollTop+view.clientHeight/2)/old;space.style.width=(W*zoom)+'px';space.style.height=(H*zoom)+'px';board.style.transform='scale('+zoom+')';zoomLabel.textContent=Math.round(zoom*100)+' %';view.scrollLeft=Math.max(0,cx*zoom-view.clientWidth/2);view.scrollTop=Math.max(0,cy*zoom-view.clientHeight/2)}
+  function setZoom(z){const old=zoom;zoom=Math.max(.12,Math.min(1.7,z));const cx=(view.scrollLeft+view.clientWidth/2)/old,cy=(view.scrollTop+view.clientHeight/2)/old;space.style.width=(W*zoom)+'px';space.style.height=(H*zoom)+'px';board.style.transform='scale('+zoom+')';board.dataset.zoom=String(zoom);zoomLabel.textContent=Math.round(zoom*100)+' %';view.scrollLeft=Math.max(0,cx*zoom-view.clientWidth/2);view.scrollTop=Math.max(0,cy*zoom-view.clientHeight/2)}
   function fit(){
    if(!view.clientWidth||!view.clientHeight)return;
    drawLinks();
@@ -125,7 +125,7 @@ window.MobileNarrative=(()=>{
    setZoom(z);view.scrollLeft=Math.max(0,(loX-48)*zoom);view.scrollTop=Math.max(0,(loY-45)*zoom);
   }
   toolbar.append(btn('−',()=>setZoom(zoom/1.2)),zoomLabel,btn('+',()=>setZoom(zoom*1.2)),btn('Tout voir',fit));
-  host.append(toolbar,view);
+  host.append(toolbar,view);window.MobileNarrativeEditor?.mount(host,song,toolbar);
   activate=()=>{requestAnimationFrame(()=>{if(host.isConnected&&!host.hidden){drawLinks();fit()}})};
   requestAnimationFrame(()=>{if(host.isConnected&&!host.hidden)fit()});
  }
