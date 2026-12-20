@@ -17,7 +17,7 @@ window.MobileNarrativeEditor=(()=>{
   if(!Number.isSafeInteger(n.nextNumber)||n.nextNumber<1)n.nextNumber=1;
   if(!n.lineRefs||typeof n.lineRefs!=='object')n.lineRefs={left:[],right:[]};
   for(const [side,key] of [['left','lyrics'],['right','lyricsRight']]){
-   const lines=String(typeof visibleText==='function'?visibleText(s,key):s[key]||'').replace(/\r\n?/g,'\n').split('\n').map(t=>t.trim()).filter(Boolean);
+   const lines=String(typeof TextStyle!=='undefined'&&typeof TextStyle.plain==='function'?TextStyle.plain(typeof visibleText==='function'?visibleText(s,key):s[key]||''):(typeof visibleText==='function'?visibleText(s,key):s[key]||'')).replace(/\r\n?/g,'\n').split('\n').map(t=>t.trim()).filter(Boolean);
    const refs=Array.isArray(n.lineRefs[side])?n.lineRefs[side]:[];
    n.lineRefs[side]=lines.map((text,i)=>({id:refs[i]?.id||rand(),text}));
   }
@@ -26,7 +26,7 @@ window.MobileNarrativeEditor=(()=>{
  function groups(s,n){
   const out=[];
   for(const [side,key] of [['left','lyrics'],['right','lyricsRight']]){
-   const raw=String(typeof visibleText==='function'?visibleText(s,key):s[key]||'').replace(/\r\n?/g,'\n');
+   const raw=String(typeof TextStyle!=='undefined'&&typeof TextStyle.plain==='function'?TextStyle.plain(typeof visibleText==='function'?visibleText(s,key):s[key]||''):(typeof visibleText==='function'?visibleText(s,key):s[key]||'')).replace(/\r\n?/g,'\n');
    const chunks=raw.split(/\n[\t ]*\n+/).map(x=>x.split('\n').map(z=>z.trim()).filter(Boolean)).filter(x=>x.length);
    let pos=0;for(let i=0;i<chunks.length;i++){const rows=n.lineRefs[side].slice(pos,pos+chunks[i].length);pos+=chunks[i].length;if(rows.length)out.push({id:rows[0].id,side,index:i+1,rows})}
   }return out;
@@ -84,8 +84,11 @@ window.MobileNarrativeEditor=(()=>{
   const n=ensure(s),sc=n.scenes.find(x=>x.id===id);if(!sc)return;
   dialog('Modifier '+sc.title,(form,actions,finish)=>{
    const title=field(form,'Titre',sc.title),part=partChoice(form,s,sc.partId),story=field(form,'Narration',sc.narrative,5),music=field(form,'Comportement musical',sc.music,4),color=colorChoice(form,sc.color),getLyrics=lyricChoice(form,s,n,sc.lyricRefs);
+   const sizeBar=el('div','mobile159-placement');
+   const px=field(sizeBar,'Position horizontale',Math.round(sc.x)),py=field(sizeBar,'Position verticale',Math.round(sc.y)),width=field(sizeBar,'Largeur de la scène',Math.round(sc.width));
+   for(const input of [px,py,width]){input.type='number';input.min='0';input.step='10'}width.min='200';width.max='900';form.append(sizeBar);
    const collapse=el('label','mobile159-checkbox'),fold=el('input');fold.type='checkbox';fold.checked=!!sc.folded;collapse.append(fold,el('span','','Scène repliée'));form.append(collapse);
-   actions.append(btn('Conserver',async()=>{sc.title=title.value.trim()||'Scène';sc.partId=part.value||null;sc.narrative=story.value;sc.music=music.value;sc.color=color.value;sc.lyricRefs=getLyrics();sc.folded=fold.checked;const ok=await save(s,n);if(ok){finish();redraw(s)}},'mobile159-primary'));
+   actions.append(btn('Conserver',async()=>{sc.title=title.value.trim()||'Scène';sc.partId=part.value||null;sc.narrative=story.value;sc.music=music.value;sc.color=color.value;sc.lyricRefs=getLyrics();sc.folded=fold.checked;sc.x=Math.max(0,Math.min(6000,Number(px.value)||0));sc.y=Math.max(0,Math.min(4200,Number(py.value)||0));sc.width=Math.max(200,Math.min(900,Number(width.value)||330));const ok=await save(s,n);if(ok){finish();redraw(s)}},'mobile159-primary'));
   });
  }
  async function addScene(s,originalId=null){
@@ -151,6 +154,9 @@ window.MobileNarrativeEditor=(()=>{
   if(p.length)bar.append(el('span','mobile159-pending',p.some(x=>!x.sent)?'Modifications locales à envoyer':'Envoyé à Drive · en attente du Mac'));
   else bar.append(el('span','mobile159-synced','Modifications du Mac synchronisées'));
   toolbar.before(bar);
+  const n=visible(s);if(n?.scenes?.length){const list=el('details','mobile159-scene-list');list.append(el('summary','','Scènes · '+n.scenes.length));
+   for(const sc of n.scenes){const row=el('div','mobile159-scene-row');row.append(btn(sc.title+' · modifier',()=>editScene(s,sc.id)));row.append(btn('Relier',()=>linkEditor(s,sc.id)));list.append(row)}
+   bar.after(list)}
  }
  async function cleanAcknowledged(){
   if(!ready)return;const receipts=new Set(state.mobileNarrativeReceipts||[]);const other=edits.filter(x=>!receipts.has(x.id));
