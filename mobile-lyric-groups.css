@@ -1,0 +1,21 @@
+
+/* ailleurs. Mobile 1.6.0 — groupes de paroles, sans altérer les paroles originales. */
+.mobile160-groups-panel{border:1px solid #42676c;background:#142f3a;border-radius:9px;padding:13px 12px;margin:12px 0;color:#dce7e4;max-height:42dvh;overflow-y:auto;overscroll-behavior:contain}
+.mobile160-groups-panel>h3{font-size:15px!important;font-weight:650;margin:0 0 7px!important;color:#e3efec}
+.mobile160-help{font-size:12px;line-height:1.55;color:#b1ccca;margin:0 0 10px}
+.mobile160-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.mobile160-split{min-height:36px!important;border-radius:6px;border:1px solid #6e9a94!important;background:#275f5c!important;color:#f1f8f6!important;padding:7px 12px!important;font-size:13px!important;font-weight:600}
+.mobile160-status{display:block;color:#a6c1bd;font-size:11px;line-height:1.4;margin-bottom:9px}
+.mobile160-edit-preview{display:grid;grid-template-columns:1fr;gap:9px}
+.mobile160-group{background:#193946;border:1px solid #42666d;border-left:3px solid #86aaa5;border-radius:6px;min-width:0;padding:9px 10px}
+.mobile160-group-head{display:flex;gap:10px;justify-content:space-between;align-items:center;min-height:29px;font-size:12px;color:#dcf0e9}
+.mobile160-group-head small{color:#92b2ad;font-size:11px;margin-right:auto}
+.mobile160-group-actions{display:flex;gap:6px;align-items:center}
+.mobile160-group-actions button{min-width:34px!important;min-height:33px!important;border:1px solid #5c7c80!important;border-radius:4px;background:#28505b!important;color:#dff0ed!important;font-size:17px!important;padding:3px 7px!important}
+.mobile160-group-actions button:disabled{opacity:.3}
+.mobile160-group-text{border-top:1px solid #32535b;margin-top:7px;padding-top:8px;color:#cfe1dd;font-size:13px;line-height:1.55}
+.mobile160-group-text p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mobile160-readonly{display:grid;gap:10px;margin-top:9px}
+.mobile160-readonly .mobile160-group{background:transparent;border-color:#41626a}
+.mobile160-empty{font-size:12px;color:#a8c0bd}
+@media(min-width:700px){.mobile160-groups-panel{max-height:56dvh}.mobile160-readonly{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
