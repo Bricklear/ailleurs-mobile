@@ -25,10 +25,19 @@ window.MobileNarrativeEditor=(()=>{
   }
   const out=Array(M).fill(null),anchors=[[-1,-1],...matched,[N,M]];
   for(const [oi,nj] of matched)out[nj]={id:old[oi].id,text:fresh[nj]};
+  const used=new Set(matched.map(([i])=>i));
+  // Une ligne déplacée conserve son identifiant, même lorsque son groupe change de place.
+  for(let j=0;j<M;j++){
+   if(out[j])continue;let best=-1,distance=Infinity;
+   for(let i=0;i<N;i++)if(!used.has(i)&&old[i].text===fresh[j]){
+    const d=Math.abs(i-j);if(d<distance){distance=d;best=i}
+   }
+   if(best>=0){out[j]={id:old[best].id,text:fresh[j]};used.add(best)}
+  }
   for(let k=1;k<anchors.length;k++){
    const [oldStart,newStart]=anchors[k-1],[oldEnd,newEnd]=anchors[k];
    let oi=oldStart+1,nj=newStart+1;
-   while(oi<oldEnd&&nj<newEnd){out[nj]={id:old[oi].id,text:fresh[nj]};oi++;nj++}
+   while(oi<oldEnd&&nj<newEnd){if(!out[nj]&&!used.has(oi)){out[nj]={id:old[oi].id,text:fresh[nj]};used.add(oi)}oi++;nj++}
   }
   return out.map((line,i)=>line||{id:rand(),text:fresh[i]});
  }
