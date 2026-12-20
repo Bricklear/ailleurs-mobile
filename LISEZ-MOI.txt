@@ -1,3 +1,11 @@
+AILLEURS. MOBILE 1.6.0 / MAC RC16.98 — 20 décembre 2026
+GROUPES DE PAROLES — ANDROID ET IPAD
+Dans une chanson : Paroles > Modifier ouvre l'éditeur existant et affiche maintenant les groupes en temps réel. Une ligne vide entre deux passages délimite un groupe. Bouton « + Séparer ici » pour en créer un à la position du curseur. Boutons haut/bas pour déplacer un groupe complet avec ses éventuels styles italiques/barrés. Les groupes sont également présentés en lecture simple, sans supprimer ni recopier les paroles.
+Les anciennes paroles sont conservées exactement lors de l'ouverture. Une réorganisation explicite ne change que leur ordre ; elle est enregistrée par le protocole mobile-text-v1, qui conserve l'ancienne version dans la proposition et bloque les modifications concurrentes.
+Le scénario retrouve les groupes par identifiants stables, même après déplacement, insertion ou correction. Les associations existantes sont conservées et jamais copiées dans la vignette.
+Installer la RC16.98 sur le Mac pour bénéficier de la même conservation des identifiants après réorganisation lors de la synchronisation Drive. Le Mac reste propriétaire du snapshot officiel. Les données musicales et les médias ne sont pas modifiés.
+Vérifications : intégrité Mac ZIP, syntaxe JavaScript, mouvements A/B ↔ C/D, insertion, correction et conservation des identifiants ; synchronisation Drive réelle et tests tactile sur appareils restent à effectuer.
+
 AILLEURS. MOBILE 1.5.9 / MAC RC16.97 — 20 décembre 2026
 ÉDITION DU SCÉNARIO SUR TÉLÉPHONE ET IPAD
 Chaque chanson donne accès à un Scénario modifiable : + Scène, renommage, narration, annotations musicales, couleur, séquence A/B/C, association des groupes de paroles, pliage, duplication, suppression, déplacement au doigt, position et largeur.
