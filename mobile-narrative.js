@@ -64,7 +64,7 @@ window.MobileNarrative=(()=>{
    const foldKey=song.id+'/'+scene.id;
    const isFolded=()=>overrides.has(foldKey)?overrides.get(foldKey):!!scene.folded;
    const body=el('div','mobile157-body');
-   const header=btn(scene.title||'Scène',()=>{overrides.set(foldKey,!isFolded());body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);requestAnimationFrame(drawLinks)},'mobile157-header');
+   const header=btn(scene.title||'Scène',()=>{overrides.set(foldKey,!isFolded());body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);header.setAttribute('aria-expanded',String(!body.hidden));requestAnimationFrame(drawLinks)},'mobile157-header');
    header.setAttribute('aria-expanded',String(!isFolded()));card.append(header);
    const part=(song.parts||[]).find(p=>p.id===scene.partId);
    if(part)card.append(el('small','mobile157-sequence',part.name));
