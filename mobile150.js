@@ -118,7 +118,7 @@
    const nextTag=cat.value==='samples'?tag.value:'';
    if(nextTag!==(item.sampleTag||''))changes.sampleTag=nextTag;
    if(note.value!==(item.note||''))changes.note=note.value;
-   const tagIds=cat.value==='musique'?tagsPicker.getTags():[],oldTags=CarnetTags.valid(item.tags);if(JSON.stringify(tagIds)!==JSON.stringify(oldTags))changes.tags=tagIds;const cultureIds=['culture','libre'].includes(cat.value)?culturePicker.getTags():[],oldCulture=CultureTags.valid(item.cultureTags);if(JSON.stringify(cultureIds)!==JSON.stringify(oldCulture))changes.cultureTags=cultureIds;
+   const tagIds=cat.value==='musique'?tagsPicker.getTags():CarnetTags.valid(item.tags),oldTags=CarnetTags.valid(item.tags);if(JSON.stringify(tagIds)!==JSON.stringify(oldTags))changes.tags=tagIds;const cultureIds=['culture','libre'].includes(cat.value)?culturePicker.getTags():CultureTags.valid(item.cultureTags),oldCulture=CultureTags.valid(item.cultureTags);if(JSON.stringify(cultureIds)!==JSON.stringify(oldCulture))changes.cultureTags=cultureIds;
    if(!Object.keys(changes).length){d.close();return}
    saveButton.disabled=true;
    try{await changeCarnetItem(item,changes);d.close()}catch(e){alert(e.message);saveButton.disabled=false}
