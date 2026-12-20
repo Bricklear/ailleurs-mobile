@@ -1,41 +1,44 @@
-/* One margin; no boxes or horizontal rules between passages. */
+/* Always-visible annotation margin. Text remains a single editor. */
 .lm-edit-host{position:relative}
-.lm-editor{padding-left:48px!important}
-.lm-edit-rail{position:absolute;width:43px;z-index:2;pointer-events:none;overflow:hidden;color:inherit}
-.lm-edit-bar{position:absolute;left:40px;width:2px;border-radius:2px;background:#88b9b1;opacity:.46}
-.lm-number,.lm-add,.lm-expand,.lm-menu-btn{font:inherit!important;font-size:12px!important;font-variant-numeric:tabular-nums;font-weight:600!important;color:#9fc6bf!important;background:transparent!important;border:0!important;border-radius:4px!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;line-height:1!important;letter-spacing:.025em;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.lm-number{width:34px;height:24px;flex-shrink:0}
-.lm-edit-number,.lm-add{position:absolute;left:3px;pointer-events:auto;touch-action:none;height:23px}
-.lm-edit-number{cursor:grab}
-.lm-edit-number:active{cursor:grabbing}
-.lm-add{width:34px;font-size:16px!important;opacity:.28;touch-action:manipulation}
-.lm-add:hover,.lm-add:focus-visible{opacity:1}
-.lm-number:hover,.lm-expand:hover,.lm-number:focus-visible,.lm-expand:focus-visible,.lm-drop-target{background:#80b8ac22!important;color:#d9f5ee!important}
-.lm-move-menu{position:absolute;left:1px;z-index:3;pointer-events:auto;display:flex;background:#183c46;box-shadow:0 2px 6px #0005;border-radius:4px}
-.lm-menu-btn{width:20px;height:28px;font-size:16px!important}
-.lm-menu-btn:disabled{opacity:.22}
-.lm-read{display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.55;padding:2px 0}
-.lm-group{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;min-width:0;align-items:stretch}
-.lm-group-margin{border-right:2px solid #88b9b177;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0}
-.lm-group-body{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.lm-line{min-height:1.55em;border-radius:3px;padding:0 3px;white-space:pre-wrap;overflow-wrap:anywhere}
-.lm-expand{width:32px;height:24px;opacity:.7;font-size:15px!important}
+.lm-editor{padding-left:61px!important}
+.lm-edit-rail{position:absolute;width:58px;z-index:2;pointer-events:none;overflow:hidden;color:inherit}
+.lm-draw-zone{position:absolute;inset:0 23px 0 0;pointer-events:auto;touch-action:none;cursor:crosshair;border-right:1px solid #88b9b11c}
+.lm-edit-bar{position:absolute;left:45px;width:3px;border-radius:3px;background:#88b9b1;opacity:.72;pointer-events:none}
+.lm-number,.lm-expand,.lm-remove,.lm-handle{font:inherit!important;font-size:12px!important;font-variant-numeric:tabular-nums;font-weight:600!important;color:#9fc6bf!important;background:transparent!important;border:0!important;border-radius:4px!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;line-height:1!important;letter-spacing:.025em;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.lm-number{width:32px;height:24px;flex-shrink:0}
+.lm-edit-number{position:absolute;left:2px;pointer-events:auto;touch-action:none;height:23px;background:#80b8ac15!important}
+.lm-number:hover,.lm-expand:hover,.lm-number:focus-visible,.lm-expand:focus-visible{background:#80b8ac22!important;color:#d9f5ee!important}
+.lm-edit-number:disabled{opacity:1;pointer-events:none}
+.lm-handle{position:absolute;left:35px;width:23px;pointer-events:auto;touch-action:none;cursor:ns-resize}
+.lm-handle::after{content:'';position:absolute;left:6px;right:6px;height:5px;border-radius:3px;background:#c1e0d8;border:1px solid #193f46}
+.lm-handle.resize-start::after{top:0}
+.lm-handle.resize-end::after{bottom:0}
+.lm-preview{position:absolute;left:4px;width:49px;pointer-events:none;border-left:3px solid #c1e0d8;background:#95c7b635;border-radius:4px;z-index:4}
+.lm-dragging .lm-edit-bar,.lm-dragging .lm-handle{opacity:.55}
+.lm-saving{opacity:.65}
+.lm-group-menu{position:absolute;left:0;pointer-events:auto;display:flex;background:#183c46;border:1px solid #7daaa4;border-radius:5px;z-index:5}
+.lm-remove{width:34px;height:30px;font-size:23px!important;color:#f0c4bd!important}
+.lm-static-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:15px;min-width:0;padding:4px 0}
+.lm-static-wrap{position:relative}
+.lm-read{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:5px;font-size:15px;line-height:1.55;padding:2px 0}
+.lm-group-margin{border-right:2px solid #88b9b177;display:flex;flex-direction:row;align-items:flex-start;justify-content:center;min-width:0}
+.lm-line{min-height:1.55em;border-radius:3px;padding:0 3px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.lm-expand{width:21px;height:24px;opacity:.7;font-size:15px!important}
 .lm-chosen{background:#7ab9a820;color:inherit}
-.lm-all .lm-group-margin{border-color:#a4ded1}
+.lm-all{border-color:#a4ded1}
 .lm-number[aria-pressed=true],.lm-number.lm-partial{background:#7cbca52b!important;color:#c5f8df!important}
 .lm-number.lm-partial{box-shadow:inset 0 -2px #8bd1bd!important}
-.lm-expanded .lm-line{cursor:pointer;min-height:28px}
-.lm-expanded .lm-line:hover{background:#87b7a626}
-.lm-expanded .lm-line.lm-chosen{background:#7ab9a839}
+.lm-line-action{cursor:pointer}
+.lm-line-action:hover{background:#87b7a626}
+.lm-line-action.lm-chosen{background:#7ab9a839}
 .lm-picker-column{min-width:0}
-.lm-column-label,.lm-empty{font-size:12px;opacity:.7;display:block;margin:4px 0 8px}
+.lm-column-label,.lm-empty,.lm-hint{font-size:12px;opacity:.75;display:block;margin:4px 0 8px}
 .lm-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px}
-@media(pointer:coarse){.lm-add{opacity:.5}.lm-number,.lm-expand{height:27px}.lm-edit-number{height:23px}.lm-expanded .lm-line{min-height:36px}}
+@media(pointer:coarse){.lm-edit-rail{width:64px}.lm-editor{padding-left:67px!important}.lm-draw-zone{right:25px}.lm-edit-bar{left:49px}.lm-handle{left:39px;width:25px}.lm-number,.lm-expand{height:25px}.lm-edit-number{height:23px;width:36px}.lm-line-action{min-height:30px}}
 .lm-mobile-editor-host{position:relative;min-width:0}
-#textDialog.lm-lyrics-dialog #textValue{padding-left:48px!important;max-height:62dvh;min-height:220px}
+#textDialog.lm-lyrics-dialog #textValue{padding-left:67px!important;max-height:62dvh;min-height:220px}
 #textDialog.lm-lyrics-dialog #textValue.lm-editor{border:0;background:transparent}
 .lm-text-panel{border:0!important;background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
 .mobile159-lyrics .lm-picker{margin-top:8px}
-.mobile159-lyrics{border:0!important;background:transparent!important;padding:0!important}
-.mobile159-lyrics{max-height:none!important;overflow:visible!important}
-.lm-text-panel .lm-read{margin-top:7px}
+.mobile159-lyrics{border:0!important;background:transparent!important;padding:0!important;max-height:none!important;overflow:visible!important}
+.lm-text-panel .lm-static-wrap{margin-top:7px}

@@ -1,3 +1,19 @@
+AILLEURS. MOBILE 1.6.2 / MAC RC16.100 — 20 décembre 2026
+AILLEURS. RC16.100 / Build 200121 · 20 décembre 2026
+GROUPES DE PAROLES INDÉPENDANTS — MAC ET MOBILE 1.6.2
+
+- Le texte des paroles reste inchangé pendant toute action dans la marge.
+- Dans la marge, glisser de la première à la dernière ligne pour définir un groupe. Les poignées aux extrémités de la barre verticale ajustent le passage. Toucher un numéro ouvre la suppression du groupe (sans supprimer ses paroles).
+- Sur mobile, la marge est directement accessible dans Paroles, sans ouvrir l'éditeur de texte ni le clavier.
+- Les groupes sont des annotations composées de références stables aux lignes. Les anciens passages séparés par des lignes vides sont repris comme groupes initiaux ; à leur première modification ou à la première édition du texte, ces annotations ne dépendent plus des lignes vides.
+- Un nouveau groupe peut reprendre des lignes aux autres groupes, sans dupliquer les paroles. Les groupes ne se chevauchent pas.
+- La sélection des paroles dans une scène utilise la même marge et les mêmes groupes ; les lignes non groupées restent sélectionnables. Les associations existantes aux scènes conservent leurs identifiants de lignes.
+- Les propositions de marge mobile sont traitées indépendamment des scènes. Si le même côté de la fiche a été regroupé en parallèle, la proposition conflictuelle reste en attente.
+- Les textes, accords et fichiers média ne sont ni migrés ni réécrits par cette mise à jour.
+
+INSTALLATION : sauvegarder la bibliothèque, quitter ailleurs., puis lancer Installer ailleurs.app. Sur mobile, recharger sans supprimer les données.
+VÉRIFICATIONS : syntaxe JavaScript et Python, tests des groupes indépendants, des anciens passages, des sélections et références, des insertions/retours à la ligne, de la fusion d'un changement de marge et d'une scène concurrente ainsi que du conflit de regroupement. Contrôle du ZIP et du serveur local. Aucun test visuel/tactile réel ni synchronisation Drive sur appareils n'a été exécuté.
+
 AILLEURS. MOBILE 1.6.1 / MAC RC16.99 — 20 décembre 2026
 AILLEURS. RC16.99 / Build 200120 · 20 décembre 2026
 MARGE DES PAROLES — MAC ET MOBILE 1.6.1

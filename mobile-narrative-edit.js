@@ -55,6 +55,11 @@ window.MobileNarrativeEditor=(()=>{
    let mapped=refs;
    // Pending reorder proposals carry the exact permutation; identical refrains keep their own IDs.
    const relevant=pendingText().filter(p=>p.song===s.id&&p.field===key);
+   const novel=current(s)?relevant.filter(p=>p.created>current(s).created):relevant;
+   if(novel.length&&!Array.isArray(n.lyricGroups?.[side])){
+    const oldRaw=novel[0].base;mapped=reconcile(mapped,LyricMargin.linesOf(oldRaw));
+    n.lyricGroups={...(n.lyricGroups||{}),[side]:LyricMargin.storeRanges(mapped,LyricMargin.ranges(oldRaw,mapped))};
+   }
    if(relevant.length&&!current(s)){
     for(const p of relevant){
      const precise=LyricMargin.refsForOrder(mapped,p.base,p.text,p.lineOrder);
@@ -74,21 +79,21 @@ window.MobileNarrativeEditor=(()=>{
  function groups(s,n){
   const out=[];
   for(const [side,key] of [['left','lyrics'],['right','lyricsRight']]){
-   const raw=String(typeof TextStyle!=='undefined'&&typeof TextStyle.plain==='function'?TextStyle.plain(typeof visibleText==='function'?visibleText(s,key):s[key]||''):(typeof visibleText==='function'?visibleText(s,key):s[key]||'')).replace(/\r\n?/g,'\n');
-   const chunks=raw.split(/\n[\t ]*\n+/).map(x=>x.split('\n').map(z=>z.trim()).filter(Boolean)).filter(x=>x.length);
-   let pos=0;for(let i=0;i<chunks.length;i++){const rows=n.lineRefs[side].slice(pos,pos+chunks[i].length);pos+=chunks[i].length;if(rows.length)out.push({id:rows[0].id,side,index:i+1,rows})}
+   const refs=n.lineRefs[side],rs=LyricMargin.ranges(visibleText(s,key),refs,n.lyricGroups?.[side]);
+   for(const [i,r] of rs.entries()){const rows=refs.slice(r.start,r.end+1);if(rows.length)out.push({id:rows[0].id,side,index:i+1,rows})}
   }return out;
  }
  function check(n){
-  if(!n||n.version!==1||!Array.isArray(n.scenes)||!Array.isArray(n.links)||n.scenes.length>3000||n.links.length>10000||!n.lineRefs)return false;
+  if(!n||!LyricMargin.validGroups(n.lyricGroups)||n.version!==1||!Array.isArray(n.scenes)||!Array.isArray(n.links)||n.scenes.length>3000||n.links.length>10000||!n.lineRefs)return false;
   const ids=new Set();
   for(const s of n.scenes){if(!s||typeof s.id!=='string'||ids.has(s.id)||typeof s.title!=='string'||typeof s.narrative!=='string'||typeof s.music!=='string'||!Number.isFinite(s.x)||!Number.isFinite(s.y)||!Number.isFinite(s.width)||s.width<200||s.width>900||!Array.isArray(s.lyricRefs))return false;ids.add(s.id)}
   return n.links.every(l=>l&&ids.has(l.from)&&ids.has(l.to)&&l.from!==l.to&&typeof l.text==='string'&&typeof l.music==='string')&&['left','right'].every(x=>Array.isArray(n.lineRefs[x]));
  }
- async function save(s,n){
+ async function save(s,n,options={}){
   if(!ready){alert('Stockage local du scénario en cours de chargement.');return false}
   if(!check(n)){alert('Scénario invalide : modification annulée.');return false}
   const last=current(s),p={format,id:rand(),song:s.id,base:clone(last?last.next:s.narrative||null),next:clone(n),after:last?.id||null,created:new Date().toISOString(),sent:false};
+  if(['left','right'].includes(options.groupSide)){p.groupSide=options.groupSide;p.groupBase=clone(options.groupBase)}
   const old=edits;edits=[...edits,p];
   try{persistChain=persistChain.catch(()=>{}).then(()=>write(key,edits));await persistChain}
   catch(e){edits=old;alert('Scénario non sauvegardé : '+(e.message||e));return false}
@@ -118,7 +123,7 @@ window.MobileNarrativeEditor=(()=>{
  function lyricChoice(parent,s,n,selected){
   const host=el('section','mobile159-lyrics');host.append(el('strong','','Paroles associées'));
   const box=el('div','lm-picker');host.append(box);parent.append(host);
-  return LyricMargin.picker(box,[{label:'Gauche',raw:visibleText(s,'lyrics'),refs:n.lineRefs.left},{label:'Droite',raw:visibleText(s,'lyricsRight'),refs:n.lineRefs.right}],selected);
+  return LyricMargin.picker(box,[{label:'Gauche',raw:visibleText(s,'lyrics'),refs:n.lineRefs.left,stored:n.lyricGroups?.left},{label:'Droite',raw:visibleText(s,'lyricsRight'),refs:n.lineRefs.right,stored:n.lyricGroups?.right}],selected);
  }
  function editScene(s,id){
   const n=ensure(s),sc=n.scenes.find(x=>x.id===id);if(!sc)return;
@@ -218,14 +223,14 @@ window.MobileNarrativeEditor=(()=>{
     edits=edits.map(x=>x.id===p.id?{...x,sent:true}:x);
     persistChain=persistChain.catch(()=>{}).then(()=>write(key,edits));await persistChain;
    }
-   status('Scénarios envoyés à Drive · à réceptionner sur le Mac RC16.97');
+   status('Scénarios envoyés à Drive · à réceptionner sur le Mac RC16.100');
   }finally{transferBusy=false}
  }
  async function initialize(){
   for(let i=0;i<150&&!db;i++)await new Promise(r=>setTimeout(r,40));
   if(!db)return;try{const stored=await read(key);edits=Array.isArray(stored)?stored.filter(x=>x&&x.format===format&&x.id&&x.song&&x.next):[]}catch(e){status('Scénarios locaux indisponibles : '+e.message);return}
   ready=true;
-  if(typeof song==='function'&&song())window.MobileNarrative?.render(song());
+  if(typeof song==='function'&&song()&&!textEditorOpen())render();
  }
  const prevSync=sync;
  sync=async function(){await prevSync();try{await cleanAcknowledged();if(folder&&!driveBusy&&driveAccess)await send(folder)}catch(e){status('Scénario local en attente : '+(e.message||String(e)))}};

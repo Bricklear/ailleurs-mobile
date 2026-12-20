@@ -12,17 +12,13 @@ window.MobileNarrative=(()=>{
  function groupedLyrics(song,data){
   const groups=[],byId=new Map(),lines=new Map();
   for(const [side,key] of [['left','lyrics'],['right','lyricsRight']]){
-   const refs=Array.isArray(data.lineRefs?.[side])?data.lineRefs[side]:[];
+   const refs=data.lineRefs?.[side]||[];
    for(const r of refs)if(r?.id)lines.set(r.id,typeof r.text==='string'?r.text:null);
-   const blocks=plain(typeof visibleText==='function'?visibleText(song,key):song[key]||'').replace(/\r\n?/g,'\n').split(/\n[\t ]*\n+/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean)).filter(b=>b.length);
-   let pos=0;
-   for(const [i,block] of blocks.entries()){
-    const entries=refs.slice(pos,pos+block.length);pos+=block.length;
-    const g={id:entries[0]?.id||side+'-'+i,side,index:i+1,lines:entries};
-    if(entries.length){groups.push(g);for(const row of entries)if(row?.id)byId.set(row.id,g)}
+   const rs=LyricMargin.ranges(visibleText(song,key),refs,data.lyricGroups?.[side]);
+   for(const [i,r] of rs.entries()){const entries=refs.slice(r.start,r.end+1);if(!entries.length)continue;
+    const g={id:entries[0].id,side,index:i+1,lines:entries};groups.push(g);for(const row of entries)byId.set(row.id,g);
    }
-  }
-  return {groups,byId,lines};
+  }return {groups,byId,lines};
  }
  function transitionBox(a,b,sceneNodes,expectedHeight=90){
   const heightA=sceneNodes.get(a.id)?.offsetHeight||190;
@@ -49,7 +45,7 @@ window.MobileNarrative=(()=>{
   const lyrical=groupedLyrics(song,data);
   if(lyrical.groups.length){
    const details=el('details','mobile158-lyric-groups'),summary=el('summary','',lyrical.groups.length+' groupes de paroles de la chanson');details.append(summary);
-   for(const key of ['lyrics','lyricsRight']){const raw=visibleText(song,key);if(LyricMargin.structure(raw).visible.length)LyricMargin.present(details,raw)}
+   for(const key of ['lyrics','lyricsRight']){const raw=visibleText(song,key);if(LyricMargin.structure(raw).visible.length)LyricMargin.present(details,raw,{refs:data.lineRefs[key==='lyrics'?'left':'right'],stored:data.lyricGroups?.[key==='lyrics'?'left':'right']})}
    host.append(details);
   }
   const toolbar=el('div','mobile157-toolbar'),view=el('div','mobile157-view'),space=el('div','mobile157-space'),board=el('div','mobile157-board');
