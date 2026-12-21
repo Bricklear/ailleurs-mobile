@@ -72,3 +72,20 @@
 .mobile159-scene-row{display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px solid #244850}
 .mobile159-scene-row button:first-child{flex:1;text-align:left!important}
 .mobile159-scene-row button{border:1px solid #4d7278!important;border-radius:4px!important;color:#e3efea!important;background:#23454f!important;font-size:12px!important;padding:7px 9px!important;min-height:37px!important}
+
+/* Mobile 1.6.5 — dark storyboard and high-contrast readable cards. */
+.mobile157-toolbar{flex-wrap:wrap}
+.mobile157-toolbar button.mobile157-zoom{min-width:55px!important;background:transparent!important;border-color:transparent!important;font-variant-numeric:tabular-nums}
+.mobile157-view{background:#0b1d28;border-color:#365664;scrollbar-color:#466570 #102632}
+.mobile157-scene{background:#142e3a;color:#e5f2f7;border-color:#365664;box-shadow:none}
+.mobile157-header{font-family:Inter,system-ui,sans-serif!important;font-size:18px!important;font-weight:650!important;color:#f0f7f7!important}
+.mobile157-sequence{color:#bde1de;font-size:12px}
+.mobile157-lyric{color:#bce0dc;border-left-color:#669b98;font-family:Inter,system-ui,sans-serif;font-size:14px}
+.mobile157-music{color:#b8cbd0!important}
+.mobile157-missing{color:#e2a99e}
+.mobile157-link,.mobile158-transition{background:#183642;color:#e0edf0;border-color:#466670;box-shadow:none}
+.mobile158-transition-title{color:#afd3cf}
+.mobile158-transition .mobile157-prose{color:#e5f2f7;font-family:Inter,system-ui,sans-serif}
+.mobile158-transition .mobile157-music{color:#b8cbd0;font-family:Inter,system-ui,sans-serif}
+.mobile159-card-tools{border-top-color:#365664}
+.mobile159-card-tools button,.mobile159-edit-link{background:#234451!important;border-color:#466670!important;color:#e5f2f7!important}

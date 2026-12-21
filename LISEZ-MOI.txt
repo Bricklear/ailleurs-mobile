@@ -1,3 +1,6 @@
+AILLEURS. MOBILE 1.6.5 / MAC RC16.103 — SCÉNARIO LISIBLE ET VERSIONS REPLIÉES
+Scénario bleu foncé, ouverture à une taille de lecture normale et mémorisation de la vue. Versions repliées lors de l’ouverture des chansons. Correction du chargement du module Scénario.
+
 AILLEURS. MOBILE 1.6.4 / MAC RC16.101 — ÉCRITURE LIBRE
 Dans Paroles, texte normal sans groupes. Dans Scénario > Modifier une scène > Associer des paroles, toucher les deux extrémités du passage et valider, puis conserver la scène. Les anciennes associations et les données locales restent compatibles.
 

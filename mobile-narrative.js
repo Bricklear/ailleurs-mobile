@@ -8,7 +8,7 @@ window.MobileNarrative=(()=>{
  const svgEl=(tag,attrs={})=>{const x=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v));return x};
  const plain=x=>typeof TextStyle!=='undefined'?TextStyle.plain(x):String(x||'');
  const finite=(n,otherwise)=>Number.isFinite(n)?n:otherwise;
- const overrides=new Map();let activate=()=>{};
+ const overrides=new Map(),views=new Map();let activate=()=>{},captureView=()=>{};
  function lyricLines(data){
   const lines=new Map();
   for(const side of ['left','right'])for(const r of data.lineRefs?.[side]||[])if(r?.id)lines.set(r.id,typeof r.text==='string'?r.text:null);
@@ -22,7 +22,7 @@ window.MobileNarrative=(()=>{
   return {x:left,y:Math.max(finite(a.y,0)+heightA,finite(b.y,0)+heightB)+24,width:Math.max(300,Math.min(W-left-20,right-left)),height:expectedHeight};
  }
  function render(song){
-  const host=document.getElementById('narrative');if(!host)return;host.replaceChildren();
+  const host=document.getElementById('narrative');if(!host)return;captureView();captureView=()=>{};host.replaceChildren();
   activate=()=>{};
   if(!song)return;
   const top=el('header','mobile158-song-context');
@@ -61,7 +61,7 @@ window.MobileNarrative=(()=>{
    card.append(body);window.MobileNarrativeEditor?.sceneTools(card,song,scene,drawLinks);board.append(card);cardMap.set(scene.id,card);
   }
   const marker=svgEl('marker',{id:'mobile158-arrow',viewBox:'0 0 12 12',refX:10,refY:6,markerWidth:8,markerHeight:8,orient:'auto'});
-  marker.append(svgEl('path',{d:'M 1 1 L 11 6 L 1 11',fill:'none',stroke:'#607b7b','stroke-width':1.6}));
+  marker.append(svgEl('path',{d:'M 1 1 L 11 6 L 1 11',fill:'none',stroke:'#9ec9c7','stroke-width':1.6}));
   const defs=svgEl('defs');defs.append(marker);svg.append(defs);
   function centers(a,b){
    const aH=cardMap.get(a.id)?.offsetHeight||190,bH=cardMap.get(b.id)?.offsetHeight||190;
@@ -80,7 +80,7 @@ window.MobileNarrative=(()=>{
     const {p,q,dx,dy}=centers(a,b),bend=Math.min(160,Math.hypot(dx,dy)*.26),horizontal=Math.abs(dx)>=Math.abs(dy),dir=(horizontal?dx:dy)>=0?1:-1;
     const c1={x:horizontal?p.x+bend*dir:p.x,y:horizontal?p.y:p.y+bend*dir};
     const c2={x:horizontal?q.x-bend*dir:q.x,y:horizontal?q.y:q.y-bend*dir};
-    const path=svgEl('path',{d:'M'+p.x+','+p.y+' C'+c1.x+','+c1.y+' '+c2.x+','+c2.y+' '+q.x+','+q.y,fill:'none',stroke:l.color||'#8aaca8','stroke-width':1.65,'marker-end':'url(#mobile158-arrow)'});
+    const path=svgEl('path',{d:'M'+p.x+','+p.y+' C'+c1.x+','+c1.y+' '+c2.x+','+c2.y+' '+q.x+','+q.y,fill:'none',stroke:l.color||'#8aaca8','stroke-width':2,'marker-end':'url(#mobile158-arrow)'});
     path.classList.add('mobile158-path');svg.append(path);
     if(!l.text&&!l.music)continue;
     const label=el('section','mobile157-link mobile158-transition');
@@ -95,8 +95,14 @@ window.MobileNarrative=(()=>{
     if(window.MobileNarrativeEditor?.ready())label.append(btn('Modifier',()=>window.MobileNarrativeEditor.linkEditor(song,null,l.id),'mobile159-edit-link'));placed.push({...rect,y:at});board.append(label);linkCards.push(label);
    }
   }
-  space.append(board);view.append(space);const zoomLabel=el('span','mobile157-zoom','');let zoom=1;
-  function setZoom(z){const old=zoom;zoom=Math.max(.12,Math.min(1.7,z));const cx=(view.scrollLeft+view.clientWidth/2)/old,cy=(view.scrollTop+view.clientHeight/2)/old;space.style.width=(W*zoom)+'px';space.style.height=(H*zoom)+'px';board.style.transform='scale('+zoom+')';board.dataset.zoom=String(zoom);zoomLabel.textContent=Math.round(zoom*100)+' %';view.scrollLeft=Math.max(0,cx*zoom-view.clientWidth/2);view.scrollTop=Math.max(0,cy*zoom-view.clientHeight/2)}
+  space.append(board);view.append(space);const zoomLabel=btn('100 %',()=>readable(),'mobile157-zoom');zoomLabel.title='Taille de lecture et première scène';let zoom=1,initialized=false;
+  function setZoom(z){const old=zoom;zoom=Math.max(.12,Math.min(1.7,z));const cx=(view.scrollLeft+view.clientWidth/2)/old,cy=(view.scrollTop+view.clientHeight/2)/old;space.style.width=(W*zoom)+'px';space.style.height=(H*zoom)+'px';board.style.transform='scale('+zoom+')';board.dataset.zoom=String(zoom);zoomLabel.textContent=Math.round(zoom*100)+' %';view.scrollLeft=Math.max(0,cx*zoom-view.clientWidth/2);view.scrollTop=Math.max(0,cy*zoom-view.clientHeight/2);rememberView()}
+  function rememberView(){if(initialized&&view.isConnected&&!host.hidden&&view.clientWidth)views.set(song.id,{zoom,left:view.scrollLeft,top:view.scrollTop})}
+  function readable(){
+   if(!view.clientWidth)return;
+   const first=data.scenes[0],width=finite(first?.width,330),reading=Math.max(.85,Math.min(1,(view.clientWidth-24)/width));
+   setZoom(reading);view.scrollLeft=Math.max(0,finite(first?.x,900)*reading-12);view.scrollTop=Math.max(0,finite(first?.y,730)*reading-16);rememberView();
+  }
   function fit(){
    if(!view.clientWidth||!view.clientHeight)return;
    drawLinks();
@@ -104,12 +110,13 @@ window.MobileNarrative=(()=>{
    const hiX=Math.max(...all.map(s=>finite(s.x,0)+finite(s.width,330)),...linkCards.map(c=>parseFloat(c.style.left)+parseFloat(c.style.width)));
    const hiY=Math.max(...all.map(s=>finite(s.y,0)+(cardMap.get(s.id)?.offsetHeight||190)),...linkCards.map(c=>parseFloat(c.style.top)+(c.offsetHeight||90)));
    const z=Math.max(.12,Math.min(1.15,(view.clientWidth-48)/(hiX-loX+100),(view.clientHeight-50)/(hiY-loY+110)));
-   setZoom(z);view.scrollLeft=Math.max(0,(loX-48)*zoom);view.scrollTop=Math.max(0,(loY-45)*zoom);
+   setZoom(z);view.scrollLeft=Math.max(0,(loX-48)*zoom);view.scrollTop=Math.max(0,(loY-45)*zoom);rememberView();
   }
   toolbar.append(btn('−',()=>setZoom(zoom/1.2)),zoomLabel,btn('+',()=>setZoom(zoom*1.2)),btn('Tout voir',fit));
   host.append(toolbar,view);window.MobileNarrativeEditor?.mount(host,song,toolbar);
-  activate=()=>{requestAnimationFrame(()=>{if(host.isConnected&&!host.hidden){drawLinks();fit()}})};
-  requestAnimationFrame(()=>{if(host.isConnected&&!host.hidden)fit()});
+  function initView(){if(!view.isConnected||host.hidden||!view.clientWidth)return;drawLinks();if(initialized)return;initialized=true;const saved=views.get(song.id);if(saved){setZoom(saved.zoom);view.scrollLeft=saved.left;view.scrollTop=saved.top;rememberView()}else readable()}
+  captureView=rememberView;view.addEventListener('scroll',rememberView,{passive:true});
+  activate=()=>requestAnimationFrame(initView);requestAnimationFrame(initView);
  }
- return Object.freeze({render,onTabShown:()=>activate(),groupedLyrics,transitionBox});
+ return Object.freeze({render,onTabShown:()=>activate(),lyricLines,transitionBox});
 })();
