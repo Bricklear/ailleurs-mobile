@@ -9,16 +9,10 @@ window.MobileNarrative=(()=>{
  const plain=x=>typeof TextStyle!=='undefined'?TextStyle.plain(x):String(x||'');
  const finite=(n,otherwise)=>Number.isFinite(n)?n:otherwise;
  const overrides=new Map();let activate=()=>{};
- function groupedLyrics(song,data){
-  const groups=[],byId=new Map(),lines=new Map();
-  for(const [side,key] of [['left','lyrics'],['right','lyricsRight']]){
-   const refs=data.lineRefs?.[side]||[];
-   for(const r of refs)if(r?.id)lines.set(r.id,typeof r.text==='string'?r.text:null);
-   const rs=LyricMargin.ranges(visibleText(song,key),refs,data.lyricGroups?.[side]);
-   for(const [i,r] of rs.entries()){const entries=refs.slice(r.start,r.end+1);if(!entries.length)continue;
-    const g={id:entries[0].id,side,index:i+1,lines:entries};groups.push(g);for(const row of entries)byId.set(row.id,g);
-   }
-  }return {groups,byId,lines};
+ function lyricLines(data){
+  const lines=new Map();
+  for(const side of ['left','right'])for(const r of data.lineRefs?.[side]||[])if(r?.id)lines.set(r.id,typeof r.text==='string'?r.text:null);
+  return lines;
  }
  function transitionBox(a,b,sceneNodes,expectedHeight=90){
   const heightA=sceneNodes.get(a.id)?.offsetHeight||190;
@@ -42,12 +36,7 @@ window.MobileNarrative=(()=>{
   const data=window.MobileNarrativeEditor?.ensure(song)??song.narrative;
   if(!data||!Array.isArray(data.scenes)||!data.scenes.length){const empty=el('div','mobile159-empty-toolbar');host.append(empty);window.MobileNarrativeEditor?.mount(host,song,empty);host.append(el('p','mobile157-empty','Aucune scène pour cette chanson. Appuie sur « + Scène » pour commencer à écrire.'));return}
   host.append(el('p','mobile157-hint','Plan de la chanson · édition tactile · sauvegarde locale et synchronisation Drive.'));
-  const lyrical=groupedLyrics(song,data);
-  if(lyrical.groups.length){
-   const details=el('details','mobile158-lyric-groups'),summary=el('summary','',lyrical.groups.length+' groupes de paroles de la chanson');details.append(summary);
-   for(const key of ['lyrics','lyricsRight']){const raw=visibleText(song,key);if(LyricMargin.structure(raw).visible.length)LyricMargin.present(details,raw,{refs:data.lineRefs[key==='lyrics'?'left':'right'],stored:data.lyricGroups?.[key==='lyrics'?'left':'right']})}
-   host.append(details);
-  }
+  const lyrical=lyricLines(data);
   const toolbar=el('div','mobile157-toolbar'),view=el('div','mobile157-view'),space=el('div','mobile157-space'),board=el('div','mobile157-board');
   const svg=svgEl('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H});svg.classList.add('mobile157-arrows');board.append(svg);
   const sceneMap=new Map(data.scenes.map(s=>[s.id,s])),cardMap=new Map(),linkCards=[];
@@ -63,10 +52,8 @@ window.MobileNarrative=(()=>{
    const part=(song.parts||[]).find(p=>p.id===scene.partId);
    if(part)card.append(el('small','mobile157-sequence',part.name));
    if(scene.narrative)body.append(el('p','mobile157-prose',scene.narrative));
-   let lastGroup=null;
    for(const ref of scene.lyricRefs||[]){
-    const g=lyrical.byId.get(ref),line=lyrical.lines.get(ref);
-    if(g&&g.id!==lastGroup){body.append(el('small','mobile158-group-label',String(g.index).padStart(2,'0')));lastGroup=g.id}
+    const line=lyrical.get(ref);
     body.append(el('p',line?'mobile157-lyric':'mobile157-lyric mobile157-missing',line||'Paroles absentes de la version synchronisée'));
    }
    if(scene.music)body.append(el('p','mobile157-music',scene.music));

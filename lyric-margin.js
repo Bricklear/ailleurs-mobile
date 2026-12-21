@@ -241,14 +241,56 @@ window.LyricMargin=(()=>{
   }
   parent.append(view);repaint();return view;
  }
+ // The only selection surface is inside a scene. Direct taps on the lyric lines,
+ // not on groups or margins. The persisted result is still the existing line-ID array.
  function picker(parent,columns,selected){
-  const original=[...new Set(selected||[])],set=new Set(original),available=[];
-  for(const col of columns){if(!linesOf(col.raw).length)continue;
-   const box=el('div','lm-picker-column');if(columns.filter(c=>linesOf(c.raw).length).length>1)box.append(el('small','lm-column-label',col.label));parent.append(box);present(box,col.raw,{selection:set,refs:col.refs,stored:col.stored});available.push(...col.refs.map(r=>r.id));
+  const original=[...new Set(selected||[])],chosen=new Set(original),available=[],rows=[];
+  const valid=columns.filter(c=>linesOf(c.raw).length);
+  let anchor=null,changed=false;
+  parent.classList.add('lp-picker');
+  const controls=el('div','lp-controls'),hint=el('p','lp-hint','');
+  hint.setAttribute('aria-live','polite');
+  const cancel=btn('lp-action','Annuler le choix','Annuler le début de sélection',()=>{anchor=null;paint()});
+  const clear=btn('lp-action','Tout désélectionner','Retirer toutes les paroles de cette scène',()=>{anchor=null;chosen.clear();changed=true;paint()});
+  controls.append(hint,cancel,clear);parent.append(controls);
+  const paper=el('div','lp-paper');parent.append(paper);
+  for(const [ci,col] of valid.entries()){
+   const column=el('div','lp-column');if(valid.length>1)column.append(el('small','lp-column-label',col.label));paper.append(column);
+   for(const row of textRows(col.raw)){
+    const ref=row.index===null?null:col.refs[row.index];
+    if(!ref){const space=el('div','lp-space');if(row.index!==null)TextStyle.fill(space,row.value);column.append(space);continue}
+    const line=el('button','lp-line');line.type='button';TextStyle.fill(line,row.value);
+    const item={ci,index:row.index,id:ref.id,line};rows.push(item);available.push(ref.id);column.append(line);
+    line.onclick=()=>choose(item);
+    line.onmouseenter=()=>{if(anchor&&anchor.ci===ci)preview(item)};
+    line.onmouseleave=()=>{if(anchor)preview(anchor)};
+   }
   }
-  if(!available.length)parent.append(el('p','lm-empty','Écris d’abord des paroles dans la fiche de la chanson.'));
-  // Preserve references to missing lines and the order already stored in scenes.
-  return ()=>[...original.filter(id=>set.has(id)),...available.filter(id=>set.has(id)&&!original.includes(id))];
+  if(!available.length)paper.append(el('p','lp-hint','Écris d’abord des paroles dans la fiche de la chanson.'));
+  function inRange(a,b,x){return a.ci===x.ci&&x.index>=Math.min(a.index,b.index)&&x.index<=Math.max(a.index,b.index)}
+  function preview(end){for(const x of rows)x.line.classList.toggle('lp-preview',!!anchor&&inRange(anchor,end,x))}
+  function choose(item){
+   if(!anchor||anchor.ci!==item.ci){anchor=item;paint();return}
+   const passage=rows.filter(x=>inRange(anchor,item,x)),remove=passage.every(x=>chosen.has(x.id));
+   for(const x of passage)remove?chosen.delete(x.id):chosen.add(x.id);
+   anchor=null;changed=true;paint();
+  }
+  function paint(){
+   const count=chosen.size;
+   hint.textContent=anchor?'Choisis la dernière ligne (la même pour une seule).':(count?count+' ligne'+(count===1?'':'s')+' associée'+(count===1?'':'s')+' · ':'')+'Choisis la première puis la dernière ligne.'+(count?' Retouche un passage pour le retirer.':'');
+   cancel.hidden=!anchor;clear.hidden=!count&&!anchor;
+   for(const x of rows){const on=chosen.has(x.id);x.line.classList.toggle('lp-selected',on);x.line.classList.toggle('lp-anchor',anchor===x);x.line.classList.remove('lp-preview');x.line.setAttribute('aria-pressed',String(on))}
+  }
+  paint();
+  // Accepting with just the first line chosen associates (or removes) that single
+  // line. An untouched dialog returns exactly its original references, including missing ones.
+  return ()=>{
+   const final=new Set(chosen);
+   if(anchor){if(final.has(anchor.id))final.delete(anchor.id);else final.add(anchor.id)}
+   if(!changed&&!anchor)return original.slice();
+   if(final.size===original.length&&original.every(id=>final.has(id)))return original.slice();
+   return [...available.filter(id=>final.has(id)),...original.filter(id=>final.has(id)&&!available.includes(id))];
+  };
  }
  return {structure,move,split,linesOf,validOrder,refsForOrder,ranges,editRanges,storeRanges,validGroups,textRows,attach,present,picker};
 })();

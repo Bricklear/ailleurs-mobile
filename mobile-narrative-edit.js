@@ -121,9 +121,19 @@ window.MobileNarrativeEditor=(()=>{
   const label=el('label','mobile159-field'),input=el('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(value||'')?value:'#b4c6bf';label.append(el('span','','Couleur'),input);parent.append(label);return input;
  }
  function lyricChoice(parent,s,n,selected){
-  const host=el('section','mobile159-lyrics');host.append(el('strong','','Paroles associées'));
-  const box=el('div','lm-picker');host.append(box);parent.append(host);
-  return LyricMargin.picker(box,[{label:'Gauche',raw:visibleText(s,'lyrics'),refs:n.lineRefs.left,stored:n.lyricGroups?.left},{label:'Droite',raw:visibleText(s,'lyricsRight'),refs:n.lineRefs.right,stored:n.lyricGroups?.right}],selected);
+  let keys=[...(selected||[])];
+  const columns=[{label:'Gauche',raw:visibleText(s,'lyrics'),refs:n.lineRefs.left},{label:'Droite',raw:visibleText(s,'lyricsRight'),refs:n.lineRefs.right}];
+  const host=el('section','mobile159-lyrics lp-summary'),label=el('strong','','Paroles associées');
+  const open=btn('Associer des paroles',()=>{
+   const d=dialog('Associer des paroles',(form,actions,finish)=>{
+    const box=el('div','lm-picker');form.append(box);
+    const get=LyricMargin.picker(box,columns,keys);
+    actions.append(btn('Valider',()=>{keys=get();refresh();finish()},'mobile159-primary'));
+   });
+   d.classList.add('lp-scene-dialog');
+  });
+  function refresh(){label.textContent=keys.length?keys.length+' ligne'+(keys.length===1?'':'s')+' associée'+(keys.length===1?'':'s'):'Paroles associées';open.textContent=keys.length?'Modifier les paroles associées':'Associer des paroles'}
+  refresh();host.append(label,open);parent.append(host);return ()=>keys.slice();
  }
  function editScene(s,id){
   const n=ensure(s),sc=n.scenes.find(x=>x.id===id);if(!sc)return;
@@ -223,7 +233,7 @@ window.MobileNarrativeEditor=(()=>{
     edits=edits.map(x=>x.id===p.id?{...x,sent:true}:x);
     persistChain=persistChain.catch(()=>{}).then(()=>write(key,edits));await persistChain;
    }
-   status('Scénarios envoyés à Drive · à réceptionner sur le Mac RC16.100');
+   status('Scénarios envoyés à Drive · à réceptionner sur le Mac RC16.101');
   }finally{transferBusy=false}
  }
  async function initialize(){
