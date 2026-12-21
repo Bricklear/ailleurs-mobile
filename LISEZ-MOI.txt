@@ -1,3 +1,6 @@
+AILLEURS. MOBILE 1.6.6 / MAC RC16.105 — SCÈNES EN LIGNE
+Scènes compactes et alignées horizontalement dans le scénario. Toucher une scène pour agrandir le plan à son emplacement ; Réduire revient à la rangée. Accords repliés par séquence, dépliage sous le titre. Les textes, positions du plan agrandi, associations et données locales restent conservés.
+
 AILLEURS. MOBILE 1.6.5 / MAC RC16.103 — SCÉNARIO LISIBLE ET VERSIONS REPLIÉES
 Scénario bleu foncé, ouverture à une taille de lecture normale et mémorisation de la vue. Versions repliées lors de l’ouverture des chansons. Correction du chargement du module Scénario.
 

@@ -89,3 +89,25 @@
 .mobile158-transition .mobile157-music{color:#b8cbd0;font-family:Inter,system-ui,sans-serif}
 .mobile159-card-tools{border-top-color:#365664}
 .mobile159-card-tools button,.mobile159-edit-link{background:#234451!important;border-color:#466670!important;color:#e5f2f7!important}
+
+/* Mobile 1.6.6: one horizontal overview, independent from the free editing plan. */
+.mobile166-overview-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 8px}
+.mobile166-overview-tools h3{margin:0;font:650 15px/1.3 system-ui,sans-serif}
+.mobile166-expand,.mobile166-reduce{font-size:13px!important;white-space:nowrap;min-height:44px!important;padding:8px 11px!important}
+.mobile166-strip{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;background:#0b1d28;border:1px solid #365664;border-radius:8px;scrollbar-color:#466570 #102632}
+.mobile166-strip-board{position:relative;min-width:100%}
+.mobile166-strip-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button.mobile166-tile{box-sizing:border-box;position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:4px;width:80px;height:80px;min-width:80px;padding:7px!important;background:#142e3a!important;color:#e5f2f7!important;border:1px solid #365664;border-top:3px solid #b4c6bf;border-radius:7px;white-space:normal;overflow:hidden}
+button.mobile166-tile:active,button.mobile166-tile:focus-visible{background:#234451!important;outline:2px solid #83c9c3;outline-offset:1px}
+.mobile166-tile-title,.mobile166-tile-sequence{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;width:100%}
+.mobile166-tile-title{font:650 12px/1.25 system-ui,sans-serif}
+.mobile166-tile-sequence{font:500 10px/1.2 system-ui,sans-serif;color:#afd3cf}
+.mobile166-chord-part{border:1px solid #365664;border-radius:8px;padding:0 10px;margin-bottom:8px;background:#102632;overflow:hidden}
+.mobile166-chord-heading{display:flex;align-items:center;gap:9px;min-height:46px;list-style:none;padding:9px 0;cursor:pointer}
+.mobile166-chord-heading::-webkit-details-marker{display:none}
+.mobile166-chord-heading:before{content:'▸';color:#97c7c7;flex:0 0 14px;text-align:center}
+.mobile166-chord-part[open]>.mobile166-chord-heading:before{content:'▾'}
+.mobile166-chord-heading strong{min-width:0;flex:1;font-size:14px;overflow-wrap:anywhere}
+.mobile166-chord-count{color:#a7c3ca;font-size:11px;white-space:nowrap}
+.mobile166-chord-part>.chordGrid{padding:0 0 10px}
+.mobile166-chord-part:not([open])>.chordGrid{display:none!important}

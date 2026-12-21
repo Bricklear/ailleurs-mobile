@@ -203,13 +203,13 @@ window.MobileNarrativeEditor=(()=>{
    move.addEventListener('pointermove',shift);move.addEventListener('pointerup',end);move.addEventListener('pointercancel',end);
   });
  }
- function mount(host,s,toolbar){
+ function mount(host,s,toolbar,compact=false){
   const bar=el('div','mobile159-editor-bar'),p=pending(s);
   bar.append(btn('+ Scène',()=>void addScene(s),'mobile159-primary'),btn('Transitions',()=>transitions(s)));
   if(p.length)bar.append(el('span','mobile159-pending',p.some(x=>!x.sent)?'Modifications locales à envoyer':'Envoyé à Drive · en attente du Mac'));
   else bar.append(el('span','mobile159-synced','Modifications du Mac synchronisées'));
-  toolbar.before(bar);
-  const n=visible(s);if(n?.scenes?.length){const list=el('details','mobile159-scene-list');list.append(el('summary','','Scènes · '+n.scenes.length));
+  if(compact){const expand=toolbar.firstElementChild;bar.insertBefore(expand,bar.children[2]||null);toolbar.replaceWith(bar)}else toolbar.before(bar);
+  const n=visible(s);if(!compact&&n?.scenes?.length){const list=el('details','mobile159-scene-list');list.append(el('summary','','Scènes · '+n.scenes.length));
    for(const sc of n.scenes){const row=el('div','mobile159-scene-row');row.append(btn(sc.title+' · modifier',()=>editScene(s,sc.id)));row.append(btn('Relier',()=>linkEditor(s,sc.id)));list.append(row)}
    bar.after(list)}
  }

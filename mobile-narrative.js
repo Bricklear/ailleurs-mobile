@@ -8,7 +8,7 @@ window.MobileNarrative=(()=>{
  const svgEl=(tag,attrs={})=>{const x=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v));return x};
  const plain=x=>typeof TextStyle!=='undefined'?TextStyle.plain(x):String(x||'');
  const finite=(n,otherwise)=>Number.isFinite(n)?n:otherwise;
- const overrides=new Map(),views=new Map();let activate=()=>{},captureView=()=>{};
+ const overrides=new Map(),views=new Map(),dashboardScroll=new Map();let activate=()=>{},captureView=()=>{},activeSong=null,expanded=false,requestedFocus=null,focusedOpen=null;
  function lyricLines(data){
   const lines=new Map();
   for(const side of ['left','right'])for(const r of data.lineRefs?.[side]||[])if(r?.id)lines.set(r.id,typeof r.text==='string'?r.text:null);
@@ -24,6 +24,7 @@ window.MobileNarrative=(()=>{
  function render(song){
   const host=document.getElementById('narrative');if(!host)return;captureView();captureView=()=>{};host.replaceChildren();
   activate=()=>{};
+  if(activeSong!==(song?.id||null)){activeSong=song?.id||null;expanded=false;requestedFocus=null;focusedOpen=null}
   if(!song)return;
   const top=el('header','mobile158-song-context');
   top.append(el('div','mobile158-kicker','SCÉNARIO · DANS LA CHANSON'),el('h3','mobile158-song-title',song.name||'Chanson'));
@@ -35,6 +36,45 @@ window.MobileNarrative=(()=>{
   top.append(links);host.append(top);
   const data=window.MobileNarrativeEditor?.ensure(song)??song.narrative;
   if(!data||!Array.isArray(data.scenes)||!data.scenes.length){const empty=el('div','mobile159-empty-toolbar');host.append(empty);window.MobileNarrativeEditor?.mount(host,song,empty);host.append(el('p','mobile157-empty','Aucune scène pour cette chanson. Appuie sur « + Scène » pour commencer à écrire.'));return}
+  function changeMode(value,id=null){
+   expanded=value;requestedFocus=id;focusedOpen=id;render(song);activate();
+  }
+  if(!expanded){
+   const tools=el('div','mobile166-overview-tools');
+   tools.append(btn('Agrandir',()=>changeMode(true),'mobile166-expand'));
+   host.append(tools);
+   const viewport=el('div','mobile166-strip'),layer=el('div','mobile166-strip-board'),tile=80,margin=10,step=108;
+   viewport.setAttribute('aria-label','Scènes de la chanson');
+   const positions=new Map();data.scenes.forEach((sc,i)=>positions.set(sc.id,{x:i*step,index:i}));
+   layer.style.width=((data.scenes.length-1)*step+tile+2*margin)+'px';
+   layer.style.height=(tile+2*margin+12)+'px';
+   const svg=svgEl('svg',{'aria-hidden':'true'});svg.classList.add('mobile166-strip-links');
+   for(const l of data.links||[]){
+    const a=positions.get(l.from),z=positions.get(l.to);if(!a||!z||a.index===z.index)continue;
+    const c=l.color||'#91b2b6',dir=Math.sign(z.index-a.index),ax=a.x+margin+tile/2,zx=z.x+margin+tile/2,cy=margin+tile/2;
+    let d,arrow;
+    if(Math.abs(z.index-a.index)===1){
+     const x1=ax+dir*(tile/2+3),x2=zx-dir*(tile/2+3);
+     d=`M ${x1} ${cy} L ${x2} ${cy}`;arrow=`M ${x2-dir*6} ${cy-3} L ${x2} ${cy} L ${x2-dir*6} ${cy+3}`;
+    }else{
+     const y=margin+tile+2,base=y+9;d=`M ${ax} ${y} V ${base} H ${zx} V ${y}`;arrow=`M ${zx-3} ${y+5} L ${zx} ${y} L ${zx+3} ${y+5}`;
+    }
+    for(const path of [d,arrow])svg.append(svgEl('path',{d:path,stroke:c,'stroke-width':1.5,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'}));
+   }
+   layer.append(svg);
+   for(const sc of data.scenes){
+    const title=sc.title||'Scène',seq=(song.parts||[]).find(p=>p.id===sc.partId),b=btn('',()=>changeMode(true,sc.id),'mobile166-tile');
+    b.dataset.id=sc.id;b.style.left=(positions.get(sc.id).x+margin)+'px';b.style.top=margin+'px';b.style.borderTopColor=sc.color||'#b4c6bf';
+    b.title=title+(seq?' · '+seq.name:'');b.setAttribute('aria-label',b.title+' — ouvrir');
+    b.append(el('span','mobile166-tile-title',title));if(seq)b.append(el('span','mobile166-tile-sequence',seq.name));layer.append(b);
+   }
+   viewport.append(layer);host.append(viewport);window.MobileNarrativeEditor?.mount(host,song,tools,true);
+   const remember=()=>{if(viewport.isConnected&&!host.hidden&&viewport.clientWidth)dashboardScroll.set(song.id,viewport.scrollLeft)};
+   let initialized=false;
+   const init=()=>{if(initialized||host.hidden||!viewport.clientWidth||!viewport.isConnected)return;initialized=true;viewport.scrollLeft=dashboardScroll.get(song.id)||0};
+   captureView=remember;viewport.addEventListener('scroll',remember,{passive:true});
+   activate=()=>requestAnimationFrame(init);activate();return;
+  }
   host.append(el('p','mobile157-hint','Plan de la chanson · édition tactile · sauvegarde locale et synchronisation Drive.'));
   const lyrical=lyricLines(data);
   const toolbar=el('div','mobile157-toolbar'),view=el('div','mobile157-view'),space=el('div','mobile157-space'),board=el('div','mobile157-board');
@@ -45,9 +85,9 @@ window.MobileNarrative=(()=>{
    const card=el('article','mobile157-scene'),w=Math.max(230,finite(scene.width,330)),x=finite(scene.x,0),y=finite(scene.y,0);
    card.style.left=x+'px';card.style.top=y+'px';card.style.width=w+'px';card.style.borderTopColor=scene.color||'#b4c6bf';
    const foldKey=song.id+'/'+scene.id;
-   const isFolded=()=>overrides.has(foldKey)?overrides.get(foldKey):!!scene.folded;
+   const isFolded=()=>focusedOpen===scene.id?false:overrides.has(foldKey)?overrides.get(foldKey):!!scene.folded;
    const body=el('div','mobile157-body');
-   const header=btn(scene.title||'Scène',()=>{if(window.MobileNarrativeEditor?.ready()){void window.MobileNarrativeEditor.fold(song,scene.id);return}overrides.set(foldKey,!isFolded());body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);header.setAttribute('aria-expanded',String(!body.hidden));requestAnimationFrame(drawLinks)},'mobile157-header');
+   const header=btn(scene.title||'Scène',()=>{if(focusedOpen===scene.id){focusedOpen=null;if(scene.folded){render(song);return}}if(window.MobileNarrativeEditor?.ready()){void window.MobileNarrativeEditor.fold(song,scene.id);return}overrides.set(foldKey,!isFolded());body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);header.setAttribute('aria-expanded',String(!body.hidden));requestAnimationFrame(drawLinks)},'mobile157-header');
    header.setAttribute('aria-expanded',String(!isFolded()));card.append(header);
    const part=(song.parts||[]).find(p=>p.id===scene.partId);
    if(part)card.append(el('small','mobile157-sequence',part.name));
@@ -98,9 +138,9 @@ window.MobileNarrative=(()=>{
   space.append(board);view.append(space);const zoomLabel=btn('100 %',()=>readable(),'mobile157-zoom');zoomLabel.title='Taille de lecture et première scène';let zoom=1,initialized=false;
   function setZoom(z){const old=zoom;zoom=Math.max(.12,Math.min(1.7,z));const cx=(view.scrollLeft+view.clientWidth/2)/old,cy=(view.scrollTop+view.clientHeight/2)/old;space.style.width=(W*zoom)+'px';space.style.height=(H*zoom)+'px';board.style.transform='scale('+zoom+')';board.dataset.zoom=String(zoom);zoomLabel.textContent=Math.round(zoom*100)+' %';view.scrollLeft=Math.max(0,cx*zoom-view.clientWidth/2);view.scrollTop=Math.max(0,cy*zoom-view.clientHeight/2);rememberView()}
   function rememberView(){if(initialized&&view.isConnected&&!host.hidden&&view.clientWidth)views.set(song.id,{zoom,left:view.scrollLeft,top:view.scrollTop})}
-  function readable(){
+  function readable(target=null){
    if(!view.clientWidth)return;
-   const first=data.scenes[0],width=finite(first?.width,330),reading=Math.max(.85,Math.min(1,(view.clientWidth-24)/width));
+   const first=target||data.scenes[0],width=finite(first?.width,330),reading=Math.max(.85,Math.min(1,(view.clientWidth-24)/width));
    setZoom(reading);view.scrollLeft=Math.max(0,finite(first?.x,900)*reading-12);view.scrollTop=Math.max(0,finite(first?.y,730)*reading-16);rememberView();
   }
   function fit(){
@@ -112,9 +152,9 @@ window.MobileNarrative=(()=>{
    const z=Math.max(.12,Math.min(1.15,(view.clientWidth-48)/(hiX-loX+100),(view.clientHeight-50)/(hiY-loY+110)));
    setZoom(z);view.scrollLeft=Math.max(0,(loX-48)*zoom);view.scrollTop=Math.max(0,(loY-45)*zoom);rememberView();
   }
-  toolbar.append(btn('−',()=>setZoom(zoom/1.2)),zoomLabel,btn('+',()=>setZoom(zoom*1.2)),btn('Tout voir',fit));
+  toolbar.append(btn('Réduire',()=>changeMode(false),'mobile166-reduce'),btn('−',()=>setZoom(zoom/1.2)),zoomLabel,btn('+',()=>setZoom(zoom*1.2)),btn('Tout voir',fit));
   host.append(toolbar,view);window.MobileNarrativeEditor?.mount(host,song,toolbar);
-  function initView(){if(!view.isConnected||host.hidden||!view.clientWidth)return;drawLinks();if(initialized)return;initialized=true;const saved=views.get(song.id);if(saved){setZoom(saved.zoom);view.scrollLeft=saved.left;view.scrollTop=saved.top;rememberView()}else readable()}
+  function initView(){if(!view.isConnected||host.hidden||!view.clientWidth)return;drawLinks();if(initialized)return;initialized=true;const target=requestedFocus&&sceneMap.get(requestedFocus);requestedFocus=null;const saved=views.get(song.id);if(target){readable(target)}else if(saved){setZoom(saved.zoom);view.scrollLeft=saved.left;view.scrollTop=saved.top;rememberView()}else readable()}
   captureView=rememberView;view.addEventListener('scroll',rememberView,{passive:true});
   activate=()=>requestAnimationFrame(initView);requestAnimationFrame(initView);
  }
