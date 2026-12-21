@@ -7,7 +7,7 @@
  const OLD_INSP=new Set(['inspiration-rhythm','inspiration-cover','inspiration-sounds']);
  const DATA_TYPES=/^(image\/|audio\/|text\/|application\/(pdf|rtf|msword|octet-stream|vnd\.openxmlformats-officedocument\.wordprocessingml\.document))/;
  let musicTagFilter='all',cultureTagFilter='all',reflectionOnly=false;
- let area='repertoires',category={repertoires:'all',atelier:'all',carnet:'all',expo:'all'},sampleTag='all',last={repertoires:null,atelier:null,carnet:null,expo:null};
+ let frontPage='home',area='repertoires',category={repertoires:'all',atelier:'all',carnet:'all',expo:'all'},sampleTag='all',last={repertoires:null,atelier:null,carnet:null,expo:null};
  let carnetOutbox=[],carnetEdits=[],carnetTransferBusy=false,panel=null,dialog=null,fileInput=null,photoInput=null,attachments=[],activeObjectURL=null,initialized=false,addMenu=null;
  try{const p=JSON.parse(localStorage.getItem('ailleurs-mobile-workspace-150')||'{}');area=SPACES.some(x=>x[0]===p.area)?p.area:area;category={...category,...(p.category||{})};last={...last,...(p.last||{})};sampleTag=p.sampleTag||'all'}catch{}
  const saveView=()=>{try{localStorage.setItem('ailleurs-mobile-workspace-150',JSON.stringify({area,category,last,sampleTag}))}catch{}};
@@ -29,10 +29,16 @@
  }
  function remember(id){if(id){last[area]=id;saveView()}}
  function areaFor(id){const s=state.songs.find(x=>x.id===id);if(!s)return area;return isLegacy(s)?'carnet':isAtelierEntry(s)?'atelier':'repertoires'}
- function enter(next){if(!idMap.has(next))return;if(selected)last[area]=selected;area=next;saveView();const resume=last[next];if(resume&&state.songs.some(s=>s.id===resume)&&areaFor(resume)===next){baseChoose(resume);update();return}if(selected){stop();stopScene();selected=null;document.body.classList.remove('songOpen')}update();window.scrollTo(0,0)}
- function openEntry(id){if(!id)return;area=areaFor(id);remember(id);saveView();baseChoose(id);update()}
- choose=function(id){if(id){area=areaFor(id);remember(id)}baseChoose(id);update()};
- showMobileHome=function(){if($('recordDialog').open)return;stop();stopScene();selected=null;document.body.classList.remove('songOpen');update();window.scrollTo(0,0)};
+ function enter(next){if(!idMap.has(next))return;frontPage=null;closeAdd();if(selected)last[area]=selected;area=next;saveView();const resume=last[next];if(resume&&state.songs.some(s=>s.id===resume)&&areaFor(resume)===next){baseChoose(resume);update();return}if(selected){stop();stopScene();selected=null;document.body.classList.remove('songOpen')}update();window.scrollTo(0,0)}
+ function openEntry(id){if(!id)return;frontPage=null;area=areaFor(id);remember(id);saveView();baseChoose(id);update()}
+ choose=function(id){frontPage=null;if(id){area=areaFor(id);remember(id)}baseChoose(id);update()};
+ function showFront(page){
+  if($('recordDialog').open||textEditorOpen())return;
+  closeAdd();stop();stopScene();selected=null;tab='drafts';frontPage=page;
+  if(page==='home')window.MobileIdentity?.resetHome();else window.MobileIdentity?.resetArtist();
+  document.body.classList.remove('songOpen');update();window.scrollTo(0,0);
+ }
+ showMobileHome=()=>showFront('home');
  render=function(){baseRender();update()};
  // Le manifeste du Mac contient des refs de fichiers Carnet, jamais des blobs inline.
  driveUnpack=async function(packed){
@@ -186,7 +192,7 @@
    await keepItem({id:uid(),kind:'link',category:'musique',name:title,url:ref.url,added:now(),note:'',
     mediaIdentity:ref.identity,sourceProvider:ref.provider,moments:[moment],tags:CarnetTags.valid(record.tags),sent:false});
   }
-  area='carnet';category.carnet='musique';saveView();update();
+  frontPage=null;area='carnet';category.carnet='musique';saveView();update();
   status('Moment enregistré · '+ref.provider+' · Carnet / Musique');
  }
  async function captureMusicMobile(sharedLink='',sharedTitle=''){
@@ -337,11 +343,19 @@
  }
  function update(){
   if(!initialized)return;
-  if(selected&&area!==areaFor(selected))area=areaFor(selected);
+  if(selected){frontPage=null;if(area!==areaFor(selected))area=areaFor(selected)}
   panel.replaceChildren();
+  window.MobileIdentity?.renderPortrait($('mobileArtist'),state,frontPage==='artist');
+  searchWrap.hidden=!!frontPage;
   const top=node('div','mobile150-top'),tabs=node('div','mobile150-tabs');
-  for(const [key,name] of SPACES){const b=act(name,()=>enter(key),area===key?'active':'');b.setAttribute('aria-pressed',String(area===key));tabs.append(b)}
+  for(const [key,name] of SPACES){const b=act(name,()=>enter(key),!frontPage&&area===key?'active':'');b.setAttribute('aria-pressed',String(!frontPage&&area===key));tabs.append(b)}
   top.append(tabs);
+  if(frontPage){
+   panel.append(top);document.body.classList.remove('mobile-v150-detail');document.body.classList.add('mobile-v150-overview');
+   if(frontPage==='home')window.MobileIdentity?.renderHome(panel,state,openHomeCapture);
+   else window.MobileIdentity?.renderArtist(panel,state);
+   return;
+  }
   const strip=node('div','mobile150-choices'),label=node('label','mobile150-picker-wrap');
   const pick=node('select','mobile150-picker');
   for(const [id,title] of options()){const o=node('option',null,title);o.value=id;pick.append(o)}
@@ -418,7 +432,7 @@
  fileInput.hidden=photoInput.hidden=true;document.body.append(fileInput,photoInput);
  fileInput.onchange=()=>void fileImported(fileInput);photoInput.onchange=()=>void fileImported(photoInput);
  $('back').onclick=()=>{selected=null;document.body.classList.remove('songOpen');update()};
- $('homeBrand').onclick=()=>enter('repertoires');
+ $('homeBrand').onclick=()=>showFront('home');$('mobileArtist').onclick=()=>showFront('artist');
  $('search').addEventListener('input',()=>{if(!selected)update()});
  // Actualisation après l’ouverture asynchrone de la bibliothèque.
  const loadOutbox=async()=>{for(let n=0;n<40&&!db;n++)await new Promise(r=>setTimeout(r,50));if(db){try{carnetOutbox=await read('carnet-outbox-v1')||[];carnetEdits=await read('carnet-edits-v1')||[]}catch(e){console.warn('Carnet local',e)}}update()};

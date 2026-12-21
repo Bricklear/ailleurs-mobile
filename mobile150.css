@@ -90,3 +90,43 @@ body.mobile-v150-detail #back{display:none!important}
 .mobile156-music-card .mobile151-menu-button,.mobile156-music-card .carnetSemanticList,.mobile156-music-card .mobile150-summary{display:none!important}
 .mobile156-dialog-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-start}.mobile156-dialog-actions button{font-size:13px!important;min-height:36px!important}
 .mobile153-moments h4{margin:8px 0 0;font-size:14px;color:#b1ccce}
+
+/* Mobile 1.6.8 — accueil photographique et identité artiste synchronisés. */
+#mobileArtist{display:flex;align-items:center;gap:7px;min-height:44px;padding:5px 9px;border-radius:7px;background:#17313e;border-color:#36515d;color:#e5f2f7;font-size:12px}
+#mobileArtist[aria-pressed=true]{background:#24575b;border-color:#70a8a5}
+.mobile168-header-portrait{display:block;width:34px;height:34px;object-fit:cover;border-radius:4px}
+.mobile150-searchbar[hidden]{display:none!important}
+.mobile168-home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-height:52vh;padding:24px 8px 20px;margin-top:12px;background:#0b202e}
+.mobile168-home-content{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
+.mobile168-home-frame{width:100%;padding:9px;border:1px solid #438d90;border-radius:12px;background:#102633}
+.mobile168-home-stage{position:relative;width:100%;overflow:hidden;border-radius:6px;background:#0b202e}
+.mobile168-home-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:var(--home-opacity,.65)}
+.mobile168-home-stage[data-mode=cover] .mobile168-home-photo{object-fit:cover}
+.mobile168-home-stage[data-mode=free] .mobile168-home-photo{transform:translate(var(--home-x,0%),var(--home-y,0%)) scale(var(--home-zoom,1));transform-origin:center}
+.mobile168-quiet{min-height:44px;background:#17313e;border-color:#36515d;color:#dcebf1;font-size:13px;border-radius:7px}
+.mobile168-capture{min-height:44px;min-width:150px;padding:9px 16px;background:#24575b;border-color:#70a8a5;color:#f2faf8;font-size:14px;border-radius:7px}
+.mobile168-thumbnails{display:flex;align-items:center;gap:7px;width:100%;max-width:100%;overflow-x:auto;padding:3px 1px 5px}
+.mobile168-home .mobile168-thumbnails{justify-content:safe center}
+button.mobile168-thumb{width:56px;height:56px;min-width:56px;padding:2px;overflow:hidden;border-radius:5px;background:#142e3a;border:1px solid #36515d}
+button.mobile168-thumb.selected{border:2px solid #79c6c0}
+.mobile168-thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}
+.mobile168-artist{padding:18px 4px 24px;min-width:0}
+.mobile168-artist h2{margin-bottom:16px;font-size:22px;color:#e5f2f7}
+.mobile168-artist-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.mobile168-artist-gallery,.mobile168-artist-info{min-width:0}
+.mobile168-portrait-frame{margin:0 0 10px;background:#102632;border:1px solid #2b4551;border-radius:8px;padding:10px}
+.mobile168-portrait{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:5px}
+.mobile168-caption{font-size:12px;color:#a8c4cc;margin:8px 0 0;overflow-wrap:anywhere}
+.mobile168-artist-info{display:grid;gap:14px}
+.mobile168-identity-group{background:#102632;border:1px solid #2b4551;border-radius:8px;padding:12px}
+.mobile168-identity-group h3{margin:0 0 12px;font-size:15px;color:#e5f2f7}
+.mobile168-text-block+.mobile168-text-block{border-top:1px solid #2b4551;padding-top:12px;margin-top:12px}
+.mobile168-text-block h4{font-size:15px;color:#b9d8da;margin:0 0 7px;overflow-wrap:anywhere}
+.mobile168-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:0;font-size:15px}
+.mobile168-link{display:flex;align-items:center;gap:9px;padding:10px 0;color:#e5f2f7;text-decoration:none;min-height:44px}
+.mobile168-link+.mobile168-link{border-top:1px solid #2b4551}
+.mobile168-link img{width:44px;height:44px;object-fit:cover;border-radius:4px}
+.mobile168-link-info{display:grid;gap:3px;min-width:0}
+.mobile168-link strong,.mobile168-link small{overflow-wrap:anywhere}
+.mobile168-link small,.mobile168-empty{color:#a7c3ca;font-size:13px;line-height:1.45}
+@media(min-width:700px){.mobile168-artist-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}.mobile168-home{min-height:60vh}}

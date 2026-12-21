@@ -1,3 +1,6 @@
+AILLEURS. MOBILE 1.6.8 / MAC RC16.106 — ACCUEIL ET ARTISTE
+Accueil photographique synchronisé (cadrage, choix du Mac et mode aléatoire), galerie consultable ; bouton Artiste pour portrait, photographies, textes et liens. La consultation n’écrit pas dans le manifeste : la modification de l’identité et le choix de la couverture restent sur Mac. Navigation des quatre espaces et captures conservée.
+
 AILLEURS. MOBILE 1.6.7 / MAC RC16.106 — CONFORT D’ÉCRITURE
 Paroles : Modifier ouvre l’éditeur agrandi, avec la même mise en forme et les mêmes actions Enregistrer/Annuler. Réduire revient à la taille précédente. Les boutons et les bordures ont été harmonisés, sans modifier la navigation, les textes ni le format de synchronisation.
 
