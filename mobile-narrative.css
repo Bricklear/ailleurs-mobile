@@ -111,3 +111,27 @@ button.mobile166-tile:active,button.mobile166-tile:focus-visible{background:#234
 .mobile166-chord-count{color:#a7c3ca;font-size:11px;white-space:nowrap}
 .mobile166-chord-part>.chordGrid{padding:0 0 10px}
 .mobile166-chord-part:not([open])>.chordGrid{display:none!important}
+
+/* Mobile 1.6.7 — calm hierarchy and a full-height lyric editor. */
+#tabs{gap:6px}
+#tabs button:not(.active){background:#17313e;color:#dcebf1;border-color:#36515d;border-radius:7px}
+#tabs button.active{background:#24575b;border-color:#70a8a5;color:#f2faf8}
+.mobileTextPanel{border-bottom-color:#2b4551}
+.mobileTextHead strong{color:#e5f2f7;font-size:15px}
+.mobileTextHead button,.mobile166-expand,.mobile166-reduce,.mobile158-nav-button{background:#17313e!important;border-color:#36515d!important;color:#e5f2f7!important;border-radius:7px!important}
+.mobile166-chord-part{border-color:#2b4551}
+.mobile159-editor-bar button:not(.mobile159-primary),.mobile157-toolbar button:not(.mobile157-zoom){background:#17313e;border-color:#36515d;color:#e5f2f7;border-radius:7px}
+.mobile159-editor-bar .mobile159-primary,#textKeep{background:#24575b!important;border-color:#70a8a5!important;color:#f2faf8!important}
+.mobile159-card-tools button{border-color:#36515d!important}
+#textDialog .textStyleTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#textDialog .textStyleTools button{min-height:44px;border-radius:7px;color:#e5f2f7;background:#17313e;border-color:#36515d}
+#mobileWritingToggle[hidden]{display:none!important}
+#textDialog.mobile-writing[open]{box-sizing:border-box;position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:var(--writing-height,100dvh);max-width:none;max-height:none;border:0;border-radius:0;display:flex;flex-direction:column;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#0b1d28;overflow:hidden}
+#textDialog.mobile-writing::backdrop{background:#0b1d28}
+#textDialog.mobile-writing #textTitle{flex:0 0 auto;font-size:clamp(16px,4vw,21px);line-height:1.35;margin:0;overflow-wrap:anywhere}
+#textDialog.mobile-writing .textStyleTools{flex:0 0 auto;margin:0;padding:0}
+#textDialog.mobile-writing #textValue.styledTextEditor{box-sizing:border-box;flex:1 1 0;min-height:0;max-height:none;width:min(100%,800px);margin:0 auto;padding:12px 14px;border:0;border-radius:6px;background:#102632;color:#e5f2f7;font-size:18px;line-height:1.65;overflow:auto;overscroll-behavior:contain}
+#textDialog.mobile-writing #textMessage{flex:0 0 auto;margin:0;font-size:12px}
+#textDialog.mobile-writing #textMessage:empty{display:none}
+#textDialog.mobile-writing>.controls{flex:0 0 auto;display:flex;gap:8px;margin:0}
+#textDialog.mobile-writing>.controls button{flex:1;min-height:44px}

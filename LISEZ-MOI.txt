@@ -1,3 +1,6 @@
+AILLEURS. MOBILE 1.6.7 / MAC RC16.106 — CONFORT D’ÉCRITURE
+Paroles : Modifier ouvre l’éditeur agrandi, avec la même mise en forme et les mêmes actions Enregistrer/Annuler. Réduire revient à la taille précédente. Les boutons et les bordures ont été harmonisés, sans modifier la navigation, les textes ni le format de synchronisation.
+
 AILLEURS. MOBILE 1.6.6 / MAC RC16.105 — SCÈNES EN LIGNE
 Scènes compactes et alignées horizontalement dans le scénario. Toucher une scène pour agrandir le plan à son emplacement ; Réduire revient à la rangée. Accords repliés par séquence, dépliage sous le titre. Les textes, positions du plan agrandi, associations et données locales restent conservés.
 

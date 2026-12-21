@@ -97,11 +97,22 @@ function textPanel(s,field){
  const pre=elem('pre');TextStyle.fill(pre,visibleText(s,field));box.append(pre);
  return box;
 }
+function mobileWritingSize(){
+ const d=$('textDialog'),v=window.visualViewport;
+ if(!d?.open||!d.classList.contains('mobile-writing'))return;
+ if(v&&v.height>0)d.style.setProperty('--writing-height',Math.round(v.height)+'px');else d.style.removeProperty('--writing-height');
+}
+function setMobileWritingMode(expanded){
+ const d=$('textDialog'),b=$('mobileWritingToggle');
+ if(!d||!b)return;
+ d.classList.toggle('mobile-writing',!!expanded);b.textContent=expanded?'Réduire':'Agrandir';b.setAttribute('aria-expanded',String(!!expanded));
+ if(expanded)mobileWritingSize();else d.style.removeProperty('--writing-height');
+}
 function openTextEditor(s,field){
  if(!mobileReady||driveBusy||driveAuthBusy||$('recordDialog').open||textEditorOpen()){status('Attends la fin de la synchronisation.');return}
  if(!folder||!textLabel(s,field)||song()?.id!==s.id){status('Synchronise d’abord la bibliothèque Google Drive.');return}
  const p=lastText(s,field);textEdit={song:s.id,field,base:visibleText(s,field),after:p?.id||null,folder};
- $('textTitle').textContent=textLabel(s,field)+' · '+s.name;$('textValue').value=textEdit.base;$('textMessage').textContent='';$('textDialog').showModal();$('textValue').focus();
+ $('textTitle').textContent=textLabel(s,field)+' · '+s.name;$('textValue').value=textEdit.base;$('textMessage').textContent='';const isLyrics=field==='lyrics'||field==='lyricsRight';$('mobileWritingToggle').hidden=!isLyrics;setMobileWritingMode(isLyrics);$('textDialog').showModal();mobileWritingSize();$('textValue').focus();
 }
 function cancelTextEditor(){
  if(textSaving||!textEdit)return;
@@ -132,7 +143,13 @@ async function sendMobileText(f){
   const next=textOutbox.map(x=>x.id===p.id?{...x,sent:true}:x);await write('text-outbox-v1',next);textOutbox=next;
  }
 }
-const mobileStyledEditor=TextStyle.editorFrom($('textValue'),'');mobileStyledEditor.before(TextStyle.toolbar(mobileStyledEditor));$('textKeep').onclick=keepTextEditor;$('textCancel').onclick=cancelTextEditor;$('textDialog').oncancel=e=>{e.preventDefault();cancelTextEditor()};
+const mobileStyledEditor=TextStyle.editorFrom($('textValue'),'');
+const mobileWritingTools=TextStyle.toolbar(mobileStyledEditor),mobileWritingToggle=button('Agrandir',()=>setMobileWritingMode(!$('textDialog').classList.contains('mobile-writing')));
+mobileWritingToggle.id='mobileWritingToggle';mobileWritingToggle.type='button';mobileWritingToggle.hidden=true;mobileWritingToggle.setAttribute('aria-expanded','false');
+mobileWritingTools.prepend(mobileWritingToggle);mobileStyledEditor.before(mobileWritingTools);
+window.visualViewport?.addEventListener('resize',mobileWritingSize);window.addEventListener('resize',mobileWritingSize);
+$('textDialog').addEventListener('close',()=>{if(!$('textDialog').open)setMobileWritingMode(false);});
+$('textKeep').onclick=keepTextEditor;$('textCancel').onclick=cancelTextEditor;$('textDialog').oncancel=e=>{e.preventDefault();cancelTextEditor()};
 
 function render(){normalizeGains(state);normalizeGrid(state);renderNav();let s=song();$('details').replaceChildren(elem('h1',s?.name||'Captures'),elem('p',s?[s.bpm?s.bpm+' BPM':'',s.key?capoKey(s):'',capoValue(s)?'Capo '+capoValue(s)+' · doigtés relatifs':''].filter(Boolean).join(' · '):'Enregistre une idée, puis retrouve-la sur ton Mac.'));$('lyrics').replaceChildren();$('notes').replaceChildren();if(isAtelierSong(s))$('details').append(elem('small','Chanson en cours · Atelier','atelierSongStatus'));if(s){const suggestion=MusicTools.analyze(s,chordName);if(suggestion){const keyHint=elem('small','Tonalité suggérée : '+suggestion.display+' ('+suggestion.confidence+')','mobileKeyHint');keyHint.title=suggestion.reason+' Essaie de terminer sur '+suggestion.tonicChord+'.';$('details').append(keyHint)}}const im=mobilePhoto(s);mobileTint(s,im?.data?im:null);if(s){if(!isIdea(s)){$('lyrics').append(textPanel(s,'lyrics'),textPanel(s,'lyricsRight'));if(im){const photo=elem('img',undefined,'mobileSongPhoto');photo.alt=im.name||'Photographie de la chanson';$('lyrics').append(photo);if(im.data)photo.src=im.data;else{void (async()=>{try{const blob=await mobileMedia({mobileRef:true,asset:im.asset}),data=await blob64(blob);if(photo.isConnected&&song()===s){photo.src=data;mobileTint(s,{...im,data})}}catch(e){if(photo.isConnected){photo.alt='Photo : '+(e?.message||String(e));}}})()}}}$('notes').append(textPanel(s,'notes'));mobileLinks($('notes'),s)}renderChordSequences(s);if(s&&!isIdea(s))renderScenes();else $('scenes').replaceChildren();renderDrafts();window.MobileNarrative?.render(s);setTab(tab)}
 function renderChordSequences(s){
