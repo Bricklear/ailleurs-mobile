@@ -17,7 +17,7 @@ window.CarnetMedia=(()=>{
  function validate(file,expo=false){const t=mime(file);if(!file.size||file.size>75*1024*1024)return 'Fichier vide ou supérieur à 75 Mo';if(expo&&!t.startsWith('image/'))return 'EXPO accepte uniquement des images';if(!/^(image\/|audio\/|text\/|application\/(pdf|rtf|msword|epub\+zip|vnd\.openxmlformats-officedocument\.wordprocessingml\.document))/.test(t))return 'Format non accepté';return ''}
  const series=['Paysages','Architecture','Matières','Instants','Lumières','Errances'];
  const label=x=>String(x||'').trim().slice(0,80);
- function seriesOptions(items){return [...new Set(items.map(x=>label(x.photoSeries)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'))}
+ function seriesOptions(items){return [...new Set([...series,...items.map(x=>label(x.photoSeries)).filter(Boolean).sort((a,b)=>a.localeCompare(b,'fr'))])]}
  function title(item){return item.originalName&&item.name===item.originalName.replace(/\.[^.]+$/,'')?'':item.name||''}
  return Object.freeze({mime,category,validate,series,label,seriesOptions,title});
 })();

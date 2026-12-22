@@ -132,7 +132,7 @@
   cat.value=categoryForItem(item)==='photographies'?'photographies':categoryForItem(item);
   categoryLabel.append(cat);form.append(categoryLabel);
   const noteLabel=node('label',null,'Ma remarque (facultative)'),note=node('textarea');note.rows=4;note.value=item.note||'';noteLabel.append(note);form.append(noteLabel);
-  const seriesLabel=node('label',null,'Série photo (facultative)'),series=node('input');series.maxLength=80;series.value=item.photoSeries||'';series.placeholder='Paysages, Lumières…';series.setAttribute('list','expoSeriesSuggestions');const choicesList=node('datalist');choicesList.id='expoSeriesSuggestions';for(const val of [...new Set([...CarnetMedia.series,...CarnetMedia.seriesOptions(currentItems())])]){const opt=node('option');opt.value=val;choicesList.append(opt)}const seriesSelect=node('select');const emptySeries=node('option',null,'Choisir une série…');emptySeries.value='';seriesSelect.append(emptySeries);for(const val of [...new Set([...CarnetMedia.series,...CarnetMedia.seriesOptions(currentItems())])]){const opt=node('option',null,val);opt.value=val;seriesSelect.append(opt)}seriesSelect.onchange=()=>{if(seriesSelect.value)series.value=seriesSelect.value};seriesLabel.append(series,seriesSelect,choicesList);form.append(seriesLabel);
+  const seriesLabel=node('label',null,'Label photo (facultatif)'),series=node('input');series.maxLength=80;series.value=item.photoSeries||'';series.placeholder='Paysages, Lumières…';series.setAttribute('list','expoSeriesSuggestions');const choicesList=node('datalist');choicesList.id='expoSeriesSuggestions';for(const val of [...new Set([...CarnetMedia.series,...CarnetMedia.seriesOptions(currentItems())])]){const opt=node('option');opt.value=val;choicesList.append(opt)}const seriesSelect=node('select');const emptySeries=node('option',null,'Choisir un label…');emptySeries.value='';seriesSelect.append(emptySeries);for(const val of [...new Set([...CarnetMedia.series,...CarnetMedia.seriesOptions(currentItems())])]){const opt=node('option',null,val);opt.value=val;seriesSelect.append(opt)}seriesSelect.onchange=()=>{if(seriesSelect.value)series.value=seriesSelect.value};seriesLabel.append(series,seriesSelect,choicesList);form.append(seriesLabel);
   const tagHost=node('div','mobile151-tags');form.append(tagHost);const tagsPicker=CarnetTags.mount(note,tagHost,item.tags||[]);const cultureHost=node('div');form.append(cultureHost);const culturePicker=CultureTags.mount(cultureHost,cat,cultureLabels(item));
   const typeLabel=node('label',null,'Type de sample (facultatif)'),tag=node('select');
   for(const [value,text] of [['','Sans sous-catégorie'],...SAMPLE_TAGS.filter(x=>x[0]!=='all')]){const opt=node('option',null,text);opt.value=value;tag.append(opt)}
@@ -346,7 +346,43 @@
  function clearThumbs(){thumbObserver?.disconnect();thumbObserver=null;thumbQueue=[];for(const u of thumbURLs)URL.revokeObjectURL(u);thumbURLs.clear()}
  function pumpThumbs(){while(thumbActive<2&&thumbQueue.length){const [item,host]=thumbQueue.shift();if(!host.isConnected)continue;thumbActive++;void (async()=>{try{const blob=await mobileMedia(item.file||{mobileRef:true,asset:item.asset});if(!host.isConnected)return;const type=CarnetMedia.mime(blob,item.originalName),u=URL.createObjectURL(blob.type===type?blob:blob.slice(0,blob.size,type));thumbURLs.add(u);const img=node('img');img.alt=CarnetMedia.title(item)||'Photographie';img.onerror=()=>{if(host.isConnected)host.replaceChildren(node('span',null,'Aperçu indisponible'));URL.revokeObjectURL(u);thumbURLs.delete(u)};img.src=u;host.replaceChildren(img)}catch{if(host.isConnected)host.replaceChildren(node('span',null,'Toucher pour ouvrir'))}finally{thumbActive--;pumpThumbs()}})()}}
  function queueThumb(item,host){if('IntersectionObserver' in window){if(!thumbObserver)thumbObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){thumbObserver?.unobserve(e.target);thumbQueue.push([e.target.__expoItem,e.target]);pumpThumbs()}},{rootMargin:'100px'});host.__expoItem=item;thumbObserver.observe(host)}else setTimeout(()=>{if(host.isConnected){thumbQueue.push([item,host]);pumpThumbs()}},0)}
- function photoCard(item){const c=node('div','mobile150-card expo-card'),preview=act('Chargement…',()=>void showFile(item),'expo-preview');preview.setAttribute('aria-label','Ouvrir '+item.name);c.append(preview);queueThumb(item,preview);const title=CarnetMedia.title(item);if(title)c.append(node('strong',null,title));if(item.photoSeries)c.append(node('small','expo-series',item.photoSeries));if(item.note)c.append(node('p','mobile150-summary',item.note));const foot=node('div','expo-foot');if(item.pending)foot.append(node('small',null,item.sent?'En attente du Mac':'À synchroniser'));const menu=act('⋯',()=>showCarnetActions(c,item),'mobile151-menu-button');menu.setAttribute('aria-label','Options pour '+item.name);foot.append(menu);c.append(foot);return c}
+ function photoPreview(item,cls){
+  const preview=act('Chargement…',()=>void showFile(item),cls);
+  preview.setAttribute('aria-label','Ouvrir '+item.name);
+  queueThumb(item,preview);return preview;
+ }
+ function customPhotoLabel(initial){
+  return new Promise(resolve=>{
+   const d=node('dialog','mobile150-dialog'),form=node('form','mobile150-note-form'),input=node('input');
+   input.maxLength=80;input.value=initial||'';input.placeholder='Nom du label';input.required=true;
+   form.append(node('h3',null,'Label personnalisé'),input);
+   const actions=node('div','mobile150-form-buttons');actions.append(act('Annuler',()=>d.close()));
+   const save=node('button',null,'Enregistrer');save.type='submit';actions.append(save);form.append(actions);
+   let result=null;form.onsubmit=e=>{e.preventDefault();const label=CarnetMedia.label(input.value);if(!label)return;result=label;d.close()};
+   d.append(form);d.onclose=()=>{d.remove();resolve(result)};document.body.append(d);d.showModal();input.focus();
+  })
+ }
+ function photoLabelPicker(item){
+  const select=node('select','expo-label-picker'),old=CarnetMedia.label(item.photoSeries);
+  select.setAttribute('aria-label','Label de '+item.name);
+  const option=(value,text)=>{const o=node('option',null,text);o.value=value;select.append(o)};
+  option('none',old?'Sans label':'＋ Label');
+  for(const name of CarnetMedia.seriesOptions([...currentItems(),item]))option('label:'+name,name);
+  option('custom','＋ Nouveau label…');select.value=old?'label:'+old:'none';if(old)select.classList.add('has-label');
+  select.onchange=async()=>{
+   const value=select.value;select.disabled=true;
+   try{const next=value==='custom'?await customPhotoLabel(''):value==='none'?'':CarnetMedia.label(value.slice(6));
+    if(next!==null&&next!==old)await changeCarnetItem(item,{photoSeries:next});
+   }catch(e){alert(e.message)}finally{select.value=old?'label:'+old:'none';select.disabled=false}
+  };
+  return select
+ }
+ function photoCard(item){
+  const c=node('div','mobile150-card expo-card');c.append(photoPreview(item,'expo-preview'));
+  const title=CarnetMedia.title(item);if(title)c.append(node('strong',null,title));if(item.note)c.append(node('p','mobile150-summary',item.note));
+  const foot=node('div','expo-foot');foot.append(photoLabelPicker(item));const menu=act('⋯',()=>showCarnetActions(c,item),'mobile151-menu-button');menu.setAttribute('aria-label','Options pour '+item.name);foot.append(menu);c.append(foot);
+  if(item.pending)c.append(node('small',null,item.sent?'En attente du Mac':'À synchroniser'));return c
+ }
  function card(item){
   const c=node('div','mobile150-card');
   if(item.kind==='song'){
@@ -357,7 +393,9 @@
    const a=primaryIdea(item.s);if(a)c.append(act('▶ Écouter',()=>void playNavIdea(a),'mobile150-play'));
   }else{
    const i=item.i;
-   if(area==='expo'&&i.kind==='file'&&CarnetMedia.mime(i.file||i.asset,i.originalName).startsWith('image/'))return photoCard(i);
+   const isPhoto=i.kind==='file'&&CarnetMedia.mime(i.file||i.asset,i.originalName).startsWith('image/');
+   if(area==='expo'&&isPhoto)return photoCard(i);
+   if(area==='carnet'&&isPhoto){c.classList.add('carnet-photo-card');c.append(photoPreview(i,'carnet-mini-photo'))}
    if(categoryForItem(i)==='musique'&&i.kind!=='file'){
     const tint=primaryMusicColor(i);
     if(tint){c.style.setProperty('--music-tint',tint);c.classList.add('mobile154-tinted')}
@@ -370,7 +408,7 @@
    c.append(node('strong',null,i.name),node('small',null,(i.pending?(i.sent?'En attente du Mac · ':'À synchroniser · '):'')+categoryLabel(categoryForItem(i))+(i.sampleTag?' · '+i.sampleTag:'')));
    if(i.note)c.append(node('p','mobile150-summary',i.note));
    if(i.reprise)c.append(node('small','mobile150-reprise','À reprendre'));if(['culture','libre'].includes(categoryForItem(i))&&cultureLabels(i).length)c.append(CultureTags.display(cultureLabels(i)));else if(musicLabels(i).length)c.append(CarnetTags.display(musicLabels(i)));if(i.moments?.length)c.append(act(i.moments.length+' moment'+(i.moments.length>1?'s':'')+' · Voir',()=>displayMusicMoments(i),'mobile153-open-moments'));
-   if(i.kind==='file')c.append(act((i.file?.type||i.asset?.type||'').startsWith('audio/')?'▶ Écouter':'Ouvrir',()=>void showFile(i)));
+   if(i.kind==='file'&&!isPhoto)c.append(act(CarnetMedia.mime(i.file||i.asset,i.originalName).startsWith('audio/')?'▶ Écouter':'Ouvrir',()=>void showFile(i)));
    /* L'adresse complète n'apparaît pas sur la vignette. Elle reste dans la référence. */
    if(i.url){const a=node('a',null,'Ouvrir la source');a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';c.append(a)}
    const options=act('⋯',()=>showCarnetActions(c,i),'mobile151-menu-button');
@@ -401,7 +439,7 @@
   if(!options().some(x=>x[0]===category[area]))category[area]='all';
   pick.value=category[area];
   pick.onchange=()=>{category[area]=pick.value;resetCarnetFilters();saveView();if(selected){stop();stopScene();selected=null;document.body.classList.remove('songOpen')}update()};
-  label.append(node('span',null,area==='expo'?'Série':'Catégorie'),pick);strip.append(label);
+  label.append(node('span',null,area==='expo'?'Label':'Catégorie'),pick);strip.append(label);
   const add=act('+',()=>addMenu?closeAdd():createAddMenu(add),'mobile150-add');add.setAttribute('aria-label','Ajouter dans '+area);
   strip.append(add);top.append(strip);
   if(area==='carnet'&&category.carnet==='musique'){
