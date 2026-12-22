@@ -65,7 +65,7 @@ window.MobileNarrative=(()=>{
    layer.append(svg);
    for(const sc of ordered){
     const title=sceneName(sc),seq=(song.parts||[]).find(p=>p.id===sc.partId),b=btn('',()=>changeMode(true,sc.id),'mobile166-tile');
-    b.dataset.id=sc.id;b.style.left=(positions.get(sc.id).x+margin)+'px';b.style.top=margin+'px';b.style.setProperty('--scene-surface',StoryLayout.sceneColor(sc.color));
+    b.dataset.id=sc.id;b.style.left=(positions.get(sc.id).x+margin)+'px';b.style.top=margin+'px';b.style.setProperty('--scene-surface',StoryLayout.sceneColor(sc.color));b.style.setProperty('--scene-ink',StoryLayout.sceneInk(sc.color));
     b.title=title+(seq?' · '+seq.name:'');b.setAttribute('aria-label',b.title+' — ouvrir');
     b.append(el('span','mobile166-tile-title',title));if(seq)b.append(el('span','mobile166-tile-sequence',seq.name));if(sc.narrative)b.append(el('span','mobile169-preview',sc.narrative));layer.append(b);
    }
@@ -80,7 +80,7 @@ window.MobileNarrative=(()=>{
    const tools=el('div','mobile157-toolbar');tools.append(btn('Vue synthétique',()=>changeMode(false),'mobile166-reduce'),btn('Plan libre',()=>{freePlan=true;render(song);activate()}));host.append(tools);window.MobileNarrativeEditor?.mount(host,song,tools);
    const sequence=el('div','mobile169-sequence'),lyrics=lyricLines(data),cards=new Map();
    for(const [i,sc] of ordered.entries()){
-    const article=el('article','mobile169-story-card');article.style.setProperty('--scene-surface',StoryLayout.sceneColor(sc.color));article.dataset.id=sc.id;cards.set(sc.id,article);
+    const article=el('article','mobile169-story-card');article.style.setProperty('--scene-surface',StoryLayout.sceneColor(sc.color));article.style.setProperty('--scene-ink',StoryLayout.sceneInk(sc.color));article.dataset.id=sc.id;cards.set(sc.id,article);
     const head=el('div','mobile169-story-head'),part=(song.parts||[]).find(p=>p.id===sc.partId),title=el('strong','',sceneName(sc));
     head.append(title);if(part)head.append(el('span','mobile169-seq',part.name));article.append(head);
     const content=el('div','mobile169-story-content');content.hidden=verticalFold.has(sc.id)?verticalFold.get(sc.id):!!sc.folded&&focusedOpen!==sc.id;
@@ -118,7 +118,7 @@ window.MobileNarrative=(()=>{
   for(const scene of ordered){
    if(!scene?.id)continue;
    const card=el('article','mobile157-scene'),w=Math.max(230,finite(scene.width,330)),x=finite(scene.x,0),y=finite(scene.y,0);
-   card.style.left=x+'px';card.style.top=y+'px';card.style.width=w+'px';card.style.setProperty('--scene-surface',StoryLayout.sceneColor(scene.color));
+   card.style.left=x+'px';card.style.top=y+'px';card.style.width=w+'px';card.style.setProperty('--scene-surface',StoryLayout.sceneColor(scene.color));card.style.setProperty('--scene-ink',StoryLayout.sceneInk(scene.color));
    const foldKey=song.id+'/'+scene.id;
    const isFolded=()=>focusedOpen===scene.id?false:overrides.has(foldKey)?overrides.get(foldKey):!!scene.folded;
    const body=el('div','mobile157-body');

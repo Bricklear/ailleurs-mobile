@@ -174,3 +174,13 @@ button.mobile166-tile,.mobile169-story-card,.mobile157-scene{background:var(--sc
 .mobileSceneMove{margin-left:auto!important;padding:4px 8px!important;touch-action:none;cursor:grab;min-width:36px;font-size:17px!important}
 .mobileSceneInsert{outline:2px dashed #e6f4f3;outline-offset:3px}
 .mobileSceneMoving{opacity:.7}
+
+/* RC16.114 — no darkening of selected colors, contrast-aware scene typography. */
+button.mobile166-tile,.mobile169-story-card,.mobile157-scene{color:var(--scene-ink,#e5f2f7)!important}
+button.mobile166-tile .mobile166-tile-title,button.mobile166-tile .mobile166-tile-sequence,button.mobile166-tile .mobile169-preview,.mobile169-story-card .mobile157-prose,.mobile169-story-card .mobile157-lyric,.mobile169-story-card .mobile157-music,.mobile169-story-card .mobile169-empty,.mobile169-story-card .mobile169-lyric-fold,.mobile157-scene .mobile157-header,.mobile157-scene .mobile157-prose,.mobile157-scene .mobile157-lyric,.mobile157-scene .mobile157-music,.mobile157-scene .mobile157-sequence{color:var(--scene-ink,#e5f2f7)!important}
+.mobile169-story-card .mobile169-seq{background:#102632;color:#eff8fa!important}
+.mobile169-story-card .mobile169-lyric-fold .mobile157-lyric,.mobile157-scene .mobile157-lyric{border-color:var(--scene-ink,#e5f2f7)}
+.mobile169-story-card .mobile169-card-actions{border-color:#10263240}
+
+.mobile169-story-card .mobile169-lyric-fold summary,.mobile157-scene .mobile157-missing{color:var(--scene-ink,#e5f2f7)!important}
+button.mobile166-tile:active,button.mobile166-tile:focus-visible{background:var(--scene-surface,#344d55)!important}
