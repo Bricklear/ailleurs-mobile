@@ -33,3 +33,6 @@ details.rhymeDisclosure[open]{z-index:65}
 
 .rhymeFilters{display:grid;grid-template-columns:1fr;gap:6px}.rhymeSource{color:#8eabb3;font-size:10px}.rhymeApprox{border-style:dashed!important}.lyricsSection .textStyleTools{flex-wrap:wrap}
 #lyrics.styledTextEditor,#lyricsRight.styledTextEditor{font-size:16.5px}
+
+.repeatPreview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto;padding:7px 8px;border-left:2px solid #79b4af;background:#0d202b;color:#e5f2f7!important}
+.repeatPreview[hidden]{display:none!important}

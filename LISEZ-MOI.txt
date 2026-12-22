@@ -1,3 +1,5 @@
+Mobile 1.6.11 — Sélection précise des répétitions et aperçu des lignes sélectionnées. Aucune modification du format des textes ou répétitions.
+
 Mobile 1.6.10 — Fiche chanson et espaces thématiques.
 La fiche résume les six rubriques ; Agrandir ouvre l’éditeur existant et Réduire revient à la fiche. Une colonne sur téléphone, deux sur écran suffisamment large. Aucun changement de format de données.
 
