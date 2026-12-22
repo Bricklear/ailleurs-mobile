@@ -1,0 +1,15 @@
+/* The same panel hierarchy as Mac, stacked on phones and paired on tablets. */
+#dashboard{margin:10px 0;padding:0!important;border:0!important;background:transparent!important}
+.mobileSheetGrid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
+.mobileSheetColumn{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mobileSheetCard{background:#102632;border:1px solid #2b4551;border-radius:8px;min-width:0;padding:12px!important;margin:0!important;box-shadow:none}
+.mobileSheetCardHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mobileSheetCardHead strong{color:#e5f2f7;font-size:15px;font-weight:650}
+.mobileSheetOpen,#mobileReducePanel{background:#183642!important;border:1px solid #39616b!important;color:#e5f2f7!important;border-radius:6px;min-height:36px;font-size:12px;white-space:nowrap;padding:6px 10px}
+.mobileSheetMeta{display:block;color:#a8c4ca;font-size:12px;margin:6px 0 0}
+.mobileSheetPreview{color:#deecf0;line-height:1.55;font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;margin:6px 0 0}
+.mobileSheetColorStrip{display:flex;gap:4px;margin-top:8px}
+.mobileSheetColorStrip span{flex:1;min-width:1px;height:4px;border-radius:2px}
+#mobilePanelHeader{display:flex;justify-content:flex-end;margin:6px 0}
+#mobilePanelHeader[hidden]{display:none!important}
+@media(min-width:850px){.mobileSheetGrid{grid-template-columns:minmax(0,55fr) minmax(0,45fr)}}

@@ -1,3 +1,6 @@
+Mobile 1.6.10 — Fiche chanson et espaces thématiques.
+La fiche résume les six rubriques ; Agrandir ouvre l’éditeur existant et Réduire revient à la fiche. Une colonne sur téléphone, deux sur écran suffisamment large. Aucun changement de format de données.
+
 AILLEURS. MOBILE 1.6.9 / MAC RC16.109 — ÉCRITURE ET STORYBOARD
 Paroles : Source Serif 4, marge et répétitions sans duplication, dictionnaire de rimes françaises Lexique 3.83 (CC BY-SA 4.0). Scénario : aperçu, ordre commun, lecture verticale, plan libre et palette émotionnelle. Installer RC16.109 avant synchronisation des répétitions.
 

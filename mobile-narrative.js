@@ -77,7 +77,7 @@ window.MobileNarrative=(()=>{
    activate=()=>requestAnimationFrame(init);activate();return;
   }
   if(!freePlan){
-   const tools=el('div','mobile157-toolbar');tools.append(btn('Réduire',()=>changeMode(false),'mobile166-reduce'),btn('Plan libre',()=>{freePlan=true;render(song);activate()}));host.append(tools);window.MobileNarrativeEditor?.mount(host,song,tools);
+   const tools=el('div','mobile157-toolbar');tools.append(btn('Vue synthétique',()=>changeMode(false),'mobile166-reduce'),btn('Plan libre',()=>{freePlan=true;render(song);activate()}));host.append(tools);window.MobileNarrativeEditor?.mount(host,song,tools);
    const sequence=el('div','mobile169-sequence'),lyrics=lyricLines(data),cards=new Map();
    for(const [i,sc] of ordered.entries()){
     const article=el('article','mobile169-story-card');article.style.borderTopColor=sc.color||'#b4c6bf';article.dataset.id=sc.id;cards.set(sc.id,article);
@@ -174,11 +174,11 @@ window.MobileNarrative=(()=>{
    const z=Math.max(.12,Math.min(1.15,(view.clientWidth-48)/(hiX-loX+100),(view.clientHeight-50)/(hiY-loY+110)));
    setZoom(z);view.scrollLeft=Math.max(0,(loX-48)*zoom);view.scrollTop=Math.max(0,(loY-45)*zoom);rememberView();
   }
-  toolbar.append(btn('Réduire',()=>changeMode(false),'mobile166-reduce'),btn('Liste',()=>{freePlan=false;render(song);activate()}),btn('−',()=>setZoom(zoom/1.2)),zoomLabel,btn('+',()=>setZoom(zoom*1.2)),btn('Tout voir',fit));
+  toolbar.append(btn('Vue synthétique',()=>changeMode(false),'mobile166-reduce'),btn('Liste',()=>{freePlan=false;render(song);activate()}),btn('−',()=>setZoom(zoom/1.2)),zoomLabel,btn('+',()=>setZoom(zoom*1.2)),btn('Tout voir',fit));
   host.append(toolbar,view);window.MobileNarrativeEditor?.mount(host,song,toolbar);
   function initView(){if(!view.isConnected||host.hidden||!view.clientWidth)return;drawLinks();if(initialized)return;initialized=true;const target=requestedFocus&&sceneMap.get(requestedFocus);requestedFocus=null;const saved=views.get(song.id);if(target){readable(target)}else if(saved){setZoom(saved.zoom);view.scrollLeft=saved.left;view.scrollTop=saved.top;rememberView()}else readable()}
   captureView=rememberView;view.addEventListener('scroll',rememberView,{passive:true});
   activate=()=>requestAnimationFrame(initView);requestAnimationFrame(initView);
  }
- return Object.freeze({render,onTabShown:()=>activate(),lyricLines,transitionBox});
+ return Object.freeze({render,enter(song){if(song){expanded=true;freePlan=false;requestedFocus=null;render(song);activate()}},onTabShown:()=>activate(),lyricLines,transitionBox});
 })();
