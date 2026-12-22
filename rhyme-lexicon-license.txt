@@ -1,0 +1,21 @@
+Dictionnaire de rimes d’ailleurs. — données lexicales
+Source : Lexique 3.83, Boris New, Christophe Pallier et contributeurs.
+https://www.lexique.org/
+https://www.lexique.org/databases/Lexique383/
+https://github.com/chrplr/openlexicon/tree/master/datasets-info/Lexique383
+Licence des données : Creative Commons Attribution - Partage dans les mêmes conditions 4.0 International (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+
+La table rhyme-lexicon.tsv est une adaptation de Lexique383.tsv :
+sélection des formes écrites avec prononciation et nombre de syllabes,
+déduplication des couples orthographe/prononciation, normalisation des
+ligatures, et score de fréquence approximatif dérivé des fréquences
+d'usage dans les films et les livres. La table adaptée est distribuée
+sous la même licence CC BY-SA 4.0. Les colonnes sont : orthographe,
+phonèmes de Lexique, syllabes, score de fréquence.
+
+Référence :
+New, B., Pallier, C., Brysbaert, M., & Ferrand, L. (2004).
+Lexique 2: A new French lexical database.
+Behavior Research Methods, Instruments, & Computers, 36, 516–524.
+Les auteurs de Lexique ne cautionnent pas nécessairement cette application.

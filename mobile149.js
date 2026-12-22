@@ -88,6 +88,7 @@ const textReceipts=()=>new Set(Array.isArray(state.mobileTextReceipts)?state.mob
 function pendingText(){const done=textReceipts();return textOutbox.filter(p=>!done.has(p.id))}
 function lastText(s,field){return pendingText().filter(p=>p.song===s.id&&p.field===field).at(-1)}
 function visibleText(s,field){return lastText(s,field)?.text??storedText(s,field)}
+function visibleRepeats(s,field){const side=field==='lyrics'?'left':'right';let raw=storedText(s,field),ranges=LyricRepeat.get(s,side,TextStyle.plain(raw));for(const p of pendingText().filter(p=>p.song===s.id&&p.field===field)){ranges=LyricRepeat.valid(p.repeatNext,LyricRepeat.lines(TextStyle.plain(p.text)).length)?p.repeatNext:LyricRepeat.remap(ranges,TextStyle.plain(raw),TextStyle.plain(p.text),p.lineOrder);raw=p.text}return ranges.map(r=>({...r}))}
 function textEditorOpen(){return !!$('textDialog')?.open}
 function textPanel(s,field){
  const box=elem('div',undefined,'mobileTextPanel'),top=elem('div',undefined,'mobileTextHead'),pending=lastText(s,field);
@@ -95,6 +96,7 @@ function textPanel(s,field){
  top.append(elem('strong',TEXT_FIELDS[field]),b);box.append(top);
  if(pending)box.append(elem('small',pending.sent?'Envoyé · en attente du Mac':'Enregistré sur le téléphone · à envoyer','mobileTextPending'));
  const pre=elem('pre');TextStyle.fill(pre,visibleText(s,field));box.append(pre);
+ if(field==='lyrics'||field==='lyricsRight'){RhymeUI.mount(top,[pre]);RepeatUI.attach(pre,{getRaw:()=>visibleText(s,field),getRanges:()=>visibleRepeats(s,field)})}
  return box;
 }
 function mobileWritingSize(){
@@ -112,21 +114,22 @@ function openTextEditor(s,field){
  if(!mobileReady||driveBusy||driveAuthBusy||$('recordDialog').open||textEditorOpen()){status('Attends la fin de la synchronisation.');return}
  if(!folder||!textLabel(s,field)||song()?.id!==s.id){status('Synchronise d’abord la bibliothèque Google Drive.');return}
  const p=lastText(s,field);textEdit={song:s.id,field,base:visibleText(s,field),after:p?.id||null,folder};
- $('textTitle').textContent=textLabel(s,field)+' · '+s.name;$('textValue').value=textEdit.base;$('textMessage').textContent='';const isLyrics=field==='lyrics'||field==='lyricsRight';$('mobileWritingToggle').hidden=!isLyrics;setMobileWritingMode(isLyrics);$('textDialog').showModal();mobileWritingSize();$('textValue').focus();
+ $('textTitle').textContent=textLabel(s,field)+' · '+s.name;$('textValue').value=textEdit.base;$('textMessage').textContent='';const isLyrics=field==='lyrics'||field==='lyricsRight';$('mobileWritingToggle').hidden=!isLyrics;$('textDialog').classList.toggle('lyric-writing',isLyrics);if(isLyrics){textEdit.repeatBase=visibleRepeats(s,field);textEdit.repeatWorking=textEdit.repeatBase.map(r=>({...r}));textEdit.repeatRaw=textEdit.base}mobileRhyme.reset(isLyrics);mobileRepeatTools.reset(isLyrics);setMobileWritingMode(isLyrics);$('textDialog').showModal();mobileWritingSize();$('textValue').focus();
 }
 function cancelTextEditor(){
  if(textSaving||!textEdit)return;
- if($('textValue').value!==textEdit.base&&!confirm('Fermer sans conserver les modifications ?'))return;
+ if(($('textValue').value!==textEdit.base||textEdit.repeatDirty)&&!confirm('Fermer sans conserver les modifications ?'))return;
  textEdit=null;$('textDialog').close();
 }
 async function keepTextEditor(){
  if(textSaving||!textEdit)return;
- let v=$('textValue').value;if(v===textEdit.base&&!textEdit.lineOrder){textEdit=null;$('textDialog').close();return}
+ let v=$('textValue').value;if(v===textEdit.base&&!textEdit.lineOrder&&!textEdit.repeatDirty){textEdit=null;$('textDialog').close();return}
  if(v.length>200000){$('textMessage').textContent='Texte trop long (200 000 caractères maximum).';return}
  textSaving=true;$('textKeep').disabled=true;$('textCancel').disabled=true;
  try{
   const p={format:'ailleurs-mobile-text-v1',id:uid(),song:textEdit.song,field:textEdit.field,base:textEdit.base,text:v,after:textEdit.after,created:now(),folder:textEdit.folder,sent:false};
   if(textEdit.lineOrder&&LyricMargin.validOrder(textEdit.base,v,textEdit.lineOrder))p.lineOrder=textEdit.lineOrder;
+  if(textEdit.repeatDirty){p.format='ailleurs-mobile-text-repeat-v1';p.repeatBase=textEdit.repeatBase;p.repeatNext=LyricRepeat.remap(textEdit.repeatWorking,TextStyle.plain(textEdit.repeatRaw),TextStyle.plain(v));}
   const next=[...textOutbox,p];await write('text-outbox-v1',next);textOutbox=next;textEdit=null;$('textDialog').close();render();status('Texte enregistré sur le téléphone · à synchroniser');if(driveSession||driveAccess)void autoDrive();
  }catch(e){$('textMessage').textContent='Enregistrement impossible : '+(e?.message||String(e))}
  finally{textSaving=false;$('textKeep').disabled=false;$('textCancel').disabled=false}
@@ -147,8 +150,13 @@ const mobileStyledEditor=TextStyle.editorFrom($('textValue'),'');
 const mobileWritingTools=TextStyle.toolbar(mobileStyledEditor),mobileWritingToggle=button('Agrandir',()=>setMobileWritingMode(!$('textDialog').classList.contains('mobile-writing')));
 mobileWritingToggle.id='mobileWritingToggle';mobileWritingToggle.type='button';mobileWritingToggle.hidden=true;mobileWritingToggle.setAttribute('aria-expanded','false');
 mobileWritingTools.prepend(mobileWritingToggle);mobileStyledEditor.before(mobileWritingTools);
+const mobileRhyme=RhymeUI.mount(mobileWritingTools,[mobileStyledEditor]);
+const mobileRepeatEntry=RepeatUI.attach(mobileStyledEditor,{getRaw:()=>mobileStyledEditor.value,getRanges:()=>textEdit?.repeatWorking||[],onChange:rs=>{if(textEdit?.repeatWorking){textEdit.repeatWorking=rs;textEdit.repeatDirty=true}}});
+const mobileRepeatTools=RepeatUI.toolbar(mobileWritingTools,[mobileRepeatEntry]);mobileRhyme.reset(false);mobileRepeatTools.reset(false);
+mobileStyledEditor.addEventListener('input',()=>{if(textEdit?.repeatWorking){const next=mobileStyledEditor.value;textEdit.repeatWorking=LyricRepeat.remap(textEdit.repeatWorking,TextStyle.plain(textEdit.repeatRaw),TextStyle.plain(next));textEdit.repeatRaw=next;RepeatUI.refresh()}});
+
 window.visualViewport?.addEventListener('resize',mobileWritingSize);window.addEventListener('resize',mobileWritingSize);
-$('textDialog').addEventListener('close',()=>{if(!$('textDialog').open)setMobileWritingMode(false);});
+$('textDialog').addEventListener('close',()=>{if(!$('textDialog').open){setMobileWritingMode(false);$('textDialog').classList.remove('lyric-writing');mobileRhyme.reset(false);mobileRepeatTools.reset(false)}});
 $('textKeep').onclick=keepTextEditor;$('textCancel').onclick=cancelTextEditor;$('textDialog').oncancel=e=>{e.preventDefault();cancelTextEditor()};
 
 function render(){normalizeGains(state);normalizeGrid(state);renderNav();let s=song();$('details').replaceChildren(elem('h1',s?.name||'Captures'),elem('p',s?[s.bpm?s.bpm+' BPM':'',s.key?capoKey(s):'',capoValue(s)?'Capo '+capoValue(s)+' · doigtés relatifs':''].filter(Boolean).join(' · '):'Enregistre une idée, puis retrouve-la sur ton Mac.'));$('lyrics').replaceChildren();$('notes').replaceChildren();if(isAtelierSong(s))$('details').append(elem('small','Chanson en cours · Atelier','atelierSongStatus'));if(s){const suggestion=MusicTools.analyze(s,chordName);if(suggestion){const keyHint=elem('small','Tonalité suggérée : '+suggestion.display+' ('+suggestion.confidence+')','mobileKeyHint');keyHint.title=suggestion.reason+' Essaie de terminer sur '+suggestion.tonicChord+'.';$('details').append(keyHint)}}const im=mobilePhoto(s);mobileTint(s,im?.data?im:null);if(s){if(!isIdea(s)){$('lyrics').append(textPanel(s,'lyrics'),textPanel(s,'lyricsRight'));if(im){const photo=elem('img',undefined,'mobileSongPhoto');photo.alt=im.name||'Photographie de la chanson';$('lyrics').append(photo);if(im.data)photo.src=im.data;else{void (async()=>{try{const blob=await mobileMedia({mobileRef:true,asset:im.asset}),data=await blob64(blob);if(photo.isConnected&&song()===s){photo.src=data;mobileTint(s,{...im,data})}}catch(e){if(photo.isConnected){photo.alt='Photo : '+(e?.message||String(e));}}})()}}}$('notes').append(textPanel(s,'notes'));mobileLinks($('notes'),s)}renderChordSequences(s);if(s&&!isIdea(s))renderScenes();else $('scenes').replaceChildren();renderDrafts();window.MobileNarrative?.render(s);setTab(tab)}

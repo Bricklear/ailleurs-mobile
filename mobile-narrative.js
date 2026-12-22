@@ -8,7 +8,7 @@ window.MobileNarrative=(()=>{
  const svgEl=(tag,attrs={})=>{const x=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v));return x};
  const plain=x=>typeof TextStyle!=='undefined'?TextStyle.plain(x):String(x||'');
  const finite=(n,otherwise)=>Number.isFinite(n)?n:otherwise;
- const overrides=new Map(),views=new Map(),dashboardScroll=new Map();let activate=()=>{},captureView=()=>{},activeSong=null,expanded=false,requestedFocus=null,focusedOpen=null;
+ const overrides=new Map(),views=new Map(),dashboardScroll=new Map();let activate=()=>{},captureView=()=>{},activeSong=null,expanded=false,requestedFocus=null,focusedOpen=null,freePlan=false;const openLyrics=new Set(),verticalFold=new Map();
  function lyricLines(data){
   const lines=new Map();
   for(const side of ['left','right'])for(const r of data.lineRefs?.[side]||[])if(r?.id)lines.set(r.id,typeof r.text==='string'?r.text:null);
@@ -24,7 +24,7 @@ window.MobileNarrative=(()=>{
  function render(song){
   const host=document.getElementById('narrative');if(!host)return;captureView();captureView=()=>{};host.replaceChildren();
   activate=()=>{};
-  if(activeSong!==(song?.id||null)){activeSong=song?.id||null;expanded=false;requestedFocus=null;focusedOpen=null}
+  if(activeSong!==(song?.id||null)){activeSong=song?.id||null;expanded=false;requestedFocus=null;focusedOpen=null;freePlan=false;openLyrics.clear();verticalFold.clear()}
   if(!song)return;
   const top=el('header','mobile158-song-context');
   top.append(el('div','mobile158-kicker','SCÉNARIO · DANS LA CHANSON'),el('h3','mobile158-song-title',song.name||'Chanson'));
@@ -36,6 +36,7 @@ window.MobileNarrative=(()=>{
   top.append(links);host.append(top);
   const data=window.MobileNarrativeEditor?.ensure(song)??song.narrative;
   if(!data||!Array.isArray(data.scenes)||!data.scenes.length){const empty=el('div','mobile159-empty-toolbar');host.append(empty);window.MobileNarrativeEditor?.mount(host,song,empty);host.append(el('p','mobile157-empty','Aucune scène pour cette chanson. Appuie sur « + Scène » pour commencer à écrire.'));return}
+  const ordered=StoryLayout.ordered(data),edges=StoryLayout.links(data),sceneName=sc=>StoryLayout.title(data,sc);
   function changeMode(value,id=null){
    expanded=value;requestedFocus=id;focusedOpen=id;render(song);activate();
   }
@@ -43,54 +44,75 @@ window.MobileNarrative=(()=>{
    const tools=el('div','mobile166-overview-tools');
    tools.append(btn('Agrandir',()=>changeMode(true),'mobile166-expand'));
    host.append(tools);
-   const viewport=el('div','mobile166-strip'),layer=el('div','mobile166-strip-board'),tile=80,margin=10,step=108;
+   const viewport=el('div','mobile166-strip'),layer=el('div','mobile166-strip-board'),tile=142,high=112,margin=10,step=180;
    viewport.setAttribute('aria-label','Scènes de la chanson');
-   const positions=new Map();data.scenes.forEach((sc,i)=>positions.set(sc.id,{x:i*step,index:i}));
+   const positions=new Map();ordered.forEach((sc,i)=>positions.set(sc.id,{x:i*step,index:i}));const distant=edges.filter(l=>Math.abs((positions.get(l.from)?.index??0)-(positions.get(l.to)?.index??0))>1);
    layer.style.width=((data.scenes.length-1)*step+tile+2*margin)+'px';
-   layer.style.height=(tile+2*margin+12)+'px';
+   layer.style.height=(high+2*margin+distant.length*12)+'px';
    const svg=svgEl('svg',{'aria-hidden':'true'});svg.classList.add('mobile166-strip-links');
-   for(const l of data.links||[]){
+   for(const l of edges){
     const a=positions.get(l.from),z=positions.get(l.to);if(!a||!z||a.index===z.index)continue;
-    const c=l.color||'#91b2b6',dir=Math.sign(z.index-a.index),ax=a.x+margin+tile/2,zx=z.x+margin+tile/2,cy=margin+tile/2;
+    const c=l.color||'#91b2b6',dir=Math.sign(z.index-a.index),ax=a.x+margin+tile/2,zx=z.x+margin+tile/2,cy=margin+high/2+(StoryLayout.reverse(data,l)?dir*5:0);
     let d,arrow;
     if(Math.abs(z.index-a.index)===1){
      const x1=ax+dir*(tile/2+3),x2=zx-dir*(tile/2+3);
      d=`M ${x1} ${cy} L ${x2} ${cy}`;arrow=`M ${x2-dir*6} ${cy-3} L ${x2} ${cy} L ${x2-dir*6} ${cy+3}`;
     }else{
-     const y=margin+tile+2,base=y+9;d=`M ${ax} ${y} V ${base} H ${zx} V ${y}`;arrow=`M ${zx-3} ${y+5} L ${zx} ${y} L ${zx+3} ${y+5}`;
+     const y=margin+high+2,base=y+6+distant.indexOf(l)*12;d=`M ${ax+dir*6} ${y} V ${base} H ${zx-dir*6} V ${y}`;arrow=`M ${zx-dir*6-3} ${y+5} L ${zx-dir*6} ${y} L ${zx-dir*6+3} ${y+5}`;
     }
     for(const path of [d,arrow])svg.append(svgEl('path',{d:path,stroke:c,'stroke-width':1.5,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'}));
    }
    layer.append(svg);
-   for(const sc of data.scenes){
-    const title=sc.title||'Scène',seq=(song.parts||[]).find(p=>p.id===sc.partId),b=btn('',()=>changeMode(true,sc.id),'mobile166-tile');
+   for(const sc of ordered){
+    const title=sceneName(sc),seq=(song.parts||[]).find(p=>p.id===sc.partId),b=btn('',()=>changeMode(true,sc.id),'mobile166-tile');
     b.dataset.id=sc.id;b.style.left=(positions.get(sc.id).x+margin)+'px';b.style.top=margin+'px';b.style.borderTopColor=sc.color||'#b4c6bf';
     b.title=title+(seq?' · '+seq.name:'');b.setAttribute('aria-label',b.title+' — ouvrir');
-    b.append(el('span','mobile166-tile-title',title));if(seq)b.append(el('span','mobile166-tile-sequence',seq.name));layer.append(b);
+    b.append(el('span','mobile166-tile-title',title));if(seq)b.append(el('span','mobile166-tile-sequence',seq.name));if(sc.emotion)b.append(el('span','mobile169-emotion',sc.emotion));if(sc.narrative)b.append(el('span','mobile169-preview',sc.narrative));layer.append(b);
    }
-   viewport.append(layer);host.append(viewport);window.MobileNarrativeEditor?.mount(host,song,tools,true);
+   viewport.append(layer);const summaries=el('div','mobile169-transition-strip');for(const l of edges.filter(l=>l.text||l.music)){const a=ordered.find(sc=>sc.id===l.from),z=ordered.find(sc=>sc.id===l.to),item=btn('',()=>window.MobileNarrativeEditor?.linkEditor(song,null,l.id),'mobile169-summary-transition');item.append(el('strong','',sceneName(a)+' → '+sceneName(z)),el('span','',l.text||l.music));summaries.append(item)}if(summaries.children.length)viewport.append(summaries);host.append(viewport);window.MobileNarrativeEditor?.mount(host,song,tools,true);
    const remember=()=>{if(viewport.isConnected&&!host.hidden&&viewport.clientWidth)dashboardScroll.set(song.id,viewport.scrollLeft)};
    let initialized=false;
    const init=()=>{if(initialized||host.hidden||!viewport.clientWidth||!viewport.isConnected)return;initialized=true;viewport.scrollLeft=dashboardScroll.get(song.id)||0};
    captureView=remember;viewport.addEventListener('scroll',remember,{passive:true});
    activate=()=>requestAnimationFrame(init);activate();return;
   }
-  host.append(el('p','mobile157-hint','Plan de la chanson · édition tactile · sauvegarde locale et synchronisation Drive.'));
+  if(!freePlan){
+   const tools=el('div','mobile157-toolbar');tools.append(btn('Réduire',()=>changeMode(false),'mobile166-reduce'),btn('Plan libre',()=>{freePlan=true;render(song);activate()}));host.append(tools);window.MobileNarrativeEditor?.mount(host,song,tools);
+   const sequence=el('div','mobile169-sequence'),lyrics=lyricLines(data),cards=new Map();
+   for(const [i,sc] of ordered.entries()){
+    const article=el('article','mobile169-story-card');article.style.borderTopColor=sc.color||'#b4c6bf';article.dataset.id=sc.id;cards.set(sc.id,article);
+    const head=el('div','mobile169-story-head'),part=(song.parts||[]).find(p=>p.id===sc.partId),title=el('strong','',sceneName(sc));
+    head.append(title);if(part)head.append(el('span','mobile169-seq',part.name));if(sc.emotion){const em=el('span','mobile169-emotion',sc.emotion);em.style.color=sc.color||'#b4c6bf';head.append(em)}article.append(head);
+    const content=el('div','mobile169-story-content');content.hidden=verticalFold.has(sc.id)?verticalFold.get(sc.id):!!sc.folded&&focusedOpen!==sc.id;
+    if(sc.narrative)content.append(el('p','mobile157-prose',sc.narrative));else content.append(el('p','mobile169-empty','Écrire la scène…'));
+    if(sc.lyricRefs?.length){const d=el('details','mobile169-lyric-fold');d.open=openLyrics.has(sc.id);d.append(el('summary','',sc.lyricRefs.length+' ligne(s) associée(s)'));for(const ref of sc.lyricRefs)d.append(el('p','mobile157-lyric',lyrics.get(ref)||'Passage retiré des paroles'));d.ontoggle=()=>{if(d.open)openLyrics.add(sc.id);else openLyrics.delete(sc.id)};content.append(d)}
+    if(sc.music)content.append(el('p','mobile157-music',sc.music));article.append(content);
+    const actions=el('div','mobile169-card-actions');const toggle=btn(content.hidden?'Déplier':'Replier',()=>{content.hidden=!content.hidden;verticalFold.set(sc.id,content.hidden);toggle.textContent=content.hidden?'Déplier':'Replier'});actions.append(toggle);
+    if(window.MobileNarrativeEditor?.ready()){const up=btn('↑',()=>window.MobileNarrativeEditor.reorder(song,sc.id,-1)),down=btn('↓',()=>window.MobileNarrativeEditor.reorder(song,sc.id,1));up.disabled=i===0;down.disabled=i===ordered.length-1;up.setAttribute('aria-label','Déplacer avant');down.setAttribute('aria-label','Déplacer après');actions.append(btn('Modifier',()=>window.MobileNarrativeEditor.editScene(song,sc.id)),up,down,btn('Relier',()=>window.MobileNarrativeEditor.linkEditor(song,sc.id)),btn('Dupliquer',()=>window.MobileNarrativeEditor.addScene(song,sc.id)),btn('×',()=>window.MobileNarrativeEditor.deleteScene(song,sc.id)))}
+    article.append(actions);sequence.append(article);
+    // Adjacent connections belong between scenes. Other links keep their exact endpoints.
+    const next=ordered[i+1];const adjacent=next?edges.filter(l=>(l.from===sc.id&&l.to===next.id)||(l.from===next.id&&l.to===sc.id)):[];
+    const other=edges.filter(l=>l.from===sc.id&&Math.abs(ordered.findIndex(x=>x.id===l.to)-i)>1);
+    for(const l of [...adjacent,...other]){const a=ordered.find(x=>x.id===l.from),z=ordered.find(x=>x.id===l.to),transition=el('div','mobile169-story-transition');transition.style.borderLeftColor=l.color||'#91b2b6';const text=el('div','mobile169-transition-direction',sceneName(a)+' → '+sceneName(z));transition.append(text);if(l.text)transition.append(el('p','',l.text));if(l.music)transition.append(el('em','',l.music));if(window.MobileNarrativeEditor?.ready())transition.append(btn('Modifier',()=>window.MobileNarrativeEditor.linkEditor(song,null,l.id)));sequence.append(transition)}
+   }
+   host.append(sequence);const target=requestedFocus;requestedFocus=null;activate=()=>{if(target)requestAnimationFrame(()=>cards.get(target)?.scrollIntoView({block:'start'}))};activate();return;
+  }
+  host.append(el('p','mobile157-hint','Plan libre · glisser les scènes pour changer leur emplacement.'));
   const lyrical=lyricLines(data);
   const toolbar=el('div','mobile157-toolbar'),view=el('div','mobile157-view'),space=el('div','mobile157-space'),board=el('div','mobile157-board');
   const svg=svgEl('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H});svg.classList.add('mobile157-arrows');board.append(svg);
   const sceneMap=new Map(data.scenes.map(s=>[s.id,s])),cardMap=new Map(),linkCards=[];
-  for(const scene of data.scenes){
+  for(const scene of ordered){
    if(!scene?.id)continue;
    const card=el('article','mobile157-scene'),w=Math.max(230,finite(scene.width,330)),x=finite(scene.x,0),y=finite(scene.y,0);
    card.style.left=x+'px';card.style.top=y+'px';card.style.width=w+'px';card.style.borderTopColor=scene.color||'#b4c6bf';
    const foldKey=song.id+'/'+scene.id;
    const isFolded=()=>focusedOpen===scene.id?false:overrides.has(foldKey)?overrides.get(foldKey):!!scene.folded;
    const body=el('div','mobile157-body');
-   const header=btn(scene.title||'Scène',()=>{if(focusedOpen===scene.id){focusedOpen=null;if(scene.folded){render(song);return}}if(window.MobileNarrativeEditor?.ready()){void window.MobileNarrativeEditor.fold(song,scene.id);return}overrides.set(foldKey,!isFolded());body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);header.setAttribute('aria-expanded',String(!body.hidden));requestAnimationFrame(drawLinks)},'mobile157-header');
+   const header=btn(sceneName(scene),()=>{if(focusedOpen===scene.id){focusedOpen=null;if(scene.folded){render(song);return}}if(window.MobileNarrativeEditor?.ready()){void window.MobileNarrativeEditor.fold(song,scene.id);return}overrides.set(foldKey,!isFolded());body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);header.setAttribute('aria-expanded',String(!body.hidden));requestAnimationFrame(drawLinks)},'mobile157-header');
    header.setAttribute('aria-expanded',String(!isFolded()));card.append(header);
    const part=(song.parts||[]).find(p=>p.id===scene.partId);
-   if(part)card.append(el('small','mobile157-sequence',part.name));
+   if(part)card.append(el('small','mobile157-sequence',part.name));if(scene.emotion)card.append(el('small','mobile169-emotion',scene.emotion));
    if(scene.narrative)body.append(el('p','mobile157-prose',scene.narrative));
    for(const ref of scene.lyricRefs||[]){
     const line=lyrical.get(ref);
@@ -125,7 +147,7 @@ window.MobileNarrative=(()=>{
     if(!l.text&&!l.music)continue;
     const label=el('section','mobile157-link mobile158-transition');
     label.style.borderLeftColor=l.color||'#8aaca8';
-    label.append(el('strong','mobile158-transition-title',(a.title||'Scène')+' → '+(b.title||'Scène')));
+    label.append(el('strong','mobile158-transition-title',sceneName(a)+' → '+sceneName(b)));
     if(l.text)label.append(el('p','mobile157-prose',l.text));
     if(l.music)label.append(el('p','mobile157-music',l.music));
     const estimate=Math.max(80,52+Math.ceil((String(l.text||'').length+String(l.music||'').length)/65)*20);
@@ -140,7 +162,7 @@ window.MobileNarrative=(()=>{
   function rememberView(){if(initialized&&view.isConnected&&!host.hidden&&view.clientWidth)views.set(song.id,{zoom,left:view.scrollLeft,top:view.scrollTop})}
   function readable(target=null){
    if(!view.clientWidth)return;
-   const first=target||data.scenes[0],width=finite(first?.width,330),reading=Math.max(.85,Math.min(1,(view.clientWidth-24)/width));
+   const first=target||ordered[0],width=finite(first?.width,330),reading=Math.max(.85,Math.min(1,(view.clientWidth-24)/width));
    setZoom(reading);view.scrollLeft=Math.max(0,finite(first?.x,900)*reading-12);view.scrollTop=Math.max(0,finite(first?.y,730)*reading-16);rememberView();
   }
   function fit(){
@@ -152,7 +174,7 @@ window.MobileNarrative=(()=>{
    const z=Math.max(.12,Math.min(1.15,(view.clientWidth-48)/(hiX-loX+100),(view.clientHeight-50)/(hiY-loY+110)));
    setZoom(z);view.scrollLeft=Math.max(0,(loX-48)*zoom);view.scrollTop=Math.max(0,(loY-45)*zoom);rememberView();
   }
-  toolbar.append(btn('Réduire',()=>changeMode(false),'mobile166-reduce'),btn('−',()=>setZoom(zoom/1.2)),zoomLabel,btn('+',()=>setZoom(zoom*1.2)),btn('Tout voir',fit));
+  toolbar.append(btn('Réduire',()=>changeMode(false),'mobile166-reduce'),btn('Liste',()=>{freePlan=false;render(song);activate()}),btn('−',()=>setZoom(zoom/1.2)),zoomLabel,btn('+',()=>setZoom(zoom*1.2)),btn('Tout voir',fit));
   host.append(toolbar,view);window.MobileNarrativeEditor?.mount(host,song,toolbar);
   function initView(){if(!view.isConnected||host.hidden||!view.clientWidth)return;drawLinks();if(initialized)return;initialized=true;const target=requestedFocus&&sceneMap.get(requestedFocus);requestedFocus=null;const saved=views.get(song.id);if(target){readable(target)}else if(saved){setZoom(saved.zoom);view.scrollLeft=saved.left;view.scrollTop=saved.top;rememberView()}else readable()}
   captureView=rememberView;view.addEventListener('scroll',rememberView,{passive:true});

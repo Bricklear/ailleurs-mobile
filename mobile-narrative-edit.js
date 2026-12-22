@@ -87,7 +87,7 @@ window.MobileNarrativeEditor=(()=>{
   if(!n||!LyricMargin.validGroups(n.lyricGroups)||n.version!==1||!Array.isArray(n.scenes)||!Array.isArray(n.links)||n.scenes.length>3000||n.links.length>10000||!n.lineRefs)return false;
   const ids=new Set();
   for(const s of n.scenes){if(!s||typeof s.id!=='string'||ids.has(s.id)||typeof s.title!=='string'||typeof s.narrative!=='string'||typeof s.music!=='string'||!Number.isFinite(s.x)||!Number.isFinite(s.y)||!Number.isFinite(s.width)||s.width<200||s.width>900||!Array.isArray(s.lyricRefs))return false;ids.add(s.id)}
-  return n.links.every(l=>l&&ids.has(l.from)&&ids.has(l.to)&&l.from!==l.to&&typeof l.text==='string'&&typeof l.music==='string')&&['left','right'].every(x=>Array.isArray(n.lineRefs[x]));
+  return StoryLayout.valid(n)&&n.links.every(l=>l&&ids.has(l.from)&&ids.has(l.to)&&l.from!==l.to&&typeof l.text==='string'&&typeof l.music==='string')&&['left','right'].every(x=>Array.isArray(n.lineRefs[x]));
  }
  async function save(s,n,options={}){
   if(!ready){alert('Stockage local du scénario en cours de chargement.');return false}
@@ -137,34 +137,36 @@ window.MobileNarrativeEditor=(()=>{
  }
  function editScene(s,id){
   const n=ensure(s),sc=n.scenes.find(x=>x.id===id);if(!sc)return;
-  dialog('Modifier '+sc.title,(form,actions,finish)=>{
-   const title=field(form,'Titre',sc.title),part=partChoice(form,s,sc.partId),story=field(form,'Narration',sc.narrative,5),music=field(form,'Comportement musical',sc.music,4),color=colorChoice(form,sc.color),getLyrics=lyricChoice(form,s,n,sc.lyricRefs);
-   const sizeBar=el('div','mobile159-placement');
+  dialog('Modifier '+StoryLayout.title(n,sc),(form,actions,finish)=>{
+   const title=field(form,'Titre',StoryLayout.title(n,sc)),part=partChoice(form,s,sc.partId),story=field(form,'Narration',sc.narrative,5),music=field(form,'Comportement musical',sc.music,4),color=colorChoice(form,sc.color),getLyrics=lyricChoice(form,s,n,sc.lyricRefs);
+   const tone=el('select');tone.append(new Option('Choisir une émotion…',''),...StoryLayout.emotions.map(([label,hex])=>new Option(label,hex)));const emotion=field(form,'Émotion (personnalisable)',sc.emotion||'');emotion.maxLength=60;const toneLabel=el('label','mobile159-field');toneLabel.append(el('span','','Palette émotionnelle'),tone);form.append(toneLabel);tone.onchange=()=>{const found=StoryLayout.emotions.find(x=>x[1]===tone.value);if(found){emotion.value=found[0];color.value=found[1]}};
+   const sizeBar=el('details','mobile159-placement');sizeBar.append(el('summary','','Position dans le plan libre'));
    const px=field(sizeBar,'Position horizontale',Math.round(sc.x)),py=field(sizeBar,'Position verticale',Math.round(sc.y)),width=field(sizeBar,'Largeur de la scène',Math.round(sc.width));
    for(const input of [px,py,width]){input.type='number';input.min='0';input.step='10'}width.min='200';width.max='900';form.append(sizeBar);
    const collapse=el('label','mobile159-checkbox'),fold=el('input');fold.type='checkbox';fold.checked=!!sc.folded;collapse.append(fold,el('span','','Scène repliée'));form.append(collapse);
-   actions.append(btn('Conserver',async()=>{sc.title=title.value.trim()||'Scène';sc.partId=part.value||null;sc.narrative=story.value;sc.music=music.value;sc.color=color.value;sc.lyricRefs=getLyrics();sc.folded=fold.checked;sc.x=Math.max(0,Math.min(6000,Number(px.value)||0));sc.y=Math.max(0,Math.min(4200,Number(py.value)||0));sc.width=Math.max(200,Math.min(900,Number(width.value)||330));const ok=await save(s,n);if(ok){finish();redraw(s)}},'mobile159-primary'));
+   actions.append(btn('Conserver',async()=>{sc.title=title.value.trim()||'Scène';if(emotion.value.trim())sc.emotion=emotion.value.trim().slice(0,60);else delete sc.emotion;const oldX=sc.x,oldY=sc.y;sc.partId=part.value||null;sc.narrative=story.value;sc.music=music.value;sc.color=color.value;sc.lyricRefs=getLyrics();sc.folded=fold.checked;sc.x=Math.max(0,Math.min(6000,Number(px.value)||0));sc.y=Math.max(0,Math.min(4200,Number(py.value)||0));sc.width=Math.max(200,Math.min(900,Number(width.value)||330));if(oldX!==sc.x||oldY!==sc.y)StoryLayout.recalc(n);const ok=await save(s,n);if(ok){finish();redraw(s)}},'mobile159-primary'));
   });
  }
  async function addScene(s,originalId=null){
   const n=ensure(s),old=n.scenes.find(x=>x.id===originalId);
   let sc;if(old){sc=clone(old);sc.id=rand();sc.title='Scène '+n.nextNumber++;sc.x=Math.min(5800,sc.x+55);sc.y=Math.min(4200,sc.y+55);sc.lyricRefs=[...(old.lyricRefs||[])]}
   else {const last=n.scenes.at(-1),number=n.nextNumber++;sc={id:rand(),title:'Scène '+number,narrative:'',music:'',partId:null,lyricRefs:[],x:last?Math.min(5700,last.x+Math.max(390,last.width+90)):900,y:last?last.y:730,width:330,folded:false,color:palette[(number-1)%palette.length]}}
-  n.scenes.push(sc);if(await save(s,n)){redraw(s);editScene(s,sc.id)}
+  StoryLayout.freeze(n);n.scenes.push(sc);if(await save(s,n)){redraw(s);editScene(s,sc.id)}
  }
  async function deleteScene(s,id){
   const n=ensure(s),sc=n.scenes.find(x=>x.id===id);if(!sc)return;
   if(!confirm('Supprimer '+sc.title+' et ses liens ? Les paroles et les accords seront conservés.'))return;
-  n.scenes=n.scenes.filter(x=>x.id!==id);n.links=n.links.filter(l=>l.from!==id&&l.to!==id);if(await save(s,n))redraw(s);
+  n.scenes=n.scenes.filter(x=>x.id!==id);StoryLayout.freeze(n);n.links=n.links.filter(l=>l.from!==id&&l.to!==id);if(await save(s,n))redraw(s);
  }
  async function fold(s,id){
   const n=ensure(s),sc=n.scenes.find(x=>x.id===id);if(!sc)return;sc.folded=!sc.folded;if(await save(s,n))redraw(s);
  }
+ async function reorder(s,id,delta){const n=ensure(s);if(StoryLayout.move(n,id,delta)&&await save(s,n))redraw(s)}
  function linkEditor(s,sourceId=null,linkId=null){
-  const n=ensure(s),link=n.links.find(x=>x.id===linkId)||null,scenes=n.scenes;
+  const n=ensure(s),link=n.links.find(x=>x.id===linkId)||null,scenes=StoryLayout.ordered(n);
   if(scenes.length<2){alert('Crée au moins deux scènes pour établir une relation.');return}
   dialog(link?'Modifier la transition':'Relier deux scènes',(form,actions,finish)=>{
-   function picker(label,value){const wrap=el('label','mobile159-field'),select=el('select');wrap.append(el('span','',label));for(const sc of scenes){const opt=el('option','',sc.title);opt.value=sc.id;select.append(opt)}select.value=value||scenes[0].id;wrap.append(select);form.append(wrap);return select}
+   function picker(label,value){const wrap=el('label','mobile159-field'),select=el('select');wrap.append(el('span','',label));for(const sc of scenes){const opt=el('option','',StoryLayout.title(n,sc));opt.value=sc.id;select.append(opt)}select.value=value||scenes[0].id;wrap.append(select);form.append(wrap);return select}
    const from=picker('Départ',link?.from||sourceId||scenes[0].id),to=picker('Arrivée',link?.to||scenes.find(x=>x.id!==(sourceId||scenes[0].id))?.id);
    const story=field(form,'Transition narrative',link?.text||'',4),music=field(form,'Comportement musical (italique)',link?.music||'',3),color=colorChoice(form,link?.color||'#96aaa9');
    if(link)actions.append(btn('Supprimer',async()=>{if(!confirm('Supprimer ce lien ?'))return;n.links=n.links.filter(x=>x.id!==link.id);if(await save(s,n)){finish();redraw(s)}},'mobile159-danger'));
@@ -180,7 +182,7 @@ window.MobileNarrativeEditor=(()=>{
    const list=el('div','mobile159-link-list');
    if(!n.links.length)list.append(el('p','','Aucun lien pour cette chanson.'));
    for(const l of n.links){
-    const from=n.scenes.find(x=>x.id===l.from),to=n.scenes.find(x=>x.id===l.to),b=btn((from?.title||'Scène')+' → '+(to?.title||'Scène')+(l.text?' · '+l.text.slice(0,55):''),()=>{finish();linkEditor(s,null,l.id)});
+    const from=n.scenes.find(x=>x.id===l.from),to=n.scenes.find(x=>x.id===l.to),b=btn(StoryLayout.title(n,from)+' → '+StoryLayout.title(n,to)+(l.text?' · '+l.text.slice(0,55):''),()=>{finish();linkEditor(s,null,l.id)});
     list.append(b);
    }form.append(list);actions.append(btn('+ Lien',()=>{finish();linkEditor(s)}));
   });
@@ -199,7 +201,7 @@ window.MobileNarrativeEditor=(()=>{
    move.setPointerCapture(e.pointerId);const n=ensure(s),sc=n.scenes.find(x=>x.id===scene.id);if(!sc)return;
    const sx=e.clientX,sy=e.clientY,ox=sc.x,oy=sc.y;let changed=false;
    const shift=a=>{if(a.pointerId!==e.pointerId)return;let z=Number(parent.closest('.mobile157-board')?.dataset.zoom)||1;sc.x=Math.max(0,Math.min(6000,ox+(a.clientX-sx)/z));sc.y=Math.max(0,Math.min(4200,oy+(a.clientY-sy)/z));parent.style.left=sc.x+'px';parent.style.top=sc.y+'px';changed=true;if(typeof onMoved==='function')requestAnimationFrame(onMoved)};
-   const end=async a=>{if(a.pointerId!==e.pointerId)return;move.removeEventListener('pointermove',shift);move.removeEventListener('pointerup',end);move.removeEventListener('pointercancel',end);if(changed){if(await save(s,n))redraw(s)}};
+   const end=async a=>{if(a.pointerId!==e.pointerId)return;move.removeEventListener('pointermove',shift);move.removeEventListener('pointerup',end);move.removeEventListener('pointercancel',end);if(changed){StoryLayout.recalc(n);if(await save(s,n))redraw(s)}};
    move.addEventListener('pointermove',shift);move.addEventListener('pointerup',end);move.addEventListener('pointercancel',end);
   });
  }
@@ -210,7 +212,7 @@ window.MobileNarrativeEditor=(()=>{
   else bar.append(el('span','mobile159-synced','Modifications du Mac synchronisées'));
   if(compact){const expand=toolbar.firstElementChild;bar.insertBefore(expand,bar.children[2]||null);toolbar.replaceWith(bar)}else toolbar.before(bar);
   const n=visible(s);if(!compact&&n?.scenes?.length){const list=el('details','mobile159-scene-list');list.append(el('summary','','Scènes · '+n.scenes.length));
-   for(const sc of n.scenes){const row=el('div','mobile159-scene-row');row.append(btn(sc.title+' · modifier',()=>editScene(s,sc.id)));row.append(btn('Relier',()=>linkEditor(s,sc.id)));list.append(row)}
+   for(const sc of StoryLayout.ordered(n)){const row=el('div','mobile159-scene-row');row.append(btn(StoryLayout.title(n,sc)+' · modifier',()=>editScene(s,sc.id)));row.append(btn('Relier',()=>linkEditor(s,sc.id)));list.append(row)}
    bar.after(list)}
  }
  async function cleanAcknowledged(){
@@ -233,7 +235,7 @@ window.MobileNarrativeEditor=(()=>{
     edits=edits.map(x=>x.id===p.id?{...x,sent:true}:x);
     persistChain=persistChain.catch(()=>{}).then(()=>write(key,edits));await persistChain;
    }
-   status('Scénarios envoyés à Drive · à réceptionner sur le Mac RC16.101');
+   status('Scénarios envoyés à Drive · à réceptionner sur le Mac RC16.109');
   }finally{transferBusy=false}
  }
  async function initialize(){
@@ -245,5 +247,5 @@ window.MobileNarrativeEditor=(()=>{
  const prevSync=sync;
  sync=async function(){await prevSync();try{await cleanAcknowledged();if(folder&&!driveBusy&&driveAccess)await send(folder)}catch(e){status('Scénario local en attente : '+(e.message||String(e)))}};
  void initialize();
- return Object.freeze({visible,ensure,groups,save,mount,sceneTools,editScene,linkEditor,fold,addScene,transitions,pending,ready:()=>ready});
+ return Object.freeze({visible,ensure,groups,save,mount,sceneTools,editScene,linkEditor,fold,addScene,deleteScene,reorder,transitions,pending,ready:()=>ready});
 })();

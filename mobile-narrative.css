@@ -135,3 +135,32 @@ button.mobile166-tile:active,button.mobile166-tile:focus-visible{background:#234
 #textDialog.mobile-writing #textMessage:empty{display:none}
 #textDialog.mobile-writing>.controls{flex:0 0 auto;display:flex;gap:8px;margin:0}
 #textDialog.mobile-writing>.controls button{flex:1;min-height:44px}
+
+/* Mobile 1.6.9 — compact overview and comfortable vertical story. */
+button.mobile166-tile{width:142px;height:112px;min-width:142px;justify-content:flex-start;padding:8px 9px!important;border-top-width:4px;gap:4px}
+.mobile169-preview,.mobile169-emotion{font:11px/1.35 system-ui,sans-serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#d4e5e9;overflow-wrap:anywhere;width:100%}
+.mobile169-emotion{color:#afd3cf;-webkit-line-clamp:1}
+.mobile169-transition-strip{display:flex;width:max-content;gap:8px;padding:0 10px 10px}
+button.mobile169-summary-transition{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:165px;min-height:64px;gap:5px;background:#183642!important;padding:8px!important;color:#dcebf1!important;border:1px solid #365664!important;white-space:normal}
+.mobile169-summary-transition strong{font:600 10px/1.3 system-ui,sans-serif;color:#afd3cf}
+.mobile169-summary-transition span{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mobile169-sequence{display:flex;flex-direction:column;gap:12px;padding:5px 0 12px}
+.mobile169-story-card{background:#142e3a;border:1px solid #365664;border-top:4px solid #b4c6bf;border-radius:8px;padding:12px;scroll-margin-top:15px}
+.mobile169-story-head{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}
+.mobile169-story-head strong{font-size:17px}
+.mobile169-seq{font-size:12px;background:#254651;color:#c1dfde;border-radius:5px;padding:4px 7px}
+.mobile169-story-head .mobile169-emotion{width:auto;font-size:12px;-webkit-line-clamp:1}
+.mobile169-story-content p{margin:8px 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.mobile169-lyric-fold{font-size:13px;color:#afd3cf;margin:9px 0}
+.mobile169-lyric-fold summary{cursor:pointer;padding:7px 0;color:#afd3cf}
+.mobile169-lyric-fold .mobile157-lyric{font-family:"Source Serif 4",Georgia,serif;font-size:16px;line-height:1.55;margin:3px 0;padding-left:9px}
+.mobile169-card-actions{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #365664;padding-top:9px;margin-top:8px}
+.mobile169-card-actions button,.mobile169-story-transition button{font-size:12px!important;min-height:34px!important;padding:6px 9px!important}
+.mobile169-story-transition{border-left:2px solid #91b2b6;margin:0 8px;padding:8px 12px;background:#183642;border-radius:4px;color:#dcebf1}
+.mobile169-transition-direction{font-size:12px;color:#afd3cf;font-weight:650;margin-bottom:5px}
+.mobile169-story-transition p,.mobile169-story-transition em{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.mobile169-story-transition button{margin-top:5px}
+.mobile169-empty{color:#aabfc7;font-style:italic}
+details.mobile159-placement{display:block}
+details.mobile159-placement summary{cursor:pointer;padding:8px 0;color:#afd3cf}
+.mobile166-strip{touch-action:pan-x pan-y}

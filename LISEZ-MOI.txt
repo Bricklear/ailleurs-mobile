@@ -1,3 +1,6 @@
+AILLEURS. MOBILE 1.6.9 / MAC RC16.109 — ÉCRITURE ET STORYBOARD
+Paroles : Source Serif 4, marge et répétitions sans duplication, dictionnaire de rimes françaises Lexique 3.83 (CC BY-SA 4.0). Scénario : aperçu, ordre commun, lecture verticale, plan libre et palette émotionnelle. Installer RC16.109 avant synchronisation des répétitions.
+
 AILLEURS. MOBILE 1.6.8 / MAC RC16.106 — ACCUEIL ET ARTISTE
 Accueil photographique synchronisé (cadrage, choix du Mac et mode aléatoire), galerie consultable ; bouton Artiste pour portrait, photographies, textes et liens. La consultation n’écrit pas dans le manifeste : la modification de l’identité et le choix de la couverture restent sur Mac. Navigation des quatre espaces et captures conservée.
 
