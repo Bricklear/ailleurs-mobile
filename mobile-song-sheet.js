@@ -9,7 +9,7 @@ window.MobileSongSheet=(()=>{
  function text(s,field){return typeof visibleText==='function'?TextStyle.plain(visibleText(s,field)):TextStyle.plain(s[field]||'')}
  function card(name,summary,detail,colors=[]){
   const node=el('section','mobileSheetCard'),head=el('div','mobileSheetCardHead'),title=el('strong','',titles[name]),b=el('button','mobileSheetOpen','Agrandir');b.type='button';b.setAttribute('aria-label','Agrandir '+titles[name]);b.onclick=()=>setTab(name);head.append(title,b);node.append(head);
-  if(colors.length){const bar=el('div','mobileSheetColorStrip');for(const color of colors){const c=el('span');c.style.background=/^#[0-9a-f]{6}$/i.test(color||'')?color:'#b4c6bf';bar.append(c)}node.append(bar)}
+  if(colors.length){const bar=el('div','mobileSheetColorStrip');for(const color of colors){const c=el('span');c.style.background=StoryLayout.sceneColor(color);bar.append(c)}node.append(bar)}
   if(summary)node.append(el('small','mobileSheetMeta',summary));
   if(detail)node.append(el('p','mobileSheetPreview',detail));
   return node;

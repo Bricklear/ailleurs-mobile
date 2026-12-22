@@ -2,7 +2,7 @@
 /* ailleurs. Mobile 1.5.9 — édition tactile du scénario, propositions Drive non destructives. */
 window.MobileNarrativeEditor=(()=>{
  const key='mobile-narrative-edits-v1',format='ailleurs-mobile-narrative-edit-v1',type='mobile-narrative-edit-v1';
- const palette=['#d9b8ab','#b4c6bf','#bbc7dc','#d0bfd9','#dfceb0','#becac9','#bfc4ab'];
+ const palette=StoryLayout.palette.map(([,hex])=>hex);
  let edits=[],ready=false,persistChain=Promise.resolve(),transferBusy=false;
  const clone=x=>x==null?null:JSON.parse(JSON.stringify(x));
  const el=(tag,cls='',text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!==undefined)a.textContent=String(text);return a};
@@ -120,6 +120,13 @@ window.MobileNarrativeEditor=(()=>{
  function colorChoice(parent,value){
   const label=el('label','mobile159-field'),input=el('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(value||'')?value:'#b4c6bf';label.append(el('span','','Couleur'),input);parent.append(label);return input;
  }
+ function sceneColorChoice(parent,value){
+  const result={value:/^#[0-9a-f]{6}$/i.test(value||'')?value:'#4b5e63'},label=el('div','mobile159-field'),row=el('div','mobileScenePalette');
+  label.append(el('span','','Couleur'),row);parent.append(label);
+  const choices=[...StoryLayout.palette];if(!choices.some(([,hex])=>hex===result.value))choices.unshift(['Couleur actuelle',result.value]);
+  for(const [name,hex] of choices){const b=btn('',()=>{result.value=hex;for(const choice of row.children)choice.setAttribute('aria-pressed',String(choice.dataset.color===hex))},'mobileSceneSwatch');b.dataset.color=hex;b.style.background=StoryLayout.sceneColor(hex);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(result.value===hex));row.append(b)}
+  return result;
+ }
  function lyricChoice(parent,s,n,selected){
   let keys=[...(selected||[])];
   const columns=[{label:'Gauche',raw:visibleText(s,'lyrics'),refs:n.lineRefs.left},{label:'Droite',raw:visibleText(s,'lyricsRight'),refs:n.lineRefs.right}];
@@ -138,13 +145,12 @@ window.MobileNarrativeEditor=(()=>{
  function editScene(s,id){
   const n=ensure(s),sc=n.scenes.find(x=>x.id===id);if(!sc)return;
   dialog('Modifier '+StoryLayout.title(n,sc),(form,actions,finish)=>{
-   const title=field(form,'Titre',StoryLayout.title(n,sc)),part=partChoice(form,s,sc.partId),story=field(form,'Narration',sc.narrative,5),music=field(form,'Comportement musical',sc.music,4),color=colorChoice(form,sc.color),getLyrics=lyricChoice(form,s,n,sc.lyricRefs);
-   const tone=el('select');tone.append(new Option('Choisir une émotion…',''),...StoryLayout.emotions.map(([label,hex])=>new Option(label,hex)));const emotion=field(form,'Émotion (personnalisable)',sc.emotion||'');emotion.maxLength=60;const toneLabel=el('label','mobile159-field');toneLabel.append(el('span','','Palette émotionnelle'),tone);form.append(toneLabel);tone.onchange=()=>{const found=StoryLayout.emotions.find(x=>x[1]===tone.value);if(found){emotion.value=found[0];color.value=found[1]}};
+   const title=field(form,'Titre',StoryLayout.title(n,sc)),part=partChoice(form,s,sc.partId),story=field(form,'Narration',sc.narrative,5),music=field(form,'Comportement musical',sc.music,4),color=sceneColorChoice(form,sc.color),getLyrics=lyricChoice(form,s,n,sc.lyricRefs);
    const sizeBar=el('details','mobile159-placement');sizeBar.append(el('summary','','Position dans le plan libre'));
    const px=field(sizeBar,'Position horizontale',Math.round(sc.x)),py=field(sizeBar,'Position verticale',Math.round(sc.y)),width=field(sizeBar,'Largeur de la scène',Math.round(sc.width));
    for(const input of [px,py,width]){input.type='number';input.min='0';input.step='10'}width.min='200';width.max='900';form.append(sizeBar);
    const collapse=el('label','mobile159-checkbox'),fold=el('input');fold.type='checkbox';fold.checked=!!sc.folded;collapse.append(fold,el('span','','Scène repliée'));form.append(collapse);
-   actions.append(btn('Conserver',async()=>{sc.title=title.value.trim()||'Scène';if(emotion.value.trim())sc.emotion=emotion.value.trim().slice(0,60);else delete sc.emotion;const oldX=sc.x,oldY=sc.y;sc.partId=part.value||null;sc.narrative=story.value;sc.music=music.value;sc.color=color.value;sc.lyricRefs=getLyrics();sc.folded=fold.checked;sc.x=Math.max(0,Math.min(6000,Number(px.value)||0));sc.y=Math.max(0,Math.min(4200,Number(py.value)||0));sc.width=Math.max(200,Math.min(900,Number(width.value)||330));if(oldX!==sc.x||oldY!==sc.y)StoryLayout.recalc(n);const ok=await save(s,n);if(ok){finish();redraw(s)}},'mobile159-primary'));
+   actions.append(btn('Conserver',async()=>{sc.title=title.value.trim()||'Scène';const oldX=sc.x,oldY=sc.y;sc.partId=part.value||null;sc.narrative=story.value;sc.music=music.value;sc.color=color.value;sc.lyricRefs=getLyrics();sc.folded=fold.checked;sc.x=Math.max(0,Math.min(6000,Number(px.value)||0));sc.y=Math.max(0,Math.min(4200,Number(py.value)||0));sc.width=Math.max(200,Math.min(900,Number(width.value)||330));if(oldX!==sc.x||oldY!==sc.y)StoryLayout.recalc(n);const ok=await save(s,n);if(ok){finish();redraw(s)}},'mobile159-primary'));
   });
  }
  async function addScene(s,originalId=null){
@@ -162,6 +168,7 @@ window.MobileNarrativeEditor=(()=>{
   const n=ensure(s),sc=n.scenes.find(x=>x.id===id);if(!sc)return;sc.folded=!sc.folded;if(await save(s,n))redraw(s);
  }
  async function reorder(s,id,delta){const n=ensure(s);if(StoryLayout.move(n,id,delta)&&await save(s,n))redraw(s)}
+ async function moveTo(s,id,index){const n=ensure(s);if(StoryLayout.moveTo(n,id,index)&&await save(s,n))redraw(s)}
  function linkEditor(s,sourceId=null,linkId=null){
   const n=ensure(s),link=n.links.find(x=>x.id===linkId)||null,scenes=StoryLayout.ordered(n);
   if(scenes.length<2){alert('Crée au moins deux scènes pour établir une relation.');return}
@@ -247,5 +254,5 @@ window.MobileNarrativeEditor=(()=>{
  const prevSync=sync;
  sync=async function(){await prevSync();try{await cleanAcknowledged();if(folder&&!driveBusy&&driveAccess)await send(folder)}catch(e){status('Scénario local en attente : '+(e.message||String(e)))}};
  void initialize();
- return Object.freeze({visible,ensure,groups,save,mount,sceneTools,editScene,linkEditor,fold,addScene,deleteScene,reorder,transitions,pending,ready:()=>ready});
+ return Object.freeze({visible,ensure,groups,save,mount,sceneTools,editScene,linkEditor,fold,addScene,deleteScene,reorder,moveTo,transitions,pending,ready:()=>ready});
 })();

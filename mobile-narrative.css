@@ -164,3 +164,13 @@ button.mobile169-summary-transition{display:flex;flex-direction:column;align-ite
 details.mobile159-placement{display:block}
 details.mobile159-placement summary{cursor:pointer;padding:8px 0;color:#afd3cf}
 .mobile166-strip{touch-action:pan-x pan-y}
+
+/* Full-card colors and a compact accessible palette. */
+button.mobile166-tile,.mobile169-story-card,.mobile157-scene{background:var(--scene-surface,#344d55)!important;border-color:#ffffff38!important;border-top-width:1px!important}
+.mobile169-seq,.mobile166-tile-sequence,.mobile169-preview,.mobile157-music,.mobile157-sequence{color:#e0e9e9!important}
+.mobileScenePalette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mobileSceneSwatch{border:1px solid #ffffff50!important;min-height:42px;width:100%;border-radius:7px!important;padding:0!important}
+.mobileSceneSwatch[aria-pressed=true]{outline:2px solid #e6f4f3;outline-offset:2px}
+.mobileSceneMove{margin-left:auto!important;padding:4px 8px!important;touch-action:none;cursor:grab;min-width:36px;font-size:17px!important}
+.mobileSceneInsert{outline:2px dashed #e6f4f3;outline-offset:3px}
+.mobileSceneMoving{opacity:.7}

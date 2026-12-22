@@ -1,3 +1,5 @@
+Mobile 1.6.12 — Palette de dix couleurs pour les vignettes entières, dans le scénario et la fiche. Émotion et flèches retirées de l’interface. Déplacer par la poignée. Les contenus existants restent conservés.
+
 Mobile 1.6.11 — Sélection précise des répétitions et aperçu des lignes sélectionnées. Aucune modification du format des textes ou répétitions.
 
 Mobile 1.6.10 — Fiche chanson et espaces thématiques.

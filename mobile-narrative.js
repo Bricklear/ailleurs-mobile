@@ -65,9 +65,9 @@ window.MobileNarrative=(()=>{
    layer.append(svg);
    for(const sc of ordered){
     const title=sceneName(sc),seq=(song.parts||[]).find(p=>p.id===sc.partId),b=btn('',()=>changeMode(true,sc.id),'mobile166-tile');
-    b.dataset.id=sc.id;b.style.left=(positions.get(sc.id).x+margin)+'px';b.style.top=margin+'px';b.style.borderTopColor=sc.color||'#b4c6bf';
+    b.dataset.id=sc.id;b.style.left=(positions.get(sc.id).x+margin)+'px';b.style.top=margin+'px';b.style.setProperty('--scene-surface',StoryLayout.sceneColor(sc.color));
     b.title=title+(seq?' · '+seq.name:'');b.setAttribute('aria-label',b.title+' — ouvrir');
-    b.append(el('span','mobile166-tile-title',title));if(seq)b.append(el('span','mobile166-tile-sequence',seq.name));if(sc.emotion)b.append(el('span','mobile169-emotion',sc.emotion));if(sc.narrative)b.append(el('span','mobile169-preview',sc.narrative));layer.append(b);
+    b.append(el('span','mobile166-tile-title',title));if(seq)b.append(el('span','mobile166-tile-sequence',seq.name));if(sc.narrative)b.append(el('span','mobile169-preview',sc.narrative));layer.append(b);
    }
    viewport.append(layer);const summaries=el('div','mobile169-transition-strip');for(const l of edges.filter(l=>l.text||l.music)){const a=ordered.find(sc=>sc.id===l.from),z=ordered.find(sc=>sc.id===l.to),item=btn('',()=>window.MobileNarrativeEditor?.linkEditor(song,null,l.id),'mobile169-summary-transition');item.append(el('strong','',sceneName(a)+' → '+sceneName(z)),el('span','',l.text||l.music));summaries.append(item)}if(summaries.children.length)viewport.append(summaries);host.append(viewport);window.MobileNarrativeEditor?.mount(host,song,tools,true);
    const remember=()=>{if(viewport.isConnected&&!host.hidden&&viewport.clientWidth)dashboardScroll.set(song.id,viewport.scrollLeft)};
@@ -80,15 +80,28 @@ window.MobileNarrative=(()=>{
    const tools=el('div','mobile157-toolbar');tools.append(btn('Vue synthétique',()=>changeMode(false),'mobile166-reduce'),btn('Plan libre',()=>{freePlan=true;render(song);activate()}));host.append(tools);window.MobileNarrativeEditor?.mount(host,song,tools);
    const sequence=el('div','mobile169-sequence'),lyrics=lyricLines(data),cards=new Map();
    for(const [i,sc] of ordered.entries()){
-    const article=el('article','mobile169-story-card');article.style.borderTopColor=sc.color||'#b4c6bf';article.dataset.id=sc.id;cards.set(sc.id,article);
+    const article=el('article','mobile169-story-card');article.style.setProperty('--scene-surface',StoryLayout.sceneColor(sc.color));article.dataset.id=sc.id;cards.set(sc.id,article);
     const head=el('div','mobile169-story-head'),part=(song.parts||[]).find(p=>p.id===sc.partId),title=el('strong','',sceneName(sc));
-    head.append(title);if(part)head.append(el('span','mobile169-seq',part.name));if(sc.emotion){const em=el('span','mobile169-emotion',sc.emotion);em.style.color=sc.color||'#b4c6bf';head.append(em)}article.append(head);
+    head.append(title);if(part)head.append(el('span','mobile169-seq',part.name));article.append(head);
     const content=el('div','mobile169-story-content');content.hidden=verticalFold.has(sc.id)?verticalFold.get(sc.id):!!sc.folded&&focusedOpen!==sc.id;
     if(sc.narrative)content.append(el('p','mobile157-prose',sc.narrative));else content.append(el('p','mobile169-empty','Écrire la scène…'));
     if(sc.lyricRefs?.length){const d=el('details','mobile169-lyric-fold');d.open=openLyrics.has(sc.id);d.append(el('summary','',sc.lyricRefs.length+' ligne(s) associée(s)'));for(const ref of sc.lyricRefs)d.append(el('p','mobile157-lyric',lyrics.get(ref)||'Passage retiré des paroles'));d.ontoggle=()=>{if(d.open)openLyrics.add(sc.id);else openLyrics.delete(sc.id)};content.append(d)}
     if(sc.music)content.append(el('p','mobile157-music',sc.music));article.append(content);
     const actions=el('div','mobile169-card-actions');const toggle=btn(content.hidden?'Déplier':'Replier',()=>{content.hidden=!content.hidden;verticalFold.set(sc.id,content.hidden);toggle.textContent=content.hidden?'Déplier':'Replier'});actions.append(toggle);
-    if(window.MobileNarrativeEditor?.ready()){const up=btn('↑',()=>window.MobileNarrativeEditor.reorder(song,sc.id,-1)),down=btn('↓',()=>window.MobileNarrativeEditor.reorder(song,sc.id,1));up.disabled=i===0;down.disabled=i===ordered.length-1;up.setAttribute('aria-label','Déplacer avant');down.setAttribute('aria-label','Déplacer après');actions.append(btn('Modifier',()=>window.MobileNarrativeEditor.editScene(song,sc.id)),up,down,btn('Relier',()=>window.MobileNarrativeEditor.linkEditor(song,sc.id)),btn('Dupliquer',()=>window.MobileNarrativeEditor.addScene(song,sc.id)),btn('×',()=>window.MobileNarrativeEditor.deleteScene(song,sc.id)))}
+    if(window.MobileNarrativeEditor?.ready()){
+     const grip=btn('⋮⋮',()=>{},'mobileSceneMove');grip.setAttribute('aria-label','Glisser pour déplacer '+sceneName(sc));head.append(grip);
+     grip.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();grip.setPointerCapture(e.pointerId);const y=e.clientY;let target=i,moved=false;
+      const paintTarget=()=>{for(const [id,node] of cards)node.classList.toggle('mobileSceneInsert',target!==i&&ordered[target]?.id===id)};
+      const shift=a=>{if(a.pointerId!==e.pointerId)return;if(!moved&&Math.abs(a.clientY-y)<6)return;moved=true;article.classList.add('mobileSceneMoving');
+       const h=window.innerHeight;if(a.clientY>h-65)window.scrollBy(0,25);else if(a.clientY<65)window.scrollBy(0,-25);
+       target=i;let distance=Infinity;for(const [j,item] of ordered.entries()){const rect=cards.get(item.id)?.getBoundingClientRect();if(!rect)continue;const d=Math.abs(a.clientY-(rect.top+rect.bottom)/2);if(d<distance){distance=d;target=j}}
+       paintTarget();
+      };
+      const end=a=>{if(a.pointerId!==e.pointerId)return;grip.removeEventListener('pointermove',shift);grip.removeEventListener('pointerup',end);grip.removeEventListener('pointercancel',end);article.classList.remove('mobileSceneMoving');for(const node of cards.values())node.classList.remove('mobileSceneInsert');if(a.type!=='pointercancel'&&moved&&target!==i)void window.MobileNarrativeEditor.moveTo(song,sc.id,target)};
+      grip.addEventListener('pointermove',shift);grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
+     });
+     actions.append(btn('Modifier',()=>window.MobileNarrativeEditor.editScene(song,sc.id)),btn('Relier',()=>window.MobileNarrativeEditor.linkEditor(song,sc.id)),btn('Dupliquer',()=>window.MobileNarrativeEditor.addScene(song,sc.id)),btn('×',()=>window.MobileNarrativeEditor.deleteScene(song,sc.id)));
+    }
     article.append(actions);sequence.append(article);
     // Adjacent connections belong between scenes. Other links keep their exact endpoints.
     const next=ordered[i+1];const adjacent=next?edges.filter(l=>(l.from===sc.id&&l.to===next.id)||(l.from===next.id&&l.to===sc.id)):[];
@@ -105,14 +118,14 @@ window.MobileNarrative=(()=>{
   for(const scene of ordered){
    if(!scene?.id)continue;
    const card=el('article','mobile157-scene'),w=Math.max(230,finite(scene.width,330)),x=finite(scene.x,0),y=finite(scene.y,0);
-   card.style.left=x+'px';card.style.top=y+'px';card.style.width=w+'px';card.style.borderTopColor=scene.color||'#b4c6bf';
+   card.style.left=x+'px';card.style.top=y+'px';card.style.width=w+'px';card.style.setProperty('--scene-surface',StoryLayout.sceneColor(scene.color));
    const foldKey=song.id+'/'+scene.id;
    const isFolded=()=>focusedOpen===scene.id?false:overrides.has(foldKey)?overrides.get(foldKey):!!scene.folded;
    const body=el('div','mobile157-body');
    const header=btn(sceneName(scene),()=>{if(focusedOpen===scene.id){focusedOpen=null;if(scene.folded){render(song);return}}if(window.MobileNarrativeEditor?.ready()){void window.MobileNarrativeEditor.fold(song,scene.id);return}overrides.set(foldKey,!isFolded());body.hidden=isFolded();card.classList.toggle('is-folded',body.hidden);header.setAttribute('aria-expanded',String(!body.hidden));requestAnimationFrame(drawLinks)},'mobile157-header');
    header.setAttribute('aria-expanded',String(!isFolded()));card.append(header);
    const part=(song.parts||[]).find(p=>p.id===scene.partId);
-   if(part)card.append(el('small','mobile157-sequence',part.name));if(scene.emotion)card.append(el('small','mobile169-emotion',scene.emotion));
+   if(part)card.append(el('small','mobile157-sequence',part.name));
    if(scene.narrative)body.append(el('p','mobile157-prose',scene.narrative));
    for(const ref of scene.lyricRefs||[]){
     const line=lyrical.get(ref);
