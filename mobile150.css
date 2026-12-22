@@ -130,3 +130,15 @@ button.mobile168-thumb.selected{border:2px solid #79c6c0}
 .mobile168-link strong,.mobile168-link small{overflow-wrap:anywhere}
 .mobile168-link small,.mobile168-empty{color:#a7c3ca;font-size:13px;line-height:1.45}
 @media(min-width:700px){.mobile168-artist-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}.mobile168-home{min-height:60vh}}
+
+/* Expo : la photographie est la vignette, pas son nom de fichier. */
+.mobile150-list.expo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:650px){.mobile150-list.expo-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}}
+.mobile150-card.expo-card{padding:0;gap:7px;overflow:hidden;background:#102e3a;align-self:start}
+.expo-card .expo-preview{display:grid;place-items:center;aspect-ratio:4/3;width:100%;padding:0;border:0;border-radius:0;background:#0d222e;overflow:hidden;color:#aac0c7;font-size:12px}
+.expo-card .expo-preview img{display:block;width:100%;height:100%;aspect-ratio:4/3;object-fit:cover}
+.expo-card>strong,.expo-card>small,.expo-card>p{margin-inline:9px}
+.expo-card .expo-series{color:#8ed8cc;font-weight:600}
+.expo-foot{display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px;min-height:36px}
+.expo-foot .mobile151-menu-button{margin-left:auto;min-width:36px;min-height:36px}
+.expo-card .mobile151-actions{margin:0 6px 6px}
