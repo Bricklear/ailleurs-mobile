@@ -1,3 +1,5 @@
+Mobile 1.6.17 — Autres positions d’accords : exploration du manche, Jazz, Bossa, Funk, capo, positions exactes, renversements et allégés. Consultation sans modifier la grille.
+
 Mobile 1.6.16 — Miniatures dans le Carnet et labels Expo directement sur les photographies. Les six propositions et les labels personnalisés sont disponibles dans le filtre même avant classement.
 
 Mobile 1.6.15 — Carnet : ouvre toujours la liste des notes, y compris si le dernier élément consulté était un sample. Le filtre Catégorie n’apparaît que dans la liste du Carnet.

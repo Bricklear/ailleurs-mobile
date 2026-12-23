@@ -150,5 +150,184 @@ function planTranspose(song,delta,getName){
  const translated=transposeLabel(song.key,delta,'key'),key=translated===null?song.key:translated;
  return {parts,key,total,alternate,custom,manualKey:translated===null};
 }
-return {analyze,chordInfo,transposeLabel,planTranspose,transposeChord,displayKey,notes};
+/* Guitar explorer: pitch-class exactness, real capo, standard EADGBE. */
+const explorerFormulas={
+ '':[0,4,7],m:[0,3,7],'5':[0,7],dim:[0,3,6],dim7:[0,3,6,9],aug:[0,4,8],augmaj7:[0,4,8,11],m7b5:[0,3,6,10],
+ sus2:[0,2,7],sus4:[0,5,7],'7sus2':[0,2,7,10],'7sus4':[0,5,7,10],'9sus4':[0,2,5,7,10],
+ '6':[0,4,7,9],m6:[0,3,7,9],'6/9':[0,2,4,7,9],'m6/9':[0,2,3,7,9],
+ '7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],'m(maj7)':[0,3,7,11],
+ add9:[0,2,4,7],madd9:[0,2,3,7],add11:[0,4,5,7],madd11:[0,3,5,7],add13:[0,4,7,9],
+ '9':[0,2,4,7,10],maj9:[0,2,4,7,11],m9:[0,2,3,7,10],
+ '11':[0,2,4,5,7,10],m11:[0,2,3,5,7,10],maj11:[0,2,4,5,7,11],
+ '13':[0,2,4,5,7,9,10],m13:[0,2,3,5,7,9,10],maj13:[0,2,4,5,7,9,11],
+ '7b5':[0,4,6,10],'7#5':[0,4,8,10],'7b9':[0,1,4,7,10],'7#9':[0,3,4,7,10],'7#11':[0,4,6,7,10],
+ 'maj7#11':[0,4,6,7,11],'7add13':[0,4,7,9,10],'maj7add13':[0,4,7,9,11]
+};
+function explorerChordInfo(label){
+ const m=noteMatch(label);if(!m)return null;
+ const root=rootOf(m),raw=m[3].replace(/♯/g,'#').replace(/♭/g,'b').trim();
+ const bassMatch=raw.match(/\s*\/\s*(Sol|Do|Ré|Re|Mi|Fa|La|Si|[A-G])([#b]?)$/i);
+ const bass=bassMatch?rootOf([null,bassMatch[1],bassMatch[2]]):null;
+ let q=(bassMatch?raw.slice(0,bassMatch.index):raw).replace(/\s/g,'');
+ q=q.replace(/^M(?=\d|$)/,'maj').replace(/^Δ/,'maj').replace(/^majeur/i,'maj').replace(/^major/i,'maj').replace(/^mineur/i,'m').replace(/^minor/i,'m').replace(/^min/i,'m').replace(/^-/,'m').replace(/^ø7?$/,'m7b5').replace(/^°/,'dim').replace(/^\+$/,'aug').replace(/^mmaj7$/,'m(maj7)').replace(/^(7|maj7)\((b5|#5|b9|#9|#11)\)$/,'$1$2');
+ if(q==='maj')q='';
+ if(!Object.prototype.hasOwnProperty.call(explorerFormulas,q))return null;
+ const rootName=m[2]==='b'||m[2]==='♭'?flat[root]:m[2]==='#'||m[2]==='♯'?sharp[root]:flat[root];
+ const noteNames=m[2]==='#'||m[2]==='♯'?sharp:flat, labelName=rootName+q+(bass===null?'':'/'+noteNames[bass]);
+ const intervals=explorerFormulas[q],pcs=[...new Set(intervals.map(x=>mod(root+x)).concat(bass===null?[]:[bass]))];
+ return {root,rootName,q,bass,pcs,intervals:intervals.slice(),label:labelName};
+}
+const explorerMask=pcs=>pcs.reduce((m,p)=>m|1<<p,0);
+function explorerChord(label,capo=0,style='all'){
+ const info=explorerChordInfo(label);if(!info)return null;
+ capo=Number.isInteger(capo)&&capo>=0&&capo<=12?capo:0;
+ const required=explorerMask(info.pcs),root=info.root,baseBass=info.bass??root,fifth=mod(root+7),max=24-capo;
+ const optional=info.intervals.length>=4&&info.intervals.includes(7)&&baseBass!==fifth?[fifth]:[];
+ if(info.intervals.length>=6){for(const i of [2,5])if(info.intervals.includes(i)&&mod(root+i)!==baseBass)optional.push(mod(root+i))}
+ const acceptable=new Set([required]);for(const p of optional)for(const mask of [...acceptable])acceptable.add(mask&~(1<<p));
+ const mandatory=required & ~explorerMask(optional);
+ let buckets=new Map(),seen=new Set(),a=new Array(6);
+ for(let start=1;start<=max;start++){
+  const choices=midi.map(n=>{const out=[-1];if(start<=1&&(required&(1<<mod(n+capo))))out.push(0);for(let f=start;f<=Math.min(start+4,max);f++)if(required&(1<<mod(n+f+capo)))out.push(f);return out});
+  const remaining=Array(7).fill(0);for(let i=5;i>=0;i--)remaining[i]=remaining[i+1]|choices[i].reduce((mask,f)=>f<0?mask:mask|1<<mod(midi[i]+f+capo),0);
+  function walk(i,mask,voices){
+   if((mandatory & ~(mask|remaining[i]))!==0)return;
+   if(i===6){
+    if(voices<(info.q==='5'?2:3)||!acceptable.has(mask))return;
+    const id=a.join(',');if(seen.has(id))return;seen.add(id);
+    const nn=notes(a).map(n=>n+capo).sort((a,b)=>a-b),bass=mod(nn[0]);
+    if(info.bass!==null&&bass!==info.bass)return;
+    const finger=barreFor(a);if(finger.fingers>4)return;
+    const missing=info.pcs.filter(p=>!(mask&1<<p)),category=missing.length?'reduced':bass===baseBass?'exact':'inversions';
+    const pos=a.filter(f=>f>0),low=pos.length?Math.min(...pos):0,high=pos.length?Math.max(...pos):0;
+    const position=low+capo,zone=Math.min(5,Math.max(0,Math.floor((Math.max(1,position)-1)/4)));
+    const from=a.findIndex(f=>f>=0),to=5-[...a].reverse().findIndex(f=>f>=0),gaps=a.slice(from,to+1).filter(x=>x<0).length,open=a.filter(x=>x===0).length;
+    let score=(high-low)*.8+finger.fingers*.65+gaps*1.6+missing.length*2;
+    if(style==='funk')score+=Math.abs(voices-3.5)*2+open*2.7+Math.max(0,3-from)*.55+(finger.barre?.to-finger.barre?.from>3?1:0);
+    else if(style==='bossa')score+=Math.abs(voices-4)*1.6+(bass===baseBass?0:3)+Math.max(0,from-1)*1.5+open*.2;
+    else if(style==='jazz')score+=Math.abs(voices-4)*1.3+open*.7+Math.max(0,from-2)*.4;
+    else score+=(6-voices)*.6-open*.3;
+    const nm=info.rootName+info.q+(info.bass!==null||bass!==root?'/'+flat[bass]:'');
+    const shape={frets:a.slice(),first:visibleFirst(a,capo),barre:finger.barre,category,zone,bass,position,score,label:nm,missing,voices};
+    const key=category+':'+zone,arr=buckets.get(key)||[];arr.push(shape);arr.sort((x,y)=>x.score-y.score||x.position-y.position);if(arr.length>5)arr.pop();buckets.set(key,arr);
+    return;
+   }
+   for(const f of choices[i]){a[i]=f;walk(i+1,f<0?mask:mask|1<<mod(midi[i]+f+capo),voices+(f>=0?1:0))}
+  }
+  walk(0,0,0);
+ }
+ const shapes=[...buckets.values()].flat().sort((a,b)=>a.zone-b.zone||a.score-b.score);
+ return {info,capo,style,shapes};
+}
+function explorerVariants(label,style){
+ const i=explorerChordInfo(label);if(!i||style==='all')return [];
+ // Harmonically related colors, never silently change the original chord.
+ const families={
+  major:{jazz:['maj7','maj9','6/9','maj7#11'],bossa:['6','maj7','6/9','maj9'],funk:['6','add9','maj7','6/9']},
+  minor:{jazz:['m7','m9','m11','m6'],bossa:['m7','m6','m9','m6/9'],funk:['m7','m9','m11','madd9']},
+  dominant:{jazz:['9','13','7b9','7#9'],bossa:['9','7add13','7b9','13'],funk:['9','7add13','13','7#9']},
+  halfdim:{jazz:['m7b5','dim7'],bossa:['m7b5'],funk:['m7b5']},
+  sus:{jazz:['7sus4','9sus4'],bossa:['sus4','9sus4'],funk:['7sus4','9sus4']}
+ };
+ const q=i.q,family=q==='m7b5'?'halfdim':q.includes('sus')?'sus':/^m(?!aj)/.test(q)?'minor':/^(7|9|11|13)/.test(q)?'dominant':(!q||/^(maj|6|add)/.test(q))?'major':null;
+ const options=family?families[family][style]||[]:[];
+ return options.filter(v=>v!==q).map(v=>{const label=i.rootName+v+(i.bass!==null?'/'+flat[i.bass]:'');const info=explorerChordInfo(label);
+  return {label,added:info.pcs.filter(p=>!i.pcs.includes(p)),removed:i.pcs.filter(p=>!info.pcs.includes(p))};
+ });
+}
+return {explorerChordInfo,explorerChord,explorerVariants,analyze,chordInfo,transposeLabel,planTranspose,transposeChord,displayKey,notes};
 });
+
+/* Shared standalone chord explorer, no changes to song data while browsing. */
+(function(){
+ if(typeof window==='undefined'||typeof document==='undefined')return;
+ const mt=window.MusicTools,pcNames=['Do','Do♯','Ré','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
+ const make=(tag,cls,content)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e};
+ const control=(name,fn,cls)=>{const b=make('button',cls,name);b.type='button';b.onclick=fn;return b};
+ function drawing(shape,capo){
+  const first=shape.first,strings=['E','A','D','G','B','e'],x=i=>28+16*i,y=f=>27+(f-first+.5)*18;
+  let svg='<svg viewBox="0 0 136 140" role="img" aria-label="Diagramme du doigté" xmlns="http://www.w3.org/2000/svg"><g stroke="#64838e" stroke-width=".8">';
+  for(let i=0;i<6;i++)svg+='<path d="M'+x(i)+' 27V117"/>';
+  for(let i=0;i<=5;i++)svg+='<path d="M28 '+(27+i*18)+'H108"/>';
+  svg+='</g>';if(first===1)svg+='<path d="M28 27H108" stroke="#c3d6da" stroke-width="3"/>';
+  for(let f=first;f<first+5&&f+capo<=24;f++)svg+='<text x="19" y="'+(y(f)+3)+'" fill="#9eb8c2" font-size="8" text-anchor="end">'+(f+capo)+'</text>';
+  if(shape.barre){const b=shape.barre;svg+='<path d="M'+x(b.from)+' '+y(b.fret)+'H'+x(b.to)+'" stroke="#64cec2" stroke-width="8" stroke-linecap="round"/>'}
+  shape.frets.forEach((f,i)=>{
+   if(f<0)svg+='<text x="'+x(i)+'" y="19" fill="#9eb8c2" font-size="10" text-anchor="middle">×</text>';
+   else if(!f)svg+='<circle cx="'+x(i)+'" cy="15" r="3.5" stroke="#64cec2" fill="none" stroke-width="1.5"/>';
+   else svg+='<circle cx="'+x(i)+'" cy="'+y(f)+'" r="4.3" fill="#64cec2"/>';
+   svg+='<text x="'+x(i)+'" y="131" font-size="9" fill="#adc4ca" text-anchor="middle">'+strings[i]+'</text>';
+  });return svg+'</svg>';
+ }
+ function open(options={}){
+  document.querySelector('.chordExplorerDialog')?.close();
+  const d=make('dialog','chordExplorerDialog');d.setAttribute('aria-label','Autres positions d’accords');
+  const top=make('div','ceTop'),title=make('h2','','Autres positions'),close=control('Fermer',()=>d.close(),'ceClose');top.append(title,close);
+  const form=make('form','ceForm'),nameWrap=make('label','ceField','Accord entendu'),input=make('input');input.type='text';input.placeholder='Ex. Am9, Cmaj7, Sol7';input.value=options.initial||'';input.autocapitalize='off';input.spellcheck=false;nameWrap.append(input);
+  const capoWrap=make('label','ceField','Capodastre'),capo=make('select');
+  for(let c=0;c<=12;c++){const t=make('option','',c?'Case '+c:'Sans capo');t.value=String(c);capo.append(t)}capo.value=String(options.capo||0);capoWrap.append(capo);
+  const submit=control('Rechercher',()=>{},'ceSearch');submit.type='submit';submit.onclick=null;form.append(nameWrap,capoWrap,submit);
+  const targetWrap=make('label','ceField ceTarget','Ajouter à la séquence'),target=make('select');
+  if(options.targets?.length){for(const p of options.targets){const t=make('option','',p.name+(p.capo?' · Capo '+p.capo:''));t.value=p.id;target.append(t)}target.value=options.targetId||options.targets[0].id;targetWrap.append(target);form.append(targetWrap)}
+  const styles=make('div','ceTabs'),variants=make('div','ceVariants'),types=make('div','ceTabs ceTypes'),status=make('p','ceStatus'),results=make('div','ceResults');
+  let style='all',filter='exact',query='',chosen='',data=null,choices=[],limit=2;
+  const styleNames=[['all','Toutes positions'],['jazz','Jazz'],['bossa','Bossa'],['funk','Funk']];
+  const filters=[['exact','Même accord'],['inversions','Renversements'],['reduced','Allégés']];
+  function tabs(host,records,current,callback){host.replaceChildren();for(const [id,label] of records){const b=control(label,()=>callback(id));b.classList.toggle('active',current===id);b.setAttribute('aria-pressed',String(current===id));host.append(b)}}
+  const cache=new Map();
+  function get(label){const k=[label,capo.value,style].join('|');if(!cache.has(k))cache.set(k,mt.explorerChord(label,Number(capo.value),style));return cache.get(k)}
+  function showVariants(){
+   variants.replaceChildren();if(style==='all'||!query)return;
+   choices=mt.explorerVariants(query,style);
+   const p=make('p','ceVariantDescription','Couleurs harmoniques · à essayer dans le contexte de la chanson');variants.append(p);
+   const row=make('div','ceTabs');
+   for(const v of [{label:query,original:true},...choices]){
+    const b=control(v.original?query+' (original)':v.label,()=>{chosen=v.original?'':v.label;filter='exact';limit=2;render()});
+    const selected=(chosen||query)===v.label;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));row.append(b);
+   }
+   variants.append(row);
+   const v=choices.find(v=>v.label===chosen);
+   if(v)variants.append(make('p','ceVariantDescription',[v.added?.length?'Notes ajoutées : '+v.added.map(p=>pcNames[p]).join(', '):'',v.removed?.length?'Notes retirées : '+v.removed.map(p=>pcNames[p]).join(', '):''].filter(Boolean).join(' · ')||'Autre couleur harmonique'));
+  }
+  function card(shape){
+   const tile=make('div','ceCard'),head=make('strong','',shape.label),sub=make('small','',shape.position?'Case '+shape.position:'Cordes à vide');
+   if(shape.missing.length)sub.textContent+=' · sans '+shape.missing.map(p=>pcNames[p]).join(', ');
+   tile.append(head,sub);const diagram=make('div','ceDiagram');diagram.innerHTML=drawing(shape,Number(capo.value));tile.append(diagram);
+   const fretText=shape.frets.map(f=>f<0?'×':String(f)).join('  ');tile.append(make('div','ceFrets',fretText));
+   if(options.onAdd&&options.targets?.length){
+    const t=options.targets.find(t=>t.id===target.value),can=t&&Number(capo.value)===t.capo&&options.canAdd?.(shape,t.capo)!==false;
+    if(can){const add=control('Ajouter',async()=>{add.disabled=true;try{await options.onAdd(shape,Number(capo.value),target.value);status.textContent=shape.label+' ajouté à '+t.name+'.';add.textContent='Ajouté';}catch(e){status.textContent=e.message||'Impossible d’ajouter cet accord.';add.disabled=false}});tile.append(add)}
+   }
+   if(!tile.querySelector('button')){const copy=control('Copier',async()=>{const text=shape.label+' · '+(Number(capo.value)?'Capo '+capo.value+' · ':'')+fretText;try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(text);status.textContent='Doigté copié.'}catch{status.textContent=text}});tile.append(copy)}
+   return tile;
+  }
+  function render(){
+   tabs(styles,styleNames,style,id=>{style=id;chosen='';filter='exact';limit=2;render()});
+   showVariants();results.replaceChildren();types.replaceChildren();
+   if(!query){status.textContent='Entre le nom d’un accord pour explorer le manche.';return}
+   data=get(chosen||query);
+   if(!data){status.textContent='Accord non reconnu. Essaie par exemple C, Am9, Bbmaj7, D7, G6/9 ou C/E.';return}
+   const counts=Object.fromEntries(filters.map(([id])=>[id,data.shapes.filter(s=>s.category===id).length]));
+   if(!counts[filter])filter=filters.find(([id])=>counts[id])?.[0]||'exact';
+   tabs(types,filters.map(([id,label])=>[id,label+' · '+counts[id]]),filter,id=>{if(counts[id]){filter=id;limit=2;render()}});
+   for(const [i,[id]] of filters.entries())types.children[i].disabled=!counts[id];
+   const explanation=filter==='exact'?'Toutes les notes de l’accord, avec sa basse.':filter==='inversions'?'Mêmes notes, autre note à la basse.':'Certaines notes sont omises, sans changer volontairement la tierce ni la septième.';
+   status.textContent=counts[filter]?explanation:'Aucune position trouvée dans cette catégorie.';
+   const shapes=data.shapes.filter(s=>s.category===filter);
+   for(let z=0;z<6;z++){
+    const ss=shapes.filter(s=>s.zone===z);if(!ss.length)continue;
+    const block=make('div','ceZone');block.append(make('h3','','Cases '+(z*4+1)+'–'+(z*4+4)));
+    const grid=make('div','ceGrid');for(const s of ss.slice(0,limit))grid.append(card(s));block.append(grid);
+    if(ss.length>limit)block.append(control('Voir les '+ss.length+' positions',()=>{limit=5;render()},'ceMore'));results.append(block);
+   }
+   if(options.targets?.length&&target.value&&Number(capo.value)!==options.targets.find(p=>p.id===target.value)?.capo)status.textContent+=' · Capo différent de la séquence : consultation uniquement.';
+  }
+  function search(){const info=mt.explorerChordInfo(input.value);query=info?.label||input.value.trim();chosen='';filter='exact';limit=2;render()}
+  form.onsubmit=e=>{e.preventDefault();search()};capo.onchange=()=>{if(input.value.trim()!==query&&mt.explorerChordInfo(input.value)?.label!==query)search();else render()};target.onchange=()=>{capo.value=String(options.targets.find(x=>x.id===target.value)?.capo||0);render()};
+  d.append(top,form,styles,variants,types,status,results);d.addEventListener('close',()=>d.remove(),{once:true});
+  // Prevent Mac document-level chord keyboard shortcuts while this tool is open.
+  d.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
+  document.body.append(d);d.showModal();if(input.value)search();else{render();input.focus()}
+ }
+ window.ChordExplorer={open};
+})();
