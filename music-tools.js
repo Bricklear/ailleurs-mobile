@@ -265,11 +265,23 @@ return {explorerChordInfo,explorerChord,explorerVariants,analyze,chordInfo,trans
   const top=make('div','ceTop'),title=make('h2','','Autres positions'),close=control('Fermer',()=>d.close(),'ceClose');top.append(title,close);
   const form=make('form','ceForm'),nameWrap=make('label','ceField','Accord entendu'),input=make('input');input.type='text';input.placeholder='Ex. Am9, Cmaj7, Sol7';input.value=options.initial||'';input.autocapitalize='off';input.spellcheck=false;nameWrap.append(input);
   const capoWrap=make('label','ceField','Capodastre'),capo=make('select');
-  for(let c=0;c<=12;c++){const t=make('option','',c?'Case '+c:'Sans capo');t.value=String(c);capo.append(t)}capo.value=String(options.capo||0);capoWrap.append(capo);
+  for(let c=0;c<=12;c++){const t=make('option','',c?'Case '+c:'Sans capo');t.value=String(c);capo.append(t)}capo.value=String(options.capo||0);capo.disabled=!!options.lockedCapo;capoWrap.append(capo);
   const submit=control('Rechercher',()=>{},'ceSearch');submit.type='submit';submit.onclick=null;form.append(nameWrap,capoWrap,submit);
   const targetWrap=make('label','ceField ceTarget','Ajouter à la séquence'),target=make('select');
   if(options.targets?.length){for(const p of options.targets){const t=make('option','',p.name+(p.capo?' · Capo '+p.capo:''));t.value=p.id;target.append(t)}target.value=options.targetId||options.targets[0].id;targetWrap.append(target);form.append(targetWrap)}
   const styles=make('div','ceTabs'),variants=make('div','ceVariants'),types=make('div','ceTabs ceTypes'),status=make('p','ceStatus'),results=make('div','ceResults');
+  const references=make('div','ceReferences');
+  function reference(title,shape){
+   if(!shape||!Array.isArray(shape.frets)||shape.frets.length!==6)return;
+   const cell=make('div','ceReference'),pic=make('div','ceReferenceDiagram'),desc=make('div','ceReferenceText');
+   pic.innerHTML=drawing(shape,Number(shape.capo)||0);
+   desc.append(make('strong','',title),make('span','',shape.label||''),make('small','',shape.frets.map(f=>f<0?'×':String(f)).join('  ')),make('small','',shape.capo?'Capo '+shape.capo:'Sans capo'));
+   cell.append(pic,desc);references.append(cell);
+  }
+  if(options.original){reference('Doigté original',options.original);if(options.current&&!options.sameOriginal)reference('Doigté actuel',options.current)}
+  else if(options.current)reference('Doigté actuel',options.current);
+  let resetChosenCard=null,applying=false;
+
   let style='all',filter='exact',query='',chosen='',data=null,choices=[],limit=2;
   const styleNames=[['all','Toutes positions'],['jazz','Jazz'],['bossa','Bossa'],['funk','Funk']];
   const filters=[['exact','Même accord'],['inversions','Renversements'],['reduced','Allégés']];
@@ -294,7 +306,21 @@ return {explorerChordInfo,explorerChord,explorerVariants,analyze,chordInfo,trans
    if(shape.missing.length)sub.textContent+=' · sans '+shape.missing.map(p=>pcNames[p]).join(', ');
    tile.append(head,sub);const diagram=make('div','ceDiagram');diagram.innerHTML=drawing(shape,Number(capo.value));tile.append(diagram);
    const fretText=shape.frets.map(f=>f<0?'×':String(f)).join('  ');tile.append(make('div','ceFrets',fretText));
-   if(options.onAdd&&options.targets?.length){
+   if(options.onApply&&options.canApply?.(shape,Number(capo.value))!==false){
+    const confirmButton=control('Choisir',()=>{},'ceApply'),cancel=control('Annuler',()=>{},'ceCancel'),feedback=make('small','ceApplyFeedback');
+    cancel.hidden=true;feedback.hidden=true;
+    function reset(){tile.classList.toggle('ceSelected',false);confirmButton.textContent='Choisir';cancel.hidden=true;feedback.hidden=true;confirmButton.onclick=choose}
+    function choose(){
+     if(applying)return;resetChosenCard?.();tile.classList.toggle('ceSelected',true);confirmButton.textContent='Appliquer ce doigté';cancel.hidden=false;feedback.hidden=false;feedback.textContent='L’original reste conservé.';resetChosenCard=reset;
+     confirmButton.onclick=async()=>{
+      if(applying)return;applying=true;confirmButton.disabled=true;cancel.disabled=true;
+      try{await options.onApply(shape,Number(capo.value));d.close()}catch(e){feedback.textContent=e.message||'Impossible de modifier cet accord.';confirmButton.disabled=false;cancel.disabled=false}finally{applying=false}
+     };
+    }
+    confirmButton.onclick=choose;cancel.onclick=()=>{if(!applying){reset();resetChosenCard=null}};
+    tile.append(confirmButton,cancel,feedback);
+   }
+   if(!options.onApply&&options.onAdd&&options.targets?.length){
     const t=options.targets.find(t=>t.id===target.value),can=t&&Number(capo.value)===t.capo&&options.canAdd?.(shape,t.capo)!==false;
     if(can){const add=control('Ajouter',async()=>{add.disabled=true;try{await options.onAdd(shape,Number(capo.value),target.value);status.textContent=shape.label+' ajouté à '+t.name+'.';add.textContent='Ajouté';}catch(e){status.textContent=e.message||'Impossible d’ajouter cet accord.';add.disabled=false}});tile.append(add)}
    }
@@ -302,6 +328,7 @@ return {explorerChordInfo,explorerChord,explorerVariants,analyze,chordInfo,trans
    return tile;
   }
   function render(){
+   resetChosenCard=null;
    tabs(styles,styleNames,style,id=>{style=id;chosen='';filter='exact';limit=2;render()});
    showVariants();results.replaceChildren();types.replaceChildren();
    if(!query){status.textContent='Entre le nom d’un accord pour explorer le manche.';return}
@@ -324,7 +351,7 @@ return {explorerChordInfo,explorerChord,explorerVariants,analyze,chordInfo,trans
   }
   function search(){const info=mt.explorerChordInfo(input.value);query=info?.label||input.value.trim();chosen='';filter='exact';limit=2;render()}
   form.onsubmit=e=>{e.preventDefault();search()};capo.onchange=()=>{if(input.value.trim()!==query&&mt.explorerChordInfo(input.value)?.label!==query)search();else render()};target.onchange=()=>{capo.value=String(options.targets.find(x=>x.id===target.value)?.capo||0);render()};
-  d.append(top,form,styles,variants,types,status,results);d.addEventListener('close',()=>d.remove(),{once:true});
+  d.append(top,form);if(references.children.length)d.append(references);d.append(styles,variants,types,status,results);d.addEventListener('close',()=>d.remove(),{once:true});
   // Prevent Mac document-level chord keyboard shortcuts while this tool is open.
   d.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
   document.body.append(d);d.showModal();if(input.value)search();else{render();input.focus()}

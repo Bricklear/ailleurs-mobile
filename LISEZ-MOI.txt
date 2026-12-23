@@ -1,3 +1,5 @@
+Mobile 1.6.18 — Toucher un accord dans sa séquence ouvre Autres positions avec son nom, son capo et son doigté ; original préservé sur Mac également consultable.
+
 Mobile 1.6.17 — Autres positions d’accords : exploration du manche, Jazz, Bossa, Funk, capo, positions exactes, renversements et allégés. Consultation sans modifier la grille.
 
 Mobile 1.6.16 — Miniatures dans le Carnet et labels Expo directement sur les photographies. Les six propositions et les labels personnalisés sont disponibles dans le filtre même avant classement.
