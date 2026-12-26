@@ -1,0 +1,18 @@
+.photoCropDialog{box-sizing:border-box;width:min(680px,calc(100vw - 20px));max-width:calc(100vw - 20px);max-height:calc(100vh - 26px);padding:16px;border:1px solid #38616d;border-radius:12px;background:#102b38;color:#e5f1f3;overflow:auto}
+.photoCropDialog::backdrop{background:rgba(3,14,21,.78)}
+.photoCropDialog h3{margin:0 0 6px;font-size:19px}
+.photoCropHint{font-size:13px;color:#a8c0c9;margin:0 0 12px;line-height:1.4}
+.photoCropStage{display:flex;justify-content:center;align-items:center;background:#091b25;padding:12px;overflow:hidden;border-radius:6px}
+.photoCropSurface{position:relative;max-width:100%;flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.photoCropSurface .photoCropSource{display:block;width:100%;height:100%;object-fit:fill;max-width:none;max-height:none;pointer-events:none}
+.photoCropFrame{position:absolute;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 2000px rgba(0,0,0,.54);cursor:move;touch-action:none}
+.photoCropHandle{position:absolute!important;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;transform:translate(-50%,-50%);z-index:2;touch-action:none;cursor:crosshair}
+.photoCropHandle::after{content:'';position:absolute;left:8px;top:8px;width:13px;height:13px;background:#fff;border:1px solid #344b52;box-shadow:0 1px 5px #0008;border-radius:2px}
+.handle-nw{left:0;top:0}.handle-n{left:50%;top:0}.handle-ne{left:100%;top:0}.handle-e{left:100%;top:50%}.handle-se{left:100%;top:100%}.handle-s{left:50%;top:100%}.handle-sw{left:0;top:100%}.handle-w{left:0;top:50%}
+.photoCropTools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:12px}
+.photoCropTools button{min-height:42px;padding:8px 13px;background:#173d49;border:1px solid #416370;border-radius:7px;color:#e5f1f3}
+.photoCropTools .photoCropConfirm{background:#23686d;border-color:#5a9da0;font-weight:650}
+.photoCropPreview{display:flex!important;align-items:center;justify-content:center;width:100%;min-width:0;overflow:hidden}
+.photoCropPreview canvas{display:block;max-width:100%;max-height:65vh;width:auto;height:auto;object-fit:contain}
+.photoCropPreview.photoCropThumb{height:100%;width:100%;min-height:0}
+.photoCropPreview.photoCropThumb canvas{width:100%;height:100%;max-height:100%;object-fit:contain}

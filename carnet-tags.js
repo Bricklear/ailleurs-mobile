@@ -13,6 +13,7 @@ window.CarnetTags = (() => {
     ['son','Son','#4bafad',/(?:\bson\s+(?:de|du|des|global)|\btimbre\b|\btextur\w*|\bsound\s*design\b|\breverb\w*|\breverber\w*|\bsatur\w*)/],
     ['production','Production','#48a7b9',/(?:\bproducti\w*|\bprod\b|\bmix\b|\bmixage\b|\bmixe\b|\bmastering\b)/],
     ['harmonie','Harmonie','#829cc8',/(?:\bharmoni\w*|\baccord\w*|\bprogression\s+(?:harmonique|d.accords))/],
+    ['accord','Accord','#f1b94c',/(?:\baccords?\b|\bdoigte\w*\b|\bvoicings?\b)/],
     ['paroles','Paroles','#b88773',/(?:\bparol\w*|\btexte\b|\bcitation\b|\bphrase\s+(?:du|de|chantee|qui|et)|\bvers\s+(?:du|de|qui))/],
     ['interpretation','Interprétation','#ad81b8',/(?:\binterpret\w*|\bphrase\w*\s+(?:vocal|du\s+chant)|\bmaniere\s+(?:de\s+chanter|dont\s+(?:elle|il|on)\s+(?:est\s+)?chante\w*)|\bdiction\b|\bexpressiv\w*)/],
     ['arrangement','Arrangement','#8baa9b',/(?:\barrangement\w*|\binstrumentation\b|\borchestration\b|\bsuperpos\w*|\bentree\s+des?\s+instrument\w*)/]

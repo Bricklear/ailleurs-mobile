@@ -110,7 +110,7 @@
    const proposal={
     format:'ailleurs-mobile-carnet-edit-v1',id:uid(),entryId:item.id,
     action:remove?'delete':'update',
-    base:{name:String(item.name||''),category:item.category,sampleTag:item.sampleTag||'',note:item.note||'',tags:CarnetTags.valid(item.tags),cultureTags:CultureTags.valid(item.cultureTags),photoSeries:CarnetMedia.label(item.photoSeries),moments:Array.isArray(item.moments)?item.moments:[]},
+    base:{name:String(item.name||''),category:item.category,sampleTag:item.sampleTag||'',note:item.note||'',tags:CarnetTags.valid(item.tags),cultureTags:CultureTags.valid(item.cultureTags),photoSeries:CarnetMedia.label(item.photoSeries),photoCrop:PhotoCrop.normalize(item.photoCrop),moments:Array.isArray(item.moments)?item.moments:[]},
     ...(remove?{}:{changes}),...(lastEdit?{after:lastEdit.id}:{}),
     created:now(),sent:false
    };
@@ -311,7 +311,12 @@
   for(const file of files){const error=CarnetMedia.validate(file,target==='expo');if(error){errors.push(file.name+' : '+error);continue}
    const mime=CarnetMedia.mime(file),normalized=file.type===mime?file:new File([file],file.name,{type:mime,lastModified:file.lastModified});
    const cat=target==='expo'?'photographies':chosen==='all'?CarnetMedia.category(normalized):chosen;
-   const item=fileItem(normalized,cat);if(target==='expo'&&chosenSeries!=='all')item.photoSeries=chosenSeries;items.push(item);
+   const item=fileItem(normalized,cat);
+   if(mime.startsWith('image/')&&files.length===1){
+    try{const crop=await PhotoCrop.open(normalized,[],{importing:true});if(crop===null)continue;if(crop.length)item.photoCrop=crop}
+    catch(e){if(!confirm(e.message+' Conserver la photo entière ?'))continue}
+   }
+   if(target==='expo'&&chosenSeries!=='all')item.photoSeries=chosenSeries;items.push(item);
   }
   if(items.length)try{await keepItems(items);revealNewItems(target)}catch(err){errors.push('Import non enregistré : '+err.message)}
   if(errors.length)alert(errors.join('\n'));
@@ -334,7 +339,13 @@
    let file=item.file instanceof Blob?item.file:item.file?.mobileRef?await mobileMedia(item.file):item.asset?await mobileMedia({mobileRef:true,asset:item.asset}):null;
    if(!file)throw Error('Fichier non disponible sur cet appareil');
    activeObjectURL=URL.createObjectURL(file.type===type?file:file.slice(0,file.size,type));
-   if(type.startsWith('image/')){const im=node('img','mobile150-image');im.src=activeObjectURL;im.alt=item.name;im.onerror=()=>{im.replaceWith(node('p',null,'Aperçu non compatible avec cet appareil. Le fichier original est conservé.'))};wrap.append(im)}
+   if(type.startsWith('image/')){
+    const photo=node('div','mobile150-photo-display');
+    const draw=()=>{const im=node('img','mobile150-image');im.alt=item.name;im.onerror=()=>{photo.replaceChildren(node('p',null,'Aperçu non compatible avec cet appareil. Le fichier original est conservé.'))};photo.replaceChildren(PhotoCrop.preview(im,item.photoCrop));im.src=activeObjectURL};
+    draw();wrap.append(photo);
+    const cropButton=act('Recadrer',async()=>{cropButton.disabled=true;try{const next=await PhotoCrop.open(file,item.photoCrop);if(next!==null&&!PhotoCrop.same(next,item.photoCrop)){await changeCarnetItem(item,{photoCrop:next});item.photoCrop=next;draw()}}catch(e){alert(e.message)}finally{cropButton.disabled=false}});
+    wrap.append(cropButton);
+   }
    else if(type.startsWith('audio/')){let audio=node('audio');audio.src=activeObjectURL;audio.controls=true;wrap.append(audio)}
    else {const link=node('a',null,'Ouvrir le document');link.href=activeObjectURL;link.target='_blank';link.rel='noopener';wrap.append(link)}
   }catch(e){wrap.append(node('p',null,e.message))}
@@ -344,7 +355,7 @@
  const thumbURLs=new Set();
  let thumbObserver=null,thumbQueue=[],thumbActive=0;
  function clearThumbs(){thumbObserver?.disconnect();thumbObserver=null;thumbQueue=[];for(const u of thumbURLs)URL.revokeObjectURL(u);thumbURLs.clear()}
- function pumpThumbs(){while(thumbActive<2&&thumbQueue.length){const [item,host]=thumbQueue.shift();if(!host.isConnected)continue;thumbActive++;void (async()=>{try{const blob=await mobileMedia(item.file||{mobileRef:true,asset:item.asset});if(!host.isConnected)return;const type=CarnetMedia.mime(blob,item.originalName),u=URL.createObjectURL(blob.type===type?blob:blob.slice(0,blob.size,type));thumbURLs.add(u);const img=node('img');img.alt=CarnetMedia.title(item)||'Photographie';img.onerror=()=>{if(host.isConnected)host.replaceChildren(node('span',null,'Aperçu indisponible'));URL.revokeObjectURL(u);thumbURLs.delete(u)};img.src=u;host.replaceChildren(img)}catch{if(host.isConnected)host.replaceChildren(node('span',null,'Toucher pour ouvrir'))}finally{thumbActive--;pumpThumbs()}})()}}
+ function pumpThumbs(){while(thumbActive<2&&thumbQueue.length){const [item,host]=thumbQueue.shift();if(!host.isConnected)continue;thumbActive++;void (async()=>{try{const blob=await mobileMedia(item.file||{mobileRef:true,asset:item.asset});if(!host.isConnected)return;const type=CarnetMedia.mime(blob,item.originalName),u=URL.createObjectURL(blob.type===type?blob:blob.slice(0,blob.size,type));thumbURLs.add(u);const img=node('img');img.alt=CarnetMedia.title(item)||'Photographie';img.onerror=()=>{if(host.isConnected)host.replaceChildren(node('span',null,'Aperçu indisponible'));URL.revokeObjectURL(u);thumbURLs.delete(u)};host.replaceChildren(PhotoCrop.preview(img,item.photoCrop,true));img.src=u}catch{if(host.isConnected)host.replaceChildren(node('span',null,'Toucher pour ouvrir'))}finally{thumbActive--;pumpThumbs()}})()}}
  function queueThumb(item,host){if('IntersectionObserver' in window){if(!thumbObserver)thumbObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){thumbObserver?.unobserve(e.target);thumbQueue.push([e.target.__expoItem,e.target]);pumpThumbs()}},{rootMargin:'100px'});host.__expoItem=item;thumbObserver.observe(host)}else setTimeout(()=>{if(host.isConnected){thumbQueue.push([item,host]);pumpThumbs()}},0)}
  function photoPreview(item,cls){
   const preview=act('Chargement…',()=>void showFile(item),cls);

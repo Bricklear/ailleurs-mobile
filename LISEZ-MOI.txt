@@ -1,3 +1,8 @@
+ailleurs. RC16.120 · build 200141 / Mobile 1.6.20
+Carnet / Musique : nouvelle étiquette Accord, avec filtre et couleur, sans modifier les étiquettes existantes.
+Carnet et Expo : recadrage libre d'une photo à la prise de vue, à l'import individuel ou depuis son aperçu. Déplacer le cadre ou ajuster ses bords ; Photo entière rétablit l'image complète, Valider conserve le cadrage. Les lots restent importés sans interruption.
+Recadrage non destructif : seules quatre coordonnées sont conservées et synchronisées. Le fichier d'origine, PNG ou autre format, reste inchangé, téléchargeable et sans doublon. Installer le Mac avant de synchroniser les nouveaux cadrages et le label Accord.
+
 Mobile 1.6.19 — Grilles Guitare / Piano, doigté réel et positions pour deux mains, écoute et export MIDI de chaque accord ou séquence. Les accords d’origine sont inchangés.
 
 Mobile 1.6.18 — Toucher un accord dans sa séquence ouvre Autres positions avec son nom, son capo et son doigté ; original préservé sur Mac également consultable.
