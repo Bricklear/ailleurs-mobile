@@ -162,16 +162,23 @@ $('textKeep').onclick=keepTextEditor;$('textCancel').onclick=cancelTextEditor;$(
 function render(){normalizeGains(state);normalizeGrid(state);renderNav();let s=song();$('details').replaceChildren(elem('h1',s?.name||'Captures'),elem('p',s?[s.bpm?s.bpm+' BPM':'',s.key?capoKey(s):'',capoValue(s)?'Capo '+capoValue(s)+' · doigtés relatifs':''].filter(Boolean).join(' · '):'Enregistre une idée, puis retrouve-la sur ton Mac.'));$('lyrics').replaceChildren();$('notes').replaceChildren();if(isAtelierSong(s))$('details').append(elem('small','Chanson en cours · Atelier','atelierSongStatus'));if(s){const suggestion=MusicTools.analyze(s,chordName);if(suggestion){const keyHint=elem('small','Tonalité suggérée : '+suggestion.display+' ('+suggestion.confidence+')','mobileKeyHint');keyHint.title=suggestion.reason+' Essaie de terminer sur '+suggestion.tonicChord+'.';$('details').append(keyHint)}}const im=mobilePhoto(s);mobileTint(s,im?.data?im:null);if(s){if(!isIdea(s)){$('lyrics').append(textPanel(s,'lyrics'),textPanel(s,'lyricsRight'));if(im){const photo=elem('img',undefined,'mobileSongPhoto');photo.alt=im.name||'Photographie de la chanson';$('lyrics').append(photo);if(im.data)photo.src=im.data;else{void (async()=>{try{const blob=await mobileMedia({mobileRef:true,asset:im.asset}),data=await blob64(blob);if(photo.isConnected&&song()===s){photo.src=data;mobileTint(s,{...im,data})}}catch(e){if(photo.isConnected){photo.alt='Photo : '+(e?.message||String(e));}}})()}}}$('notes').append(textPanel(s,'notes'));mobileLinks($('notes'),s)}renderChordSequences(s);if(s&&!isIdea(s))renderScenes();else $('scenes').replaceChildren();renderDrafts();window.MobileNarrative?.render(s);window.MobileSongSheet?.render(s,isIdea(s),state);setTab(tab)}
 function renderChordSequences(s){
  const host=$('chords');host.replaceChildren();if(!s)return;
- const explorer=button('Autres positions',()=>window.ChordExplorer.open({capo:capoValue(s)}));explorer.className='mobileChordExplorerButton';host.append(explorer);
+ const piano=!!window.PianoUI?.isPiano();
+ if(window.PianoUI){const toolbar=elem('div',undefined,'pianoGridControls');window.PianoUI.mountToolbar(toolbar,{song:s,onChange:()=>renderChordSequences(s)});host.append(toolbar)}
+ if(!piano){const explorer=button('Autres positions',()=>window.ChordExplorer.open({capo:capoValue(s)}));explorer.className='mobileChordExplorerButton';host.append(explorer)}
+
  let open=mobileChordViews.get(s.id);if(!open){open=new Set();mobileChordViews.set(s.id,open)}
  for(const p of s.parts||[]){
   const disclosure=elem('details',undefined,'mobile166-chord-part');disclosure.open=open.has(p.id);
   const title=elem('summary',undefined,'mobile166-chord-heading'),label=elem('strong',p.name+(Number.isInteger(p.capo)?p.capo?' · Capo '+p.capo:' · Sans capo':'')),count=(p.chords||[]).length;
   title.append(label,elem('span',count+' accord'+(count===1?'':'s'),'mobile166-chord-count'));
-  const ctx=capoContext(s,p),capo=capoValue(ctx);let g=elem('div',undefined,'chordGrid');for(const c of p.chords||[]){let baseLabel=c.name||chordName(c),heard=c.soundingName||capoChordText(baseLabel,ctx);
+  const ctx=capoContext(s,p),capo=capoValue(ctx);let g=elem('div',undefined,'chordGrid'+(piano?' pianoChordGrid':''));for(const c of p.chords||[]){
+ if(piano){const label=c.soundingName||capoChordText(c.name||chordName(c),ctx),card=button('',()=>window.PianoUI.openChord({song:s,part:p,chord:c,capo,label}));card.className='chord';window.PianoUI.previewCard(card,c,capo,label);g.append(card);continue}
+let baseLabel=c.name||chordName(c),heard=c.soundingName||capoChordText(baseLabel,ctx);
  const current={...c,capo,label:heard},original=c.fingeringOriginal,reference=original&&Array.isArray(original.frets)&&original.frets.length===6?{...original,label:original.soundingName||capoChordText(original.name||chordName(original),{capo:original.capo})}:null;
  let d=button('',()=>window.ChordExplorer.open({initial:heard,capo,current,original:reference,sameOriginal:!!reference&&['frets','first','barre','name','soundingName','slides','slideNext','capo'].every(k=>JSON.stringify(current[k])===JSON.stringify(reference[k]))}));d.className='chord chordExplorerSource';d.title='Autres positions de '+heard;d.append(elem('strong',heard));d.append(elem('small','Doigté '+baseLabel+(capo?' · Capo '+capo:' · sans capo'),'capoPosition'));if(c.soundingName&&c.soundingName!==capoChordText(baseLabel,ctx))d.append(elem('small','Vérifier le doigté · accord cible conservé','mobileCapoTarget'));d.insertAdjacentHTML('beforeend',diagram(c));g.append(d)}
-  disclosure.append(title,g);host.append(disclosure);
+  disclosure.append(title);
+  if(piano&&count){const midi=button('MIDI séquence',()=>window.PianoUI.exportSequence(s,p,capo));midi.className='pianoMidiButton';disclosure.append(midi)}
+  disclosure.append(g);host.append(disclosure);
   disclosure.ontoggle=()=>{if(!disclosure.isConnected)return;if(disclosure.open)open.add(p.id);else open.delete(p.id)};
  }
 }

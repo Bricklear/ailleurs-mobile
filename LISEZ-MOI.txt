@@ -1,3 +1,5 @@
+Mobile 1.6.19 — Grilles Guitare / Piano, doigté réel et positions pour deux mains, écoute et export MIDI de chaque accord ou séquence. Les accords d’origine sont inchangés.
+
 Mobile 1.6.18 — Toucher un accord dans sa séquence ouvre Autres positions avec son nom, son capo et son doigté ; original préservé sur Mac également consultable.
 
 Mobile 1.6.17 — Autres positions d’accords : exploration du manche, Jazz, Bossa, Funk, capo, positions exactes, renversements et allégés. Consultation sans modifier la grille.
