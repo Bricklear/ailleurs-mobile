@@ -1,3 +1,6 @@
+ailleurs. RC16.123 · build 200144 / Mobile 1.6.23
+Carnet et Expo : mosaïque compacte par colonnes. Les notes, photos, documents, samples et références Spotify/YouTube gardent leur hauteur naturelle. Les vignettes suivantes remontent dans la colonne disponible la plus courte ; fini les trous imposés par des rangées de hauteur identique. Les références musicales titre seul sont moins hautes. Recalcul de la disposition à l'ouverture des menus, au chargement des images et lors d'un redimensionnement. Ordre des données, labels, médias et synchronisation inchangés.
+
 ailleurs. RC16.122 · build 200143 / Mobile 1.6.22
 Carnet : les vignettes de notes présentent le titre, jusqu'à cinq lignes du texte, deux étiquettes (et le nombre d'autres), le classement et l'état de synchronisation mobile. La vignette entière est cliquable. Les vignettes s'alignent sur leur rangée sans la limite de hauteur des anciennes cartes de titres. La lecture d'une note ouverte montre tout le texte, avec les sauts de ligne. Les références musicales sans note restent compactes ; les photos restent inchangées. Aucun changement de données ou de synchronisation, ni des recadrages existants.
 

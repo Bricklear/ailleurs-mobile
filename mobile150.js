@@ -458,7 +458,7 @@
  function update(){
   if(!initialized)return;
   if(selected){frontPage=null;if(area!==areaFor(selected))area=areaFor(selected)}
-  clearThumbs();panel.replaceChildren();
+  clearThumbs();window.AilleursMasonry?.clear();panel.replaceChildren();
   window.MobileIdentity?.renderPortrait($('mobileArtist'),state,frontPage==='artist');
   const carnetDetail=area==='carnet'&&!!selected&&state.songs.some(x=>x.id===selected);
   searchWrap.hidden=!!frontPage||carnetDetail;
@@ -508,6 +508,7 @@
    if(!results.length)list.append(node('p','mobile150-empty','Aucun élément dans cette catégorie.'));
    else for(const i of results)list.append(card(i));
    panel.append(list);
+   if(area==='carnet'||area==='expo')window.AilleursMasonry?.mount(list,'.mobile150-card');
   }
   saveView();
  }
