@@ -1,3 +1,6 @@
+ailleurs. RC16.121 · build 200142 / Mobile 1.6.21
+Carnet : zone d'écriture agrandie (10 lignes, hauteur adaptative sur mobile), à la création et à la modification des notes. Les étiquettes, le lien et le classement sont repliables dans le même formulaire ; aucun champ ni donnée supprimé. Les boutons Annuler et Conserver restent plus accessibles. Sur Mac, la fenêtre et la zone de note sont également agrandies. Recadrage et label Accord conservés.
+
 ailleurs. RC16.120 · build 200141 / Mobile 1.6.20
 Carnet / Musique : nouvelle étiquette Accord, avec filtre et couleur, sans modifier les étiquettes existantes.
 Carnet et Expo : recadrage libre d'une photo à la prise de vue, à l'import individuel ou depuis son aperçu. Déplacer le cadre ou ajuster ses bords ; Photo entière rétablit l'image complète, Valider conserve le cadrage. Les lots restent importés sans interruption.

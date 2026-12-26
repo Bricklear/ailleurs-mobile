@@ -150,3 +150,17 @@ button.mobile168-thumb.selected{border:2px solid #79c6c0}
 .expo-foot .expo-label-picker{flex:1;min-width:0;max-width:100%;width:0;font:inherit;font-size:12px;min-height:36px;padding:4px 5px;border:1px solid #32606d;border-radius:6px;background:#153e4c;color:#c5dadd}
 .expo-foot .expo-label-picker.has-label{color:#8ed8cc;font-weight:650}
 .expo-foot .mobile151-menu-button{flex:0 0 auto;margin:0;padding:2px 6px!important;min-width:36px}
+
+/* Mobile 1.6.21 — le Carnet est d'abord un espace d'écriture. */
+dialog.carnet-note-dialog{width:min(640px,calc(100vw - 14px));max-width:calc(100vw - 14px);padding:14px;max-height:calc(100dvh - 16px)}
+.carnet-writing-form{gap:9px}
+.carnet-writing-form h3{margin:0 0 4px}
+.carnet-writing-form>label,.carnet-writing-form .carnet-note-options label{margin:4px 0}
+.carnet-writing-form>label{font-size:14px}
+.carnet-writing-form textarea.carnet-writing-area{display:block;min-height:230px;max-height:max(230px,58dvh);font-size:16px;line-height:1.55;resize:vertical;overflow-y:auto;scroll-margin:10px}
+.carnet-note-options{border:1px solid #3b616d;border-radius:8px;padding:0 10px;background:#102b38;min-width:0}
+.carnet-note-options>summary{cursor:pointer;min-height:44px;padding:11px 0;line-height:1.5;color:#d4e5e9;font-size:14px;font-weight:600}
+.carnet-note-options[open]{padding-bottom:10px}
+.carnet-note-options[open]>summary{margin-bottom:5px;border-bottom:1px solid #355361}
+.carnet-writing-form .mobile150-form-buttons{position:sticky;bottom:-1px;padding:8px 0 2px;background:#12313e;z-index:1}
+.carnet-writing-form .mobile150-form-buttons button{min-height:44px}

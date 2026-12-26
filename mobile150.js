@@ -121,22 +121,30 @@
   if(changes?.category){area=changes.category==='photographies'?'expo':'carnet';category[area]=area==='expo'?'all':changes.category;resetCarnetFilters();saveView()}update();status(remove?'Suppression enregistrée sur le téléphone · à synchroniser':'Modification enregistrée sur le téléphone · à synchroniser');
   if(driveSession||driveAccess)void autoDrive();
  }
+ // Laisser le texte grandir sans recréer la note, ni toucher au curseur.
+ function noteWritingSpace(note){
+  note.rows=10;note.classList.add('carnet-writing-area');
+  const fit=()=>{if(!note.isConnected||!note.clientWidth)return;note.style.height='auto';note.style.height=(note.scrollHeight+2)+'px'};
+  note.addEventListener('input',fit);requestAnimationFrame(fit);
+  return fit;
+ }
  function editCarnetItem(item,existingDialog=null){
   const d=existingDialog||node('dialog','mobile150-dialog'),form=node('form','mobile150-note-form');
-  if(existingDialog)d.replaceChildren();
+  if(existingDialog)d.replaceChildren();d.classList.add('carnet-note-dialog');form.classList.add('carnet-writing-form');
   const title=node('h3',null,'Modifier « '+item.name+' »');form.append(title);
   const nameLabel=node('label',null,'Nom'),name=node('input');name.required=true;name.maxLength=160;name.value=item.name;nameLabel.append(name);form.append(nameLabel);
   const categoryLabel=node('label',null,'Emplacement'),cat=node('select');
   const choices=[['photographies','EXPO · Photographies'],['libre','CARNET · Note personnelle'],['musique','CARNET · Musique'],['culture','CARNET · Culture'],['samples','CARNET · Samples']];
   for(const [value,text] of choices){const option=node('option',null,text);option.value=value;cat.append(option)}
   cat.value=categoryForItem(item)==='photographies'?'photographies':categoryForItem(item);
-  categoryLabel.append(cat);form.append(categoryLabel);
-  const noteLabel=node('label',null,'Ma remarque (facultative)'),note=node('textarea');note.rows=4;note.value=item.note||'';noteLabel.append(note);form.append(noteLabel);
-  const seriesLabel=node('label',null,'Label photo (facultatif)'),series=node('input');series.maxLength=80;series.value=item.photoSeries||'';series.placeholder='Paysages, Lumières…';series.setAttribute('list','expoSeriesSuggestions');const choicesList=node('datalist');choicesList.id='expoSeriesSuggestions';for(const val of [...new Set([...CarnetMedia.series,...CarnetMedia.seriesOptions(currentItems())])]){const opt=node('option');opt.value=val;choicesList.append(opt)}const seriesSelect=node('select');const emptySeries=node('option',null,'Choisir un label…');emptySeries.value='';seriesSelect.append(emptySeries);for(const val of [...new Set([...CarnetMedia.series,...CarnetMedia.seriesOptions(currentItems())])]){const opt=node('option',null,val);opt.value=val;seriesSelect.append(opt)}seriesSelect.onchange=()=>{if(seriesSelect.value)series.value=seriesSelect.value};seriesLabel.append(series,seriesSelect,choicesList);form.append(seriesLabel);
-  const tagHost=node('div','mobile151-tags');form.append(tagHost);const tagsPicker=CarnetTags.mount(note,tagHost,item.tags||[]);const cultureHost=node('div');form.append(cultureHost);const culturePicker=CultureTags.mount(cultureHost,cat,cultureLabels(item));
+  categoryLabel.append(cat);
+  const noteLabel=node('label',null,'Ma remarque (facultative)'),note=node('textarea');note.value=item.note||'';noteLabel.append(note);form.append(noteLabel);noteWritingSpace(note);
+  const details=node('details','carnet-note-options'),summary=node('summary',null,'Étiquettes et classement');details.append(summary,categoryLabel);details.open=item.kind==='file';form.append(details);
+  const seriesLabel=node('label',null,'Label photo (facultatif)'),series=node('input');series.maxLength=80;series.value=item.photoSeries||'';series.placeholder='Paysages, Lumières…';series.setAttribute('list','expoSeriesSuggestions');const choicesList=node('datalist');choicesList.id='expoSeriesSuggestions';for(const val of [...new Set([...CarnetMedia.series,...CarnetMedia.seriesOptions(currentItems())])]){const opt=node('option');opt.value=val;choicesList.append(opt)}const seriesSelect=node('select');const emptySeries=node('option',null,'Choisir un label…');emptySeries.value='';seriesSelect.append(emptySeries);for(const val of [...new Set([...CarnetMedia.series,...CarnetMedia.seriesOptions(currentItems())])]){const opt=node('option',null,val);opt.value=val;seriesSelect.append(opt)}seriesSelect.onchange=()=>{if(seriesSelect.value)series.value=seriesSelect.value};seriesLabel.append(series,seriesSelect,choicesList);details.append(seriesLabel);
+  const tagHost=node('div','mobile151-tags');details.append(tagHost);const tagsPicker=CarnetTags.mount(note,tagHost,item.tags||[]);const cultureHost=node('div');details.append(cultureHost);const culturePicker=CultureTags.mount(cultureHost,cat,cultureLabels(item));
   const typeLabel=node('label',null,'Type de sample (facultatif)'),tag=node('select');
   for(const [value,text] of [['','Sans sous-catégorie'],...SAMPLE_TAGS.filter(x=>x[0]!=='all')]){const opt=node('option',null,text);opt.value=value;tag.append(opt)}
-  tag.value=item.sampleTag||'';typeLabel.append(tag);form.append(typeLabel);
+  tag.value=item.sampleTag||'';typeLabel.append(tag);details.append(typeLabel);
   const typeVisibility=()=>{typeLabel.hidden=cat.value!=='samples';tagHost.hidden=cat.value!=='musique';seriesLabel.hidden=cat.value!=='photographies'};cat.onchange=typeVisibility;typeVisibility();
   const buttons=node('div','mobile150-form-buttons');buttons.append(act('Annuler',()=>d.close()));
   const saveButton=act('Enregistrer',async()=>{
@@ -295,13 +303,14 @@
   anchor.after(m);
  }
  function editNote(reprise=false,link=false){
-  const form=node('form','mobile150-note-form');form.innerHTML='<h3>'+(reprise?'Noter une reprise':'Nouvelle note')+'</h3><label>Titre (facultatif pour une réflexion)<input name="name" maxlength="160" placeholder="Titre ou artiste"></label><label>Mon idée<textarea name="note" rows="4" placeholder="Une phrase, une pensée, une observation…"></textarea></label><div class="mobile151-tags"></div><div class="mobile157-culture-host"></div><label>Lien facultatif<input name="url" type="url" placeholder="https://…"></label><label>Emplacement<select name="category"><option value="libre">Note personnelle · sans catégorie</option><option value="musique">Musique</option><option value="culture">Culture</option><option value="samples">Samples</option></select></label><label class="mobile150-inline"><input type="checkbox" name="reprise"> À reprendre</label><div class="mobile150-form-buttons"><button type="button" class="cancel">Annuler</button><button type="submit">Conserver</button></div>';
+  const form=node('form','mobile150-note-form carnet-writing-form');form.innerHTML='<h3>'+(reprise?'Noter une reprise':'Nouvelle note')+'</h3><label>Titre (facultatif pour une réflexion)<input name="name" maxlength="160" placeholder="Titre ou artiste"></label><label>Mon idée<textarea name="note" rows="10" placeholder="Une phrase, une pensée, une observation…"></textarea></label><details class="carnet-note-options"><summary>Étiquettes, lien et classement</summary><div class="mobile151-tags"></div><div class="mobile157-culture-host"></div><label>Lien facultatif<input name="url" type="url" placeholder="https://…"></label><label>Emplacement<select name="category"><option value="libre">Note personnelle · sans catégorie</option><option value="musique">Musique</option><option value="culture">Culture</option><option value="samples">Samples</option></select></label><label class="mobile150-inline"><input type="checkbox" name="reprise"> À reprendre</label></details><div class="mobile150-form-buttons"><button type="button" class="cancel">Annuler</button><button type="submit">Conserver</button></div>';
   const tagsPicker=CarnetTags.mount(form.elements.note,form.querySelector('.mobile151-tags'));form.elements.category.value=reprise?'musique':(area==='carnet'&&category.carnet!=='all'?category.carnet:link?'culture':'libre');const culturePicker=CultureTags.mount(form.querySelector('.mobile157-culture-host'),form.elements.category,(!reprise&&!link&&form.elements.category.value==='libre')?['reflexion']:[]);const sync=()=>form.querySelector('.mobile151-tags').hidden=form.elements.category.value!=='musique';form.elements.category.addEventListener('change',sync);sync();
-  form.elements.reprise.checked=reprise;const d=node('dialog','mobile150-dialog');d.append(form);document.body.append(d);
+  form.elements.reprise.checked=reprise;const d=node('dialog','mobile150-dialog carnet-note-dialog');d.append(form);document.body.append(d);form.querySelector('details').open=link;noteWritingSpace(form.elements.note);
   form.querySelector('.cancel').onclick=()=>d.close();
   form.onsubmit=async e=>{e.preventDefault();const n=form.elements.name.value.trim()||((form.elements.category.value==='libre'&&form.elements.note.value.trim())?'Réflexion · '+new Date().toLocaleDateString('fr-FR'):''),u=form.elements.url.value.trim();if(!n)return;if(u&&!/^https?:\/\/[^\s]+$/i.test(u)){alert('Lien invalide');return}
    const item={id:uid(),kind:u?'link':'note',category:form.elements.category.value,name:n,note:form.elements.note.value.trim(),url:u,added:now(),reprise:form.elements.reprise.checked,selectedFrom:'mobile',tags:form.elements.category.value==='musique'?tagsPicker.getTags():[],cultureTags:['culture','libre'].includes(form.elements.category.value)?culturePicker.getTags():[],sent:false};
-   try{await keepItem(item);revealNewItems('carnet');d.close()}catch(err){alert(err.message)}
+   const submit=form.querySelector('button[type=submit]');if(submit.disabled)return;submit.disabled=true;
+   try{await keepItem(item);revealNewItems('carnet');d.close()}catch(err){alert(err.message);submit.disabled=false}
   };
   d.onclose=()=>d.remove();d.showModal();if(link)form.elements.url.focus();else form.elements.name.focus();
  }
