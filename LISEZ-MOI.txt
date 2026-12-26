@@ -1,3 +1,6 @@
+ailleurs. RC16.122 · build 200143 / Mobile 1.6.22
+Carnet : les vignettes de notes présentent le titre, jusqu'à cinq lignes du texte, deux étiquettes (et le nombre d'autres), le classement et l'état de synchronisation mobile. La vignette entière est cliquable. Les vignettes s'alignent sur leur rangée sans la limite de hauteur des anciennes cartes de titres. La lecture d'une note ouverte montre tout le texte, avec les sauts de ligne. Les références musicales sans note restent compactes ; les photos restent inchangées. Aucun changement de données ou de synchronisation, ni des recadrages existants.
+
 ailleurs. RC16.121 · build 200142 / Mobile 1.6.21
 Carnet : zone d'écriture agrandie (10 lignes, hauteur adaptative sur mobile), à la création et à la modification des notes. Les étiquettes, le lien et le classement sont repliables dans le même formulaire ; aucun champ ni donnée supprimé. Les boutons Annuler et Conserver restent plus accessibles. Sur Mac, la fenêtre et la zone de note sont également agrandies. Recadrage et label Accord conservés.
 

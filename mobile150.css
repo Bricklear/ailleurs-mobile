@@ -164,3 +164,17 @@ dialog.carnet-note-dialog{width:min(640px,calc(100vw - 14px));max-width:calc(100
 .carnet-note-options[open]>summary{margin-bottom:5px;border-bottom:1px solid #355361}
 .carnet-writing-form .mobile150-form-buttons{position:sticky;bottom:-1px;padding:8px 0 2px;background:#12313e;z-index:1}
 .carnet-writing-form .mobile150-form-buttons button{min-height:44px}
+
+/* Mobile 1.6.22 — vignettes du Carnet : titre, extrait, étiquettes. */
+.mobile150-list .carnet-note-tile{box-sizing:border-box;min-width:0;width:100%;margin:0;padding:11px 10px 10px!important;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;align-self:stretch;gap:7px;min-height:132px;height:auto;max-height:none;text-align:left;white-space:normal;background:#153642;color:#e3eff2;border-left:4px solid #47717e;border-radius:10px;overflow:hidden}
+.mobile150-list .carnet-note-tile.mobile154-tinted{background:color-mix(in srgb,var(--music-tint) 10%,#112e3b)!important;border-left-color:var(--music-tint)!important}
+.carnet-note-tile:focus-visible{outline:2px solid #7ac5c3;outline-offset:2px}
+.carnet-note-tile-title{font-size:14px;font-weight:700;line-height:1.28;color:#f0f7f8;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.carnet-note-tile-text{font-size:12px;font-weight:400;line-height:1.45;color:#d4e4e9;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.carnet-note-tile-foot{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding-top:5px;min-width:0}
+.carnet-note-tile-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.carnet-note-tile-tag{max-width:100%;min-width:0;display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid color-mix(in srgb,var(--note-tag) 38%,#244653);background:#102b38;color:#e0e9ec;border-radius:13px;font-size:10px;line-height:1.25;overflow-wrap:anywhere}
+.carnet-note-tile-tag::before{content:'';flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--note-tag)}
+.carnet-note-tile-more,.carnet-note-tile-meta,.carnet-note-tile-sync{font-size:10px;font-weight:400;line-height:1.35;color:#a8c6ce;overflow-wrap:anywhere}
+.carnet-note-tile-sync{color:#abc8cd}
+.mobile-carnet-full-note{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;padding:10px 12px;border-left:3px solid #4d9293;background:#102b38;border-radius:5px;color:#e7f2f4;margin:0;font-size:15px}

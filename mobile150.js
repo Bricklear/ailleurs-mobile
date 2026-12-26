@@ -260,8 +260,9 @@
   const d=node('dialog','mobile150-dialog mobile153-moments'),inner=node('div');
   inner.append(node('h3',null,item.name));
   if(item.reprise)inner.append(node('small','mobile150-reprise','À reprendre'));
-  if(musicLabels(item).length)inner.append(CarnetTags.display(musicLabels(item)));
-  if(item.note)inner.append(node('p','mobile150-summary',item.note));
+  const noteCategory=categoryForItem(item);
+  if(['culture','libre'].includes(noteCategory)){if(cultureLabels(item).length)inner.append(CultureTags.display(cultureLabels(item)))}else if(musicLabels(item).length)inner.append(CarnetTags.display(musicLabels(item)));
+  if(item.note)inner.append(node('p','mobile-carnet-full-note',item.note));
   const reference=CaptureMoment.parse(item.url);
   if(item.url){const a=node('a',null,reference?.provider==='spotify'?'Écouter sur Spotify':reference?.provider==='youtube'?'Voir sur YouTube':'Ouvrir la source');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';inner.append(a)}
   if(item.moments?.length)inner.append(node('h4',null,'Mes moments · '+item.moments.length));
@@ -276,7 +277,7 @@
    inner.append(row);
   }
   const actions=node('div','mobile156-dialog-actions');
-  actions.append(act('Modifier la référence',()=>editCarnetItem(item,d)));
+  actions.append(act(item.kind==='note'?'Modifier la note':'Modifier la référence',()=>editCarnetItem(item,d)));
   actions.append(act('Supprimer',async()=>{
    if(!confirm('Supprimer définitivement « '+item.name+' » ?'))return;
    try{await changeCarnetItem(item,null,true);d.close()}catch(err){alert(err.message)}
@@ -403,6 +404,23 @@
   const foot=node('div','expo-foot');foot.append(photoLabelPicker(item));const menu=act('⋯',()=>showCarnetActions(c,item),'mobile151-menu-button');menu.setAttribute('aria-label','Options pour '+item.name);foot.append(menu);c.append(foot);
   if(item.pending)c.append(node('small',null,item.sent?'En attente du Mac':'À synchroniser'));return c
  }
+ function writtenNoteTile(i){
+  const cat=categoryForItem(i),cultural=['culture','libre'].includes(cat),defs=cultural?CultureTags.defs:CarnetTags.defs;
+  const tags=(cultural?cultureLabels(i):musicLabels(i)).map(id=>defs.find(x=>x.id===id)).filter(Boolean);
+  const c=act('',()=>displayMusicMoments(i),'mobile150-card carnet-note-tile');
+  c.setAttribute('aria-label','Ouvrir la note '+i.name);
+  if(tags.length){c.style.setProperty('--music-tint',tags[0].color);c.classList.add('mobile154-tinted')}
+  c.append(node('span','carnet-note-tile-title',i.name));
+  if(String(i.note||'').trim())c.append(node('span','carnet-note-tile-text',i.note.trim()));
+  const foot=node('span','carnet-note-tile-foot'),tagRow=node('span','carnet-note-tile-tags');
+  for(const tag of tags.slice(0,2)){const chip=node('span','carnet-note-tile-tag',tag.label);chip.style.setProperty('--note-tag',tag.color);tagRow.append(chip)}
+  if(tags.length>2){const more=node('span','carnet-note-tile-more','+'+(tags.length-2));more.setAttribute('aria-label',(tags.length-2)+' autres étiquettes');tagRow.append(more)}
+  if(tags.length)foot.append(tagRow);
+  const meta=[categoryLabel(cat),...(i.reprise?['À reprendre']:[]),...(i.moments?.length?[i.moments.length+' moment'+(i.moments.length>1?'s':'')]:[])];
+  foot.append(node('span','carnet-note-tile-meta',meta.join(' · ')));
+  if(i.pending)foot.append(node('span','carnet-note-tile-sync',i.sent?'En attente du Mac':'À synchroniser'));
+  c.append(foot);return c;
+ }
  function card(item){
   const c=node('div','mobile150-card');
   if(item.kind==='song'){
@@ -413,6 +431,7 @@
    const a=primaryIdea(item.s);if(a)c.append(act('▶ Écouter',()=>void playNavIdea(a),'mobile150-play'));
   }else{
    const i=item.i;
+   if(area==='carnet'&&(i.kind==='note'||i.kind==='link'&&String(i.note||'').trim()))return writtenNoteTile(i);
    const isPhoto=i.kind==='file'&&CarnetMedia.mime(i.file||i.asset,i.originalName).startsWith('image/');
    if(area==='expo'&&isPhoto)return photoCard(i);
    if(area==='carnet'&&isPhoto){c.classList.add('carnet-photo-card');c.append(photoPreview(i,'carnet-mini-photo'))}
