@@ -1,3 +1,5 @@
+ailleurs. RC16.127 · build 200148 / Mobile 1.6.27
+Capodastre : véritable bordure blanche de 5 pixels autour du capo actif (fiche et séquences). Le réglage hérité est libellé « Capo 2 (global) », par exemple, ou « Sans capo (global) ». Les réglages propres aux séquences restent indépendants. Aucun changement de données, de tonalité, de doigtés ni de synchronisation.
 ailleurs. RC16.126 · build 200147 / Mobile 1.6.26
 Capodastre : cadre blanc épais autour du réglage lorsqu’un capo est actif, sur la fiche chanson et dans les grilles, y compris les séquences qui héritent du capo de la chanson. Sans capo, pas de cadre. Sur mobile, badge Capo encadré dans la fiche et dans les séquences. Aucun changement de données, de tonalité, de doigtés ni de synchronisation.
 ailleurs. RC16.125 · build 200146 / Mobile 1.6.25

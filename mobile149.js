@@ -171,7 +171,7 @@ function renderChordSequences(s){
   const disclosure=elem('details',undefined,'mobile166-chord-part');disclosure.open=open.has(p.id);
   const ctx=capoContext(s,p),capo=capoValue(ctx);
   const title=elem('summary',undefined,'mobile166-chord-heading'),label=elem('strong',p.name+(Number.isInteger(p.capo)&&p.capo===0?' · Sans capo':'')),count=(p.chords||[]).length;
-  title.append(label);if(capo>0)title.append(elem('span','Capo '+capo,'mobileCapoActive'));title.append(elem('span',count+' accord'+(count===1?'':'s'),'mobile166-chord-count'));
+  title.append(label);if(capo>0)title.append(elem('span','Capo '+capo+(Number.isInteger(p.capo)?'':' (global)'),'mobileCapoActive'));title.append(elem('span',count+' accord'+(count===1?'':'s'),'mobile166-chord-count'));
   let g=elem('div',undefined,'chordGrid'+(piano?' pianoChordGrid':''));for(const c of p.chords||[]){
  if(piano){const label=c.soundingName||capoChordText(c.name||chordName(c),ctx),card=button('',()=>window.PianoUI.openChord({song:s,part:p,chord:c,capo,label}));card.className='chord';window.PianoUI.previewCard(card,c,capo,label);g.append(card);continue}
 let baseLabel=c.name||chordName(c),heard=c.soundingName||capoChordText(baseLabel,ctx);

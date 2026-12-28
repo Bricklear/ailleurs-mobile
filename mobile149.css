@@ -57,8 +57,8 @@ dialog.chordExplorerDialog::backdrop{background:#07141bcf}.chordExplorerDialog .
 
 .chordGrid button.chordExplorerSource{color:inherit;text-align:center;cursor:pointer;min-width:0}.chordGrid button.chordExplorerSource:active{border-color:#65c8c0}
 
-/* Mobile 1.6.26 — capodastre actif. */
-.mobileCapoActive{display:inline-flex;align-items:center;border:3px solid #fff;border-radius:8px;padding:4px 8px;color:#fff;font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap;flex:0 0 auto}
+/* Mobile 1.6.27 — capodastre actif. */
+.mobileCapoActive{display:inline-flex;align-items:center;border:5px solid #fff;border-radius:8px;padding:4px 8px;color:#fff;font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap;flex:0 0 auto}
 #details .mobileCapoActive{margin:4px 8px 4px 0}
 .mobile166-chord-heading{flex-wrap:wrap}
 .mobileCapoHint{font-size:12px;color:#a5bac3}
