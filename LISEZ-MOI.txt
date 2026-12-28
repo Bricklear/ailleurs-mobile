@@ -1,3 +1,9 @@
+ailleurs. RC16.124 · build 200145 / Mobile 1.6.24
+Photos : depuis une chanson, le Carnet ou Expo, Déplacer vers… / Copier vers… permet de choisir une destination classée par espace et dossier. Sur Mac, clic droit ou glisser sur les onglets Carnet, Expo, Répertoires (Alt pour copier). La galerie conserve aussi les commandes visibles.
+Les originaux et leurs métadonnées (dont cadrage, étiquettes, série et note) sont conservés. Une copie partage le fichier média par empreinte. Les photos de chanson acceptent PNG/JPEG/WebP/GIF. Sur mobile, demande mise en attente puis appliquée par le Mac après synchronisation Drive ; l'original reste visible jusqu'au prochain manifeste confirmé.
+Le menu de déplacement des fiches et dossiers est regroupé par espace et les chemins des sous-dossiers sont indiqués. EN COURS s'affiche en majuscules sans renommer le dossier.
+Tests simulés : transferts, copie, conservation des octets, échecs de sauvegarde, répétition d'une demande, nettoyage Drive. Synchronisation réelle et manipulation sur appareils à vérifier. Sauvegarder la bibliothèque avant installation.
+
 ailleurs. RC16.123 · build 200144 / Mobile 1.6.23
 Carnet et Expo : mosaïque compacte par colonnes. Les notes, photos, documents, samples et références Spotify/YouTube gardent leur hauteur naturelle. Les vignettes suivantes remontent dans la colonne disponible la plus courte ; fini les trous imposés par des rangées de hauteur identique. Les références musicales titre seul sont moins hautes. Recalcul de la disposition à l'ouverture des menus, au chargement des images et lors d'un redimensionnement. Ordre des données, labels, médias et synchronisation inchangés.
 

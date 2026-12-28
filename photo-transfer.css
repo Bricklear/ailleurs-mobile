@@ -1,0 +1,12 @@
+.photoTransferDialog{background:var(--panel,#102b38);color:#e2eef2;border:1px solid #41626b;border-radius:12px;padding:20px;max-width:min(440px,92vw);width:100%;box-sizing:border-box}
+.photoTransferDialog::backdrop{background:#0009}
+.photoTransferDialog form{display:grid;gap:14px}
+.photoTransferDialog h3{margin:0}
+.photoTransferDialog select{width:100%;min-height:44px;background:#102632;color:inherit}
+.photoTransferActions,.photoTransferButtons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.photoTransferActions{justify-content:flex-end}
+.photoTransferActions button,.photoTransferButtons button{min-height:36px}
+.photoTransferDrop{outline:2px solid #70c4bc!important;outline-offset:2px}
+.mobileTransferPhoto{display:grid;gap:8px;margin:12px 0;padding-bottom:12px;border-bottom:1px solid #41626b}
+.mobileTransferPhoto img{max-height:35vh;max-width:100%;object-fit:contain}
+.mobile150-photo-gallery{margin-top:8px}

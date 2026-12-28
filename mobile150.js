@@ -25,7 +25,7 @@
  function rootFolders(){return state.folders.filter(f=>!isIdeaFolder(f.id)&&!f.parent)}
  function folderDesc(s,root){if(!root)return true;let id=s.folder;const seen=new Set();while(id&&!seen.has(id)){if(id===root)return true;seen.add(id);id=state.folders.find(f=>f.id===id)?.parent||null}return false}
  function options(){
-  if(area==='repertoires')return [['all','Tout'],...rootFolders().map(f=>[f.id,f.name])];
+  if(area==='repertoires')return [['all','Tout'],...rootFolders().map(f=>[f.id,PhotoTransfer.folderName(f.name)])];
   if(area==='atelier')return [['all','Tout'],...IDEA_CATEGORIES.filter(([id])=>!OLD_INSP.has(id))];
   if(area==='expo')return [['all','Toutes les photos'],...CarnetMedia.seriesOptions(currentItems().filter(x=>x.category==='photographies')).map(x=>[x,x])];
   return CATEGORIES[area]||[['all','Tout']];
@@ -55,7 +55,7 @@
   document.body.classList.remove('songOpen');update();window.scrollTo(0,0);
  }
  showMobileHome=()=>showFront('home');
- render=function(){baseRender();update()};
+ render=function(){baseRender();const s=song();if(s?.images?.length)$('details').append(act('Galerie · '+s.images.length,()=>songPhotoGallery(s),'mobile150-photo-gallery'));update()};
  // Le manifeste du Mac contient des refs de fichiers Carnet, jamais des blobs inline.
  driveUnpack=async function(packed){
   const lib=await baseUnpack(packed);
@@ -67,6 +67,59 @@
   }
   return lib;
  };
+ let photoTransfers=[];
+ const photoPending=src=>photoTransfers.some(p=>!(state.mobilePhotoTransferReceipts||[]).includes(p.id)&&p.src.owner===src.owner&&p.src.id===src.id);
+ const photoSource=it=>({owner:'carnet',id:it.id,category:it.category});
+ const transferablePhoto=it=>it.kind==='file'&&PhotoTransfer.imageType(CarnetMedia.mime(it.file||it.asset,it.originalName));
+ function mobilePhotoTransfer(src,mode,item){
+  if(photoPending(src)){alert('Transfert déjà en attente du Mac. La photo reste à sa place jusqu’à confirmation.');return}
+  PhotoTransfer.dialog(state,src,mode,async dest=>{
+   await outboxReady;if(!db||!mobileReady||!folder)throw Error('Connecte Google Drive avant le transfert.');
+   const actual=src.owner==='carnet'?currentItems().find(x=>x.id===src.id&&x.category===src.category):PhotoTransfer.item(state,src);
+   if(!actual)throw Error('Photo source absente.');
+   let hash=actual.asset?.hash||actual.file?.asset?.hash;
+   if(!hash){const blob=actual.file instanceof Blob?actual.file:await (await fetch(actual.data)).blob();hash=await assetHash(blob)}
+   const p={format:'ailleurs-mobile-photo-transfer-v1',id:uid(),src,dest:{owner:dest.owner,...(dest.category?{category:dest.category}:{})},mode,hash,created:now(),driveFolder:folder,sent:false};
+   if(!PhotoTransfer.valid(p))throw Error('Transfert invalide.');
+   await locked(async()=>{if(photoPending(src))throw Error('Transfert déjà en attente.');const next=[...photoTransfers,p];await write('photo-transfers-v1',next);photoTransfers=next});
+   update();status('Transfert photo enregistré · en attente du Mac');
+   if(driveSession||driveAccess)void autoDrive();
+  })
+ }
+ function mobilePhotoButtons(src,item){
+  const box=node('div','photoTransferButtons');
+  if(photoPending(src)){box.append(node('small',null,'Transfert en attente du Mac'));return box}
+  box.append(act('Déplacer vers…',()=>mobilePhotoTransfer(src,'move',item)),act('Copier vers…',()=>mobilePhotoTransfer(src,'copy',item)));return box
+ }
+ function songPhotoGallery(s){
+  const d=node('dialog','mobile150-dialog mobile150-preview'),wrap=node('div');
+  wrap.append(node('h3',null,'Galerie · '+s.name));
+  for(const im of (s.images||[]).filter(im=>PhotoTransfer.imageType(im.asset?.type)||/^data:image\/(png|jpeg|webp|gif);base64,/.test(im.data||''))){
+   const card=node('div','mobileTransferPhoto'),img=node('img','mobile150-image');img.alt=im.name||'Photo';card.append(PhotoCrop.preview(img,im.photoCrop));
+   if(im.data)img.src=im.data;else if(im.thumb)img.src=im.thumb;else void mobileMedia({mobileRef:true,asset:im.asset}).then(async blob=>{if(img.isConnected)img.src=await blob64(blob)}).catch(()=>{img.alt='Aperçu indisponible'});
+   card.append(node('strong',null,im.name||'Photo'),mobilePhotoButtons({owner:s.id,id:im.id},im));wrap.append(card)
+  }
+  wrap.append(act('Fermer',()=>d.close()));d.append(wrap);d.onclose=()=>d.remove();document.body.append(d);d.showModal()
+ }
+ async function sendPhotoTransfers(f){
+  const ack=new Set(state.mobilePhotoTransferReceipts||[]);
+  await locked(async()=>{const next=photoTransfers.filter(p=>!ack.has(p.id));if(next.length!==photoTransfers.length){await write('photo-transfers-v1',next);photoTransfers=next}});
+  const pending=photoTransfers.filter(p=>!p.sent);if(!pending.length)return;
+  const existing=await driveList("trashed = false and '"+f+"' in parents and appProperties has { key='songbook' and value='mobile-photo-transfer-v1' }");
+  for(const p of pending){
+   if(folder!==f||p.driveFolder!==f)throw Error('Transfert photo : compte Drive différent.');
+   // A local import/edit must be published before the transfer request.
+   if(p.src.owner==='carnet'&&(carnetOutbox.some(x=>x.id===p.src.id&&!x.sent)||carnetEdits.some(x=>x.entryId===p.src.id&&!x.sent)))continue;
+   const {sent,driveFolder,...proposal}=p,blob=new Blob([JSON.stringify(proposal)],{type:'application/json'}),hash=await assetHash(blob);
+   const other=existing.filter(x=>x.appProperties?.editId===p.id);
+   if(other.some(x=>x.appProperties.sha256!==hash))throw Error('Transfert photo distant différent.');
+   if(!other.length)await driveUploadBlob(f,blob,'PHOTO_TRANSFER_'+p.id+'.json',{songbook:'mobile-photo-transfer-v1',editId:p.id,sha256:hash});
+   await locked(async()=>{const next=photoTransfers.map(x=>x.id===p.id?{...x,sent:true}:x);await write('photo-transfers-v1',next);photoTransfers=next})
+  }
+  status('Transferts photo envoyés · en attente du Mac');update()
+ }
+ window.MobilePhotoTransfer={open:songPhotoGallery};
+
  function currentItems(){
   const local=new Set((state.carnet?.items||[]).map(x=>x.id));
   const remote=(state.carnet?.items||[]).filter(x=>x&&x.id);
@@ -171,6 +224,7 @@
   const previous=card.querySelector('.mobile151-actions');
   if(previous){previous.remove();return}
   const actions=node('div','mobile151-actions');
+  if(transferablePhoto(item))actions.append(mobilePhotoButtons(photoSource(item),item));
   actions.append(act('Renommer ou déplacer',()=>{actions.remove();editCarnetItem(item)}));
   actions.append(act('Supprimer',()=>{actions.remove();void deleteCarnetItem(item)},'mobile151-danger'));
   card.append(actions);
@@ -354,7 +408,7 @@
     const draw=()=>{const im=node('img','mobile150-image');im.alt=item.name;im.onerror=()=>{photo.replaceChildren(node('p',null,'Aperçu non compatible avec cet appareil. Le fichier original est conservé.'))};photo.replaceChildren(PhotoCrop.preview(im,item.photoCrop));im.src=activeObjectURL};
     draw();wrap.append(photo);
     const cropButton=act('Recadrer',async()=>{cropButton.disabled=true;try{const next=await PhotoCrop.open(file,item.photoCrop);if(next!==null&&!PhotoCrop.same(next,item.photoCrop)){await changeCarnetItem(item,{photoCrop:next});item.photoCrop=next;draw()}}catch(e){alert(e.message)}finally{cropButton.disabled=false}});
-    wrap.append(cropButton);
+    wrap.append(cropButton);if(transferablePhoto(item))wrap.append(mobilePhotoButtons(photoSource(item),item));
    }
    else if(type.startsWith('audio/')){let audio=node('audio');audio.src=activeObjectURL;audio.controls=true;wrap.append(audio)}
    else {const link=node('a',null,'Ouvrir le document');link.href=activeObjectURL;link.target='_blank';link.rel='noopener';wrap.append(link)}
@@ -402,7 +456,7 @@
   const c=node('div','mobile150-card expo-card');c.append(photoPreview(item,'expo-preview'));
   const title=CarnetMedia.title(item);if(title)c.append(node('strong',null,title));if(item.note)c.append(node('p','mobile150-summary',item.note));
   const foot=node('div','expo-foot');foot.append(photoLabelPicker(item));const menu=act('⋯',()=>showCarnetActions(c,item),'mobile151-menu-button');menu.setAttribute('aria-label','Options pour '+item.name);foot.append(menu);c.append(foot);
-  if(item.pending)c.append(node('small',null,item.sent?'En attente du Mac':'À synchroniser'));return c
+  if(photoPending(photoSource(item)))c.append(node('small',null,'Transfert en attente du Mac'));if(item.pending)c.append(node('small',null,item.sent?'En attente du Mac':'À synchroniser'));return c
  }
  function writtenNoteTile(i){
   const cat=categoryForItem(i),cultural=['culture','libre'].includes(cat),defs=cultural?CultureTags.defs:CarnetTags.defs;
@@ -434,7 +488,7 @@
    if(area==='carnet'&&(i.kind==='note'||i.kind==='link'&&String(i.note||'').trim()))return writtenNoteTile(i);
    const isPhoto=i.kind==='file'&&CarnetMedia.mime(i.file||i.asset,i.originalName).startsWith('image/');
    if(area==='expo'&&isPhoto)return photoCard(i);
-   if(area==='carnet'&&isPhoto){c.classList.add('carnet-photo-card');c.append(photoPreview(i,'carnet-mini-photo'))}
+   if(area==='carnet'&&isPhoto){c.classList.add('carnet-photo-card');c.append(photoPreview(i,'carnet-mini-photo'));if(photoPending(photoSource(i)))c.append(node('small',null,'Transfert en attente du Mac'))}
    if(categoryForItem(i)==='musique'&&i.kind!=='file'){
     const tint=primaryMusicColor(i);
     if(tint){c.style.setProperty('--music-tint',tint);c.classList.add('mobile154-tinted')}
@@ -539,7 +593,7 @@
   if(failures.length){update();throw Error(failures.length+' import(s) à réessayer · '+failures[0])}
   status('Carnet envoyé vers Drive · en attente de réception sur le Mac');update();
  }
- sync=async function(){await outboxReady;await baseSync();try{await cleanAcknowledgedCarnetEdits()}catch(e){status('Carnet local : '+e.message)}if(!driveBusy&&folder&&mobileReady&&driveAccess&&!carnetTransferBusy){carnetTransferBusy=true;try{let failure=null;try{await sendCarnetProposals(folder)}catch(e){failure=e}try{await sendCarnetEdits(folder)}catch(e){failure=failure||e}if(failure)throw failure}catch(e){status('Carnet non synchronisé : '+e.message)}finally{carnetTransferBusy=false}}};
+ sync=async function(){await outboxReady;await baseSync();try{await cleanAcknowledgedCarnetEdits()}catch(e){status('Carnet local : '+e.message)}if(!driveBusy&&folder&&mobileReady&&driveAccess&&!carnetTransferBusy){carnetTransferBusy=true;try{let failure=null;try{await sendCarnetProposals(folder)}catch(e){failure=e}try{await sendCarnetEdits(folder)}catch(e){failure=failure||e}try{await sendPhotoTransfers(folder)}catch(e){failure=failure||e}if(failure)throw failure}catch(e){status('Carnet non synchronisé : '+e.message)}finally{carnetTransferBusy=false}}};
  // Barre commune hors de l’ancien panneau des dossiers.
  panel=node('section','mobile150-workspaces');
  document.querySelector('main').before(panel);
@@ -553,7 +607,7 @@
  $('homeBrand').onclick=()=>showFront('home');$('mobileArtist').onclick=()=>showFront('artist');
  $('search').addEventListener('input',()=>{if(!selected)update()});
  // Actualisation après l’ouverture asynchrone de la bibliothèque.
- const loadOutbox=async()=>{for(let n=0;n<40&&!db;n++)await new Promise(r=>setTimeout(r,50));if(db){try{carnetOutbox=await read('carnet-outbox-v1')||[];carnetEdits=await read('carnet-edits-v1')||[]}catch(e){console.warn('Carnet local',e)}}update()};
+ const loadOutbox=async()=>{for(let n=0;n<40&&!db;n++)await new Promise(r=>setTimeout(r,50));if(db){try{carnetOutbox=await read('carnet-outbox-v1')||[];carnetEdits=await read('carnet-edits-v1')||[];photoTransfers=await read('photo-transfers-v1')||[]}catch(e){console.warn('Carnet local',e)}}update()};
  initialized=true;outboxReady=loadOutbox();void resumeSharedCapture();
  update();
 })();
