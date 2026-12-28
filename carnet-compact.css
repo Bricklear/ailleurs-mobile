@@ -1,0 +1,24 @@
+/* Vignettes compactes, mêmes labels pour les références et les notes. */
+.carnetReferenceArtwork{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:7px;aspect-ratio:16/10}
+.carnetReferenceArtwork[hidden]{display:none!important}
+.carnetCompactExcerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.45;color:#d4e4e9;white-space:pre-wrap}
+.carnetGrid .carnetMusicReference,.mobile150-list .mobile156-music-card{padding:9px!important;gap:6px!important}
+.carnetGrid .carnetMusicReference .carnetName,.mobile150-list .mobile156-music-title{min-height:0!important;padding:5px 0!important;display:block;text-align:left!important}
+.carnetGrid .carnetMusicReference .carnetSemanticList,.mobile156-music-card .carnetSemanticList{display:flex!important;flex-wrap:wrap}
+.carnetGrid .carnetMusicReference .carnetCardControls{display:flex!important}
+.mobile156-music-card .mobile151-menu-button{display:block!important}
+.carnetGrid .carnetCardControls{display:flex;justify-content:flex-end;align-items:center;margin-top:0;gap:4px;padding-top:0}
+.carnetGrid .carnetCardControls button{width:auto;min-width:30px;min-height:28px;padding:3px 8px}
+.carnetGrid .carnetAudioPlay{min-height:36px;font-size:16px}
+.mobile150-card .mobile151-menu-button{width:32px;min-width:32px;min-height:32px;padding:0!important;margin:0;font-size:17px!important}
+.mobile150-card .mobile150-play{min-height:36px;padding:5px 8px}
+.carnetGrid .cultureTag,.mobile150-list .mobile157-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid color-mix(in srgb,var(--culture-accent) 38%,#244653);background:#102b38;color:#e0e9ec;border-radius:13px;font-size:11px;line-height:1.25;box-shadow:none}
+.carnetGrid .cultureTag::before,.mobile150-list .mobile157-tag::before{content:'';flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--culture-accent)}
+.carnetCategoryChips{display:flex;flex-wrap:wrap;gap:5px;flex:1;align-items:center}
+.carnetCategoryChips button{padding:6px 9px;font-size:12px;min-height:35px}
+.carnetCategoryChips .active{background:#24676b;border-color:#76b9b9}
+.sharePendingButton{align-self:flex-start;border-color:#74b8b8}
+.sharePhotoPreviews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sharePhotoPreview{min-width:0;display:grid;gap:5px}
+.sharePhotoPreview img{width:100%;max-height:220px;object-fit:contain;background:#0d202a;border-radius:7px}
+.sharedSource{overflow-wrap:anywhere;font-size:12px}
