@@ -179,9 +179,23 @@ let baseLabel=c.name||chordName(c),heard=c.soundingName||capoChordText(baseLabel
  let d=button('',()=>window.ChordExplorer.open({initial:heard,capo,current,original:reference,sameOriginal:!!reference&&['frets','first','barre','name','soundingName','slides','slideNext','capo'].every(k=>JSON.stringify(current[k])===JSON.stringify(reference[k]))}));d.className='chord chordExplorerSource';d.title='Autres positions de '+heard;d.append(elem('strong',heard));d.append(elem('small','Doigté '+baseLabel+(capo?' · Capo '+capo:' · sans capo'),'capoPosition'));if(c.soundingName&&c.soundingName!==capoChordText(baseLabel,ctx))d.append(elem('small','Vérifier le doigté · accord cible conservé','mobileCapoTarget'));d.insertAdjacentHTML('beforeend',diagram(c));g.append(d)}
   disclosure.append(title);
   if(piano&&count){const midi=button('MIDI séquence',()=>window.PianoUI.exportSequence(s,p,capo));midi.className='pianoMidiButton';disclosure.append(midi)}
-  disclosure.append(g);host.append(disclosure);
+  groupChordCards(g,p);disclosure.append(g);host.append(disclosure);
   disclosure.ontoggle=()=>{if(!disclosure.isConnected)return;if(disclosure.open)open.add(p.id);else open.delete(p.id)};
  }
+}
+function chordPhraseRanges(p){
+ const ids=(p.chords||[]).map(c=>c.id),used=new Set(),out=[];
+ for(const mark of Array.isArray(p.chordPhrases)?p.chordPhrases:[]){
+  if(!Array.isArray(mark.ids)||!mark.ids.length)continue;
+  const start=ids.indexOf(mark.ids[0]),end=start+mark.ids.length-1;
+  if(start<0||end>=ids.length||mark.ids.some((id,i)=>ids[start+i]!==id||used.has(id)))continue;
+  for(const id of mark.ids)used.add(id);
+  out.push({mark,start,end,label:mark.kind==='turnaround'?'Turnaround'+(mark.times>1?' ×'+mark.times:''):'×'+Math.max(2,Math.min(99,Number(mark.times)||2))});
+ }return out.sort((a,b)=>a.start-b.start)
+}
+function groupChordCards(grid,p){
+ const ranges=chordPhraseRanges(p);if(!ranges.length)return;
+ const cards=Array.from(grid.children);for(const r of ranges){const group=document.createElement('div');group.className='chordPhrase '+(r.mark.kind==='turnaround'?'turnaround':'repeat');const label=document.createElement('span');label.className='chordPhraseLabel';label.textContent=r.label;const inner=document.createElement('div');inner.className='chordPhraseCards';grid.insertBefore(group,cards[r.start]);for(let i=r.start;i<=r.end;i++)inner.append(cards[i]);group.append(label,inner)}
 }
 function setSceneButton(b,stop,label='▶',stopLabel='■'){
  if(!b)return;const text=stop?stopLabel:label,action=stop?'stop':'play';

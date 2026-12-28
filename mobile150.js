@@ -38,7 +38,7 @@
   area=next;
   // Carnet et Expo sont des collections : ne jamais rouvrir automatiquement
   // un échantillon ou un document en cliquant sur leur onglet.
-  const collection=next==='carnet'||next==='expo';
+  const collection=next==='carnet'||next==='expo'||next==='atelier';
   if(collection)last[next]=null;
   saveView();
   const resume=collection?null:last[next];

@@ -1,3 +1,10 @@
+ailleurs. RC16.128 · build 200149 / Mobile 1.6.28
+Atelier : retour au catalogue en cliquant sur l'onglet ou une catégorie, y compris Tout. 
+Mac : menu Classer (Déplacer / Copier) sur les fiches et les vignettes Atelier ; copie indépendante des paroles, accords, audio, images, annotations, scénarios, associations et métadonnées. Fichiers source conservés.
+Capo actif : bordure blanche 5 px dans la fiche, 2 px dans les séquences ; même principe mobile.
+Mac : dans la forme d'onde, navigation indépendante du recadrage (cliquer pour positionner l'écoute, glisser pour parcourir la vue zoomée, bouton Activer le recadrage pour ajuster les limites).
+Mac : Structure… dans les grilles d'accords, plage d'accords à répéter ou à indiquer comme turnaround ; annotations visuelles, sans modification de l'audio ni duplication des accords. Lecture des repères sur mobile après synchronisation.
+
 ailleurs. RC16.127 · build 200148 / Mobile 1.6.27
 Capodastre : véritable bordure blanche de 5 pixels autour du capo actif (fiche et séquences). Le réglage hérité est libellé « Capo 2 (global) », par exemple, ou « Sans capo (global) ». Les réglages propres aux séquences restent indépendants. Aucun changement de données, de tonalité, de doigtés ni de synchronisation.
 ailleurs. RC16.126 · build 200147 / Mobile 1.6.26

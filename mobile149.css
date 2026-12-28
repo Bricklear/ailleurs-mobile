@@ -62,3 +62,6 @@ dialog.chordExplorerDialog::backdrop{background:#07141bcf}.chordExplorerDialog .
 #details .mobileCapoActive{margin:4px 8px 4px 0}
 .mobile166-chord-heading{flex-wrap:wrap}
 .mobileCapoHint{font-size:12px;color:#a5bac3}
+
+.mobile166-chord-heading .mobileCapoActive{border-width:2px}
+.chordPhrase{display:flex;flex-direction:column;gap:4px;max-width:100%;min-width:0;border-top:2px solid #66b9b5;padding:4px 2px 0}.chordPhrase.turnaround{border-color:#e4b46e}.chordPhraseLabel{font-weight:700;font-size:12px;color:#a8e1df}.turnaround .chordPhraseLabel{color:#f2ca8b}.chordPhraseCards{display:flex;gap:8px;flex-wrap:wrap}
