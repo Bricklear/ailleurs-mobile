@@ -1,3 +1,9 @@
+ailleurs. RC16.137 · build 200158 / Mobile 1.6.37
+Dans Paroles > Images > Filigrane… : choisir Tout le fond, Centrée, À droite ou À gauche ; Remplir ou Photo entière ; opacité de 0 à 40 % et zoom de 100 à 300 %, déplacement de l'image par glisser ou flèches dans l'aperçu. Annuler, réinitialiser et valider.
+Par défaut : tout le fond rempli, opacité 10 %, zoom 100 %. Fondu sur les bords intérieurs des cadres partiels et des photos entières. Pas de déformation. Le cadrage du filigrane est indépendant de l'édition de la photo en galerie ; le recadrage déjà enregistré constitue la source du filigrane. Même réglage en lecture plein écran.
+Les réglages appartiennent à chaque chanson. La photo originale, son recadrage de galerie, les paroles et les repères restent intacts. Mobile : proposition légère enregistrée localement puis synchronisée via Drive ; gestion des conflits par le Mac, sans réimporter les médias.
+Tests ciblés : géométrie, normalisation, pan/zoom, validation, réception hors ordre, rejeu, conflit, échec de sauvegarde/rollback, original et métadonnées préservés, non-régression des variantes, transferts, repères, répétitions et cache. Rendu visuel dans le navigateur indisponible (exécutable manquant). Tests sur appareils physiques et synchronisation Drive réelle restant à effectuer.
+
 ailleurs. RC16.136 · build 200157 / Mobile 1.6.36
 Paroles (Mac) : boutons de même hauteur et même typographie ; Images suit Séquences, puis Plein écran en dernier. Sur Mobile, Images suit les repères.
 La couleur du fond extérieur et du L sous le titre reste identique ; les couleurs saturées extraites des photos sont automatiquement adoucies, sans changer l'original, les émotions ou les couleurs de séquences.

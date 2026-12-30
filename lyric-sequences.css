@@ -62,3 +62,35 @@ article.songPalette .lyricsSection .textStyleTools #songPhotoToggle>*{font-size:
 .guitarChordCard>.chordPitchNotice,.guitarChordCard>.mobileCapoTarget{order:4}
 .guitarChordCard>.capoPosition,.guitarChordCard>.chordPitchNotice,.guitarChordCard>.mobileCapoTarget,.guitarChordCard>.chordSlideSummary{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .guitarChordCard>.chordSlideSummary{order:5}
+
+/* Adjustable lyric background: frame fills its chosen area, cropped media remains non-destructive. */
+.lyricWatermarkFrame{position:absolute;top:0;bottom:0;overflow:hidden;pointer-events:none}
+.lyricWatermarkFrame[data-position="right"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 22%);mask-image:linear-gradient(to right,transparent,#000 22%)}
+.lyricWatermarkFrame[data-position="left"]{-webkit-mask-image:linear-gradient(to left,transparent,#000 22%);mask-image:linear-gradient(to left,transparent,#000 22%)}
+.lyricWatermarkFrame[data-position="center"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 17%,#000 83%,transparent);mask-image:linear-gradient(to right,transparent,#000 17%,#000 83%,transparent)}
+.lyricWatermarkSurface{position:absolute;pointer-events:none}
+.lyricWatermarkSurface img,.lyricWatermarkSurface canvas,.lyricWatermarkSurface .photoCropPreview{object-fit:fill!important}
+.lyricWatermarkFrame[data-fit="contain"] .lyricWatermarkSurface{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+.lyricWatermarkDialog{width:min(640px,calc(100vw - 28px));max-width:640px;max-height:calc(100dvh - 24px);overflow:auto;background:#102b38;color:#e3eff2;border:1px solid #41616d;border-radius:12px;padding:16px;box-sizing:border-box}
+.lyricWatermarkDialog::backdrop{background:#0009}
+.lyricWatermarkDialog h3{margin:0 0 12px;font-size:19px}
+.wmPreview{position:relative;isolation:isolate;overflow:hidden;background:#0b1e29;border:1px solid #36515e;border-radius:8px;cursor:grab;touch-action:none;width:100%;max-height:37vh;box-sizing:border-box}
+.wmPreview:active{cursor:grabbing}
+.wmPreviewText{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;padding:13px 15px;gap:14px}
+.wmPreviewText.wmOneColumn{grid-template-columns:1fr}
+.wmPreviewColumn{font:clamp(10px,2.5vw,14px)/1.6 Georgia,serif;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;color:#e6f0f3}
+.wmPreviewColumn+.wmPreviewColumn{border-left:1px solid #8199a333;padding-left:13px}
+.wmControls{display:grid;gap:10px;margin-top:12px}
+.wmChoices{display:flex;flex-wrap:wrap;gap:6px}
+.wmChoices button{flex:1 1 auto;padding:7px 10px;min-height:36px;font-size:12px;white-space:nowrap}
+.wmChoices button[aria-pressed="true"]{background:#245d63;border-color:#79c4bd;color:#f1fbfb}
+.wmSlider{display:grid;gap:3px;margin:0}
+.wmSliderTop{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.wmSlider input[type="range"]{width:100%;accent-color:#58b7b0;padding:0}
+.wmHint{display:block;color:#a6bbc3;margin-top:8px;font-size:11px}
+.wmError{color:#fac791;font-size:12px;margin:4px 0}
+.wmError:empty{display:none}
+.wmFooter{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;margin-top:13px}
+.wmFooter button:first-child{margin-right:auto}
+.wmFooter button:last-child{background:#236666;border-color:#66a9a7}
+@media(max-width:520px){.lyricWatermarkDialog{padding:12px}.wmPreview{max-height:31vh}.wmChoices button{font-size:11px;padding:6px}.wmFooter button{font-size:13px}}
