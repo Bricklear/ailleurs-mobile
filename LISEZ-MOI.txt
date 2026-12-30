@@ -1,3 +1,9 @@
+ailleurs. RC16.131 · build 200152 / Mobile 1.6.31
+Chansons : palette de dix émotions cliquables (Joie, Élan, Colère, Tendresse, Sérénité, Évasion, Mélancolie, Nostalgie, Intimité, Inquiétude). Une seule sélection commande la couleur : plus de menu déroulant ni de familles dans ce dialogue.
+Répertoires → Émotions : filtrer les chansons et renommer les dix émotions. Les anciens repères et couleurs sont conservés jusqu'à choix explicite. Sans émotion conserve la couleur actuelle.
+Séquences : huit pastels indépendants, inchangés. Playlists : inchangées.
+Sur mobile, consultation et filtrage des émotions synchronisées ; attribution/renommage sur Mac.
+Tests automatisés ciblés réussis ; pas de test sur appareils physiques ni Drive réel.
 ailleurs. RC16.130 · build 200151 / Mobile 1.6.30
 Séquences : palette dédiée de huit pastels sans rouge ni thématiques, en deux rangées de quatre, avec Sans couleur.
 Les couleurs existantes sont conservées, y compris hors palette (option Conserver la couleur actuelle). Les nouvelles séquences utilisent les pastels. Les liens vers accords, idées audio et scènes sont inchangés.

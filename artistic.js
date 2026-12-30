@@ -6,8 +6,13 @@
  const palette=families.flatMap(x=>x[1]);
  const sequencePalette=[['Jaune pastel','#efda91'],['Pêche','#e7b58a'],['Vert tendre','#b7cc9a'],['Menthe','#8cc9b8'],['Bleu ciel','#9dd4e7'],['Bleu pervenche','#9dafd9'],['Lavande','#b8a7d6'],['Rose poudré','#d5b3cc']];
  const themes=lib=>Array.isArray(lib.artisticThemes)?lib.artisticThemes.filter(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&hex(t.color)):defaults.map(([id,name,color])=>({id,name,color}));
+ const emotionPalette=[['emotion-joie','Joie','#e9c84c'],['emotion-elan','Élan','#ec964b'],['emotion-colere','Colère','#d95757'],['emotion-tendresse','Tendresse','#d28da8'],['emotion-serenite','Sérénité','#84b879'],['emotion-evasion','Évasion','#65c3dd'],['emotion-melancolie','Mélancolie','#578ac8'],['emotion-nostalgie','Nostalgie','#9981cb'],['emotion-intimite','Intimité','#b99d7e'],['emotion-inquietude','Inquiétude','#77869b']];
+ const emotions=lib=>emotionPalette.map(([id,name,color])=>({id,name:typeof lib.songEmotionNames?.[id]==='string'&&lib.songEmotionNames[id].trim()?lib.songEmotionNames[id].trim().slice(0,60):name,color}));
+ function songEmotion(lib,s){return emotions(lib).find(t=>t.id===s?.themeId)}
+ function emotionCollections(lib){return [...emotions(lib),...themes(lib).filter(t=>(lib.songs||[]).some(s=>s.themeId===t.id)).map(t=>({...t,legacy:true}))]}
+ function assignEmotion(lib,s,choice){if(choice==='keep')return false;const before=s.themeId,oldColor=s.color;const current=songColor(lib,s);const e=emotions(lib).find(x=>x.id===choice);if(e){s.themeId=e.id;s.color=e.color}else if(choice==='none'){delete s.themeId;s.color=current}else return false;return before!==s.themeId||oldColor!==s.color}
  const playlists=lib=>Array.isArray(lib.playlists)?lib.playlists.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Array.isArray(p.songIds)):[];
- function songTheme(lib,s){return themes(lib).find(t=>t.id===s?.themeId)}
+ function songTheme(lib,s){return songEmotion(lib,s)||themes(lib).find(t=>t.id===s?.themeId)}
  function songColor(lib,s){return hex(songTheme(lib,s)?.color)||hex(s?.color)||'#49b8b0'}
  function partColor(s,p){return hex(p?.color)}
  function sceneColor(s,sc){return partColor(s,s?.parts?.find(p=>p.id===sc?.partId))||hex(sc?.color)||'#4b5e63'}
@@ -18,5 +23,5 @@
  // Choose only cuts between nonempty lines, never within a repeated group.
  function cuts(text,ranges,rows){const out=[];for(let i=1;i<rows.length;i++){if(ranges.some(r=>r.start<i&&i<=r.end))continue;const a=rows[i-1].end,b=rows[i].start;out.push({a,b,index:i,stanza:/\n[ \t\r]*\n/.test(text.slice(a,b))})}return out}
  function splitRanges(ranges,index){return [ranges.filter(r=>r.end<index).map(r=>({...r})),ranges.filter(r=>r.start>=index).map(r=>({...r,start:r.start-index,end:r.end-index}))]}
- return {families,palette,sequencePalette,themes,playlists,hex,songTheme,songColor,partColor,sceneColor,clipColors,entries,isCollection,defaultPartColor,cuts,splitRanges};
+ return {families,palette,sequencePalette,emotionPalette,emotions,songEmotion,emotionCollections,assignEmotion,themes,playlists,hex,songTheme,songColor,partColor,sceneColor,clipColors,entries,isCollection,defaultPartColor,cuts,splitRanges};
 });

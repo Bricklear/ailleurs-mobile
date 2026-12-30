@@ -25,7 +25,7 @@
  function rootFolders(){return state.folders.filter(f=>!isIdeaFolder(f.id)&&!f.parent)}
  function folderDesc(s,root){if(!root)return true;let id=s.folder;const seen=new Set();while(id&&!seen.has(id)){if(id===root)return true;seen.add(id);id=state.folders.find(f=>f.id===id)?.parent||null}return false}
  function options(){
-  if(area==='repertoires')return [['all','Tout'],...rootFolders().map(f=>[f.id,PhotoTransfer.folderName(f.name)]),...(window.Artistic?.playlists(state)||[]).map(p=>['playlist:'+p.id,'Playlist · '+p.name]),...(window.Artistic?.themes(state)||[]).map(t=>['theme:'+t.id,'Thème · '+t.name])];
+  if(area==='repertoires')return [['all','Tout'],...rootFolders().map(f=>[f.id,PhotoTransfer.folderName(f.name)]),...(window.Artistic?.playlists(state)||[]).map(p=>['playlist:'+p.id,'Playlist · '+p.name]),...(window.Artistic?.emotionCollections(state)||[]).map(t=>['theme:'+t.id,(t.legacy?'Ancien repère · ':'Émotion · ')+t.name])];
   if(area==='atelier')return [['all','Tout'],...IDEA_CATEGORIES.filter(([id])=>!OLD_INSP.has(id))];
   if(area==='expo')return [['all','Toutes les photos'],...CarnetMedia.seriesOptions(currentItems().filter(x=>x.category==='photographies')).map(x=>[x,x])];
   return CATEGORIES[area]||[['all','Tout']];
