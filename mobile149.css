@@ -71,3 +71,13 @@ dialog.chordExplorerDialog::backdrop{background:#07141bcf}.chordExplorerDialog .
 .ceRecommended{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;width:100%;grid-column:1/-1}.ceResults>.ceTabs{grid-column:1/-1}
 
 #details h1{border-left:3px solid var(--song-emotion-color,#49b8b0);padding-left:10px} .mobilePartTint .miniDiagram .fretDot{fill:var(--part-tint)}.mobilePartTint .miniDiagram .openString{stroke:var(--part-tint)}
+
+.variantTabs{display:flex;flex-wrap:wrap;gap:6px;padding:9px 0}
+.variantTab{font-size:.88rem;padding:8px 10px;white-space:normal}
+.variantTab.active{background:#24656b;border-color:#83d6d5;font-weight:600}
+.mobilePartTint .variantTab.active{color:var(--part-tint);border-color:var(--part-tint)}
+.variantNote{color:#b3c9d1;font-size:.88rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 0 8px}
+.variantFretText{font-family:ui-monospace,monospace;font-size:.75rem;white-space:nowrap;letter-spacing:-.03em}
+.mobileSequenceImport{width:min(94vw,540px);max-height:85dvh;overflow:auto;box-sizing:border-box}
+.mobileSequenceImport textarea,.mobileSequenceImport select,.mobileSequenceImport input{width:100%;margin:7px 0;box-sizing:border-box}
+.mobileSequenceImport .controls{display:flex;justify-content:flex-end;gap:8px}

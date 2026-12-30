@@ -1,3 +1,10 @@
+ailleurs. RC16.133 · build 200154 / Mobile 1.6.33
+Grilles d'accords : une séquence conserve son identifiant, sa couleur et ses associations aux scènes, paroles et audios. Chaque variante dispose d'un nom, de ses propres doigtés, capo, annotations et repères de répétition/turnaround. La variante principale (★) sert à l'analyse et à l'impression sur Mac. La variante visible reste éditable dans les outils habituels. Les autres sont conservées.
+Mac : import d'un fichier .ailleurs-sequence v1, JSON collé depuis ChatGPT ou glisser-déposer sur les grilles. Import vers une nouvelle séquence ou ajout à une séquence existante, sans remplacement. Créer, dupliquer, nommer, choisir principale, commenter, supprimer une variante. Les notes des doigtés importés sont vérifiées ; l'utilisateur peut conserver les formes signalées.
+Mobile : consultation des variantes et import fichier/JSON ; ajout local en attente puis réception par le Mac via le mécanisme de propositions immuables sur Drive. L'édition manuelle des doigtés et la gestion complète des variantes restent sur Mac.
+Transposition de toutes les variantes, copie et synchronisation des structures. Les anciennes fiches ne sont pas migrées ; la première variante conserve leurs accords.
+Tests automatisés ciblés : import, alternance, édition indépendante, copie, capo, transposition, répétitions, scénario, réception mobile simulée, rejeu, destination supprimée, invalidité et vérification de l'archive. Pas de validation sur Mac/Android physique ni Drive réel.
+
 ailleurs. RC16.132 · build 200153 / Mobile 1.6.32
 Mac : en-tête compact sur deux rangées, logo et mosaïque artiste avec les onglets principaux ; catégories, ajout et recherche sur la deuxième rangée. Adaptation aux petites fenêtres.
 Le liseré du titre blanc reprend la couleur de la chanson. Les points des diagrammes de guitare reprennent la couleur de séquence. Les mentions redondantes de doigté sans capo sont masquées ; les différences de nom, le capo actif et les repères de position restent visibles.
