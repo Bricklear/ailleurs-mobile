@@ -55,7 +55,7 @@
   document.body.classList.remove('songOpen');update();window.scrollTo(0,0);
  }
  showMobileHome=()=>showFront('home');
- render=function(){baseRender();const s=song();if(s?.images?.length)$('details').append(act('Galerie · '+s.images.length,()=>songPhotoGallery(s),'mobile150-photo-gallery'));update()};
+ render=function(){baseRender();const s=song();if(s?.images?.length&&(isIdea(s)||!mobilePhoto(s)))$('details').append(act('Galerie · '+s.images.length,()=>songPhotoGallery(s),'mobile150-photo-gallery'));update()};
  // Le manifeste du Mac contient des refs de fichiers Carnet, jamais des blobs inline.
  driveUnpack=async function(packed){
   const lib=await baseUnpack(packed);

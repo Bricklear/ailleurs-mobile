@@ -1,3 +1,10 @@
+ailleurs. RC16.135 · build 200156 / Mobile 1.6.35
+Mac : la couleur du L sous le titre est exactement celle du fond extérieur extrait de la photo ; sans photo, retour à la couleur émotionnelle. Les couleurs de séquences et de classement restent indépendantes.
+Le menu Images rejoint la barre des paroles : ajouter, ouvrir la galerie sur la photo principale, recadrer, masquer/afficher le filigrane. Le recadrage est une métadonnée réversible, sans modification de l'original. Les photos de l'Atelier gardent leur accès habituel.
+Classer et Options sont regroupés à côté du Capo, avec retour à la ligne seulement si la largeur est insuffisante.
+Mobile : le titre utilise la couleur du fond et le menu Images des paroles regroupe Galerie et Masquer/Afficher. Les recadrages des photos de chansons s'effectuent sur Mac et sont consultables sur Mobile ; les fonctions existantes de transfert et de recadrage du Carnet restent inchangées.
+Tests ciblés : placement des menus, cascade couleur, recadrage et annulation, échec de sauvegarde, suppression concurrente, transfert et copie des médias, repères et répétitions des paroles, variantes et cache. Pas de validation visuelle dans le navigateur (exécutable indisponible), ni sur appareils physiques, ni Drive réel.
+
 ailleurs. RC16.134 · build 200155 / Mobile 1.6.34
 Mac : titre centré au-dessus des paroles, liseré en L de la couleur de la chanson. Les réglages de la fiche sont regroupés au-dessus des grilles d'accords. Plein écran remplace Agrandir pour les paroles ; les autres panneaux gardent Agrandir.
 La photo principale apparaît en filigrane derrière les paroles (10 %), également en plein écran. Masquer/Afficher la photo mémorise le choix par chanson et appareil ; les originaux, recadrages et commandes de galerie sont conservés.
