@@ -1,3 +1,10 @@
+ailleurs. RC16.129 · build 200150 / Mobile 1.6.29
+• Palette de 16 couleurs, quatre familles, thématiques de chansons personnalisables.
+• Playlist = liste ordonnée de références aux chansons originales. Déplacer/copier une chanson restent distincts. Classer → Playlist. Créer/modifier les playlists et thèmes sur Mac, les consulter sur Mobile après synchronisation.
+• Cliquer sur la pastille de séquence pour lui donner une couleur. Les scènes narratives et idées audio associées reprennent cette couleur ; les couleurs indépendantes restent enregistrées. Les idées associées à plusieurs séquences affichent plusieurs couleurs.
+• Paroles plein écran : répartition automatique lorsque le texte dépasse l’écran, sans couper les groupes de répétition ; la seconde colonne reste vide si elle n’est pas utile. A− et A+ restent disponibles.
+• Autres positions : sélection courte de doigtés contrôlés harmoniquement, classement ergonomique et diversité, positions aiguës sur demande, original conservé. Noms détectés : priorité à la fondamentale à la basse lorsqu’une interprétation plausible existe. Em9 020002 ; A13 x02022 ; Bm11 x20230. Les anciens noms choisis ne sont pas modifiés automatiquement.
+• Tests automatisés : 56 cas accords/capo par plateforme, navigation, scénario, copie indépendante, répétitions, références et couleurs. Vérification du ZIP. Pas de test sur Mac physique, Android physique ou Drive réel.
 ailleurs. RC16.128 · build 200149 / Mobile 1.6.28
 Atelier : retour au catalogue en cliquant sur l'onglet ou une catégorie, y compris Tout. 
 Mac : menu Classer (Déplacer / Copier) sur les fiches et les vignettes Atelier ; copie indépendante des paroles, accords, audio, images, annotations, scénarios, associations et métadonnées. Fichiers source conservés.

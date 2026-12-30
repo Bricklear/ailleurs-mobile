@@ -65,3 +65,7 @@ dialog.chordExplorerDialog::backdrop{background:#07141bcf}.chordExplorerDialog .
 
 .mobile166-chord-heading .mobileCapoActive{border-width:2px}
 .chordPhrase{display:flex;flex-direction:column;gap:4px;max-width:100%;min-width:0;border-top:2px solid #66b9b5;padding:4px 2px 0}.chordPhrase.turnaround{border-color:#e4b46e}.chordPhraseLabel{font-weight:700;font-size:12px;color:#a8e1df}.turnaround .chordPhraseLabel{color:#f2ca8b}.chordPhraseCards{display:flex;gap:8px;flex-wrap:wrap}
+
+.mobilePartTint{border-left:4px solid var(--part-tint)!important}.mobilePartTint .mobile166-chord-heading strong{color:var(--part-tint)}.mobileSequenceDot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+.ceRecommended{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;width:100%;grid-column:1/-1}.ceResults>.ceTabs{grid-column:1/-1}
