@@ -1,3 +1,10 @@
+ailleurs. RC16.132 · build 200153 / Mobile 1.6.32
+Mac : en-tête compact sur deux rangées, logo et mosaïque artiste avec les onglets principaux ; catégories, ajout et recherche sur la deuxième rangée. Adaptation aux petites fenêtres.
+Le liseré du titre blanc reprend la couleur de la chanson. Les points des diagrammes de guitare reprennent la couleur de séquence. Les mentions redondantes de doigté sans capo sont masquées ; les différences de nom, le capo actif et les repères de position restent visibles.
+Les actions secondaires des séquences et de la fiche sont regroupées ; les commandes principales restent accessibles. Scènes audio harmonisées avec les autres panneaux ; couleurs des pistes préservées. Paroles légèrement aérées.
+Mobile : simplification des cartes d'accords et rappel des couleurs, navigation mobile conservée.
+Aucune migration de données. Tests automatisés ciblés réussis ; pas de validation visuelle sur appareils physiques ni de test Drive réel.
+
 ailleurs. RC16.131 · build 200152 / Mobile 1.6.31
 Chansons : palette de dix émotions cliquables (Joie, Élan, Colère, Tendresse, Sérénité, Évasion, Mélancolie, Nostalgie, Intimité, Inquiétude). Une seule sélection commande la couleur : plus de menu déroulant ni de familles dans ce dialogue.
 Répertoires → Émotions : filtrer les chansons et renommer les dix émotions. Les anciens repères et couleurs sont conservés jusqu'à choix explicite. Sans émotion conserve la couleur actuelle.

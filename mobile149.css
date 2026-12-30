@@ -69,3 +69,5 @@ dialog.chordExplorerDialog::backdrop{background:#07141bcf}.chordExplorerDialog .
 .mobilePartTint{border-left:4px solid var(--part-tint)!important}.mobilePartTint .mobile166-chord-heading strong{color:var(--part-tint)}.mobileSequenceDot{width:10px;height:10px;border-radius:50%;display:inline-block}
 
 .ceRecommended{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;width:100%;grid-column:1/-1}.ceResults>.ceTabs{grid-column:1/-1}
+
+#details h1{border-left:3px solid var(--song-emotion-color,#49b8b0);padding-left:10px} .mobilePartTint .miniDiagram .fretDot{fill:var(--part-tint)}.mobilePartTint .miniDiagram .openString{stroke:var(--part-tint)}
