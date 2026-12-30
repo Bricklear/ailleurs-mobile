@@ -1,0 +1,37 @@
+/* Sequence annotations are separate from lyrics and from repetition markers. */
+.sequenceHost{position:relative}
+.lyricSequenceRail{position:absolute;display:block;pointer-events:none;z-index:4;overflow:hidden}
+.lyricSequenceRail[hidden],.lyricWatermark[hidden],.lyricSeqGapFields[hidden],.lyricSequencePopover button[hidden]{display:none!important}
+.lyricSequenceLine{position:absolute;left:4px;width:3px;background:var(--seq-color);border-radius:3px;opacity:.8}
+.lyricSequenceTag,.lyricSequencePlus{position:absolute;left:9px;display:block;width:34px;height:18px;min-height:0!important;padding:0 2px!important;margin:0;font:650 10px/16px system-ui,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;border:1px solid color-mix(in srgb,var(--seq-color,#8dc8c2) 45%,transparent);border-radius:4px;background:#102632;color:var(--seq-color,#8dc8c2);pointer-events:none}
+button.lyricSequenceTag,button.lyricSequencePlus{pointer-events:auto;cursor:pointer}
+.lyricSequenceTag:hover,.lyricSequencePlus:hover{background:#23434d}
+.lyricSequenceGap{left:4px;width:39px;border-style:dashed}
+.lyricSequenceGap.gapOpen{width:max-content;max-width:calc(100% - 14px);padding:0 5px!important;text-align:left;background:#102632}
+.lyricSequencePlus{left:4px;width:20px;opacity:.9}
+.lyricRepeatRail.withSequenceRail{transform:translateX(43px)}
+#lyrics.styledTextEditor.sequenceText,#lyricsRight.styledTextEditor.sequenceText,#lyricsFocusLeft.sequenceText,#lyricsFocusRight.sequenceText,#lyrics .mobileTextPanel pre.sequenceText{padding-inline-start:87px!important}
+.lyricSequencePopover{width:min(310px,calc(100vw - 20px));gap:7px}
+.lyricSequencePopover select,.lyricSequencePopover input{width:100%;min-width:0}
+.lyricSeqGapFields{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:6px}
+.lyricSequencePopover .repeatButtons{flex-wrap:wrap}
+.lyricPaper,#lyricsFocusContent,#lyrics:has(>.mobileTextPanel){position:relative;isolation:isolate}
+.lyricWatermark{position:absolute!important;inset:0!important;grid-area:auto!important;display:block;overflow:hidden;pointer-events:none;opacity:.10;z-index:0!important;padding:0!important;border:0!important;margin:0!important;width:100%;height:100%;border-radius:inherit}
+.lyricWatermark img,.lyricWatermark canvas,.lyricWatermark .photoCropPreview{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;border:0!important;border-radius:0!important;margin:0!important;pointer-events:none}
+.lyricPaper>.styledTextEditor,#lyricsFocusColumns,#lyricsFocusEmpty,#lyrics>.mobileTextPanel,#lyrics>.mobileLyricTools{position:relative;z-index:1}
+.lyricPaper>.styledTextEditor{background:transparent!important}
+.lyricPaper>.styledTextEditor + .styledTextEditor{border-left:1px solid #294653}
+article.songPalette .lyricsSection .songCenteredTitle{display:flex;justify-content:center;align-items:center;padding:8px 10px 19px;margin:0 0 7px;min-width:0}
+article.songPalette .songCenteredTitle #songTitle{flex:0 1 auto;width:auto;min-width:0;max-width:100%;text-align:center;border:0!important;border-left:3px solid var(--song-emotion-color,#49b8b0)!important;border-bottom:3px solid var(--song-emotion-color,#49b8b0)!important;border-radius:0 0 0 7px;padding:8px 14px!important;font-size:clamp(23px,2.4vw,36px);background:transparent!important}
+article.songPalette .songCenteredTitle #songTitle:focus{background:#091b29!important}
+.songCenteredTitle .songVisual:empty{display:none!important}
+article.songPalette .songTechnicalPanel{margin:0!important;padding:12px!important}
+article.songPalette .songTechnicalPanel .songMeta{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px 10px;margin:0}
+article.songPalette .songTechnicalPanel .songActions{flex:1 1 100%;justify-content:flex-start;gap:8px}
+article.songPalette .lyricsSection .textStyleHeading{flex-wrap:wrap;gap:6px}
+article.songPalette .lyricsSection .textStyleTools{flex-wrap:wrap;justify-content:flex-end}
+.mobileLyricTools{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}
+.mobileLyricTools button{font-size:12px;min-height:35px;padding:6px 10px}
+#details:has(.mobileCapoActive) h1,#details h1{border-bottom:2px solid var(--song-emotion-color,#49b8b0);border-radius:0 0 0 5px;padding-bottom:8px;text-align:center}
+@media print{.lyricWatermark,.lyricSequenceRail,.lyricPhotoToggle,.lyricSequenceDisclosure{display:none!important}}
+#songLyricPhoto.lyricWatermark:not([hidden]){display:block!important}
