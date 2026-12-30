@@ -17,7 +17,7 @@ button.lyricSequenceTag,button.lyricSequencePlus{pointer-events:auto;cursor:poin
 .lyricSequencePopover .repeatButtons{flex-wrap:wrap}
 .lyricPaper,#lyricsFocusContent,#lyrics:has(>.mobileTextPanel){position:relative;isolation:isolate}
 .lyricWatermark{position:absolute!important;inset:0!important;grid-area:auto!important;display:block;overflow:hidden;pointer-events:none;opacity:.10;z-index:0!important;padding:0!important;border:0!important;margin:0!important;width:100%;height:100%;border-radius:inherit}
-.lyricWatermark img,.lyricWatermark canvas,.lyricWatermark .photoCropPreview{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;border:0!important;border-radius:0!important;margin:0!important;pointer-events:none}
+.lyricWatermark img,.lyricWatermark canvas,.lyricWatermark .photoCropPreview{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center center!important;border:0!important;border-radius:0!important;margin:0!important;pointer-events:none}
 .lyricPaper>.styledTextEditor,#lyricsFocusColumns,#lyricsFocusEmpty,#lyrics>.mobileTextPanel,#lyrics>.mobileLyricTools{position:relative;z-index:1}
 .lyricPaper>.styledTextEditor{background:transparent!important}
 .lyricPaper>.styledTextEditor + .styledTextEditor{border-left:1px solid #294653}
@@ -45,3 +45,20 @@ article.songPalette .lyricsSection .textStyleTools{flex-wrap:wrap;justify-conten
 .mobileLyricImageActions button{white-space:nowrap;text-align:left}
 
 #lyrics>.mobileLyricTools:has(.mobileLyricImages[open]){z-index:5}
+
+/* RC16.136: a calm, compact writing toolbar and aligned guitar diagrams. */
+article.songPalette .lyricsSection .textStyleTools{align-items:center}
+article.songPalette .lyricsSection .textStyleTools>button,article.songPalette .lyricsSection .textStyleTools>details>summary{font:600 12px/1.3 system-ui,sans-serif!important;box-sizing:border-box;height:30px;min-height:30px!important;display:inline-flex;align-items:center;justify-content:center;padding:5px 9px!important;gap:4px;white-space:nowrap}
+article.songPalette .lyricsSection .textStyleTools>.italicButton{font-style:italic!important}
+article.songPalette .lyricsSection .textStyleTools>.strikeButton{text-decoration:line-through!important}
+article.songPalette .lyricsSection .textStyleTools #songPhotoToggle>*{font-size:inherit!important;font-weight:inherit!important}
+.lyricImagesDisclosure .songMetaPopover{left:auto;right:0}
+#parts button.guitarChordCard,.chordGrid button.guitarChordCard{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;position:relative;min-width:0;gap:3px;box-sizing:border-box}
+#parts button.guitarChordCard{padding-top:24px}
+.guitarChordCard>strong{order:1;display:block;width:100%;height:1.4em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#parts .chords:has(.longChordName) .guitarChordCard>strong,.chordGrid:has(.longChordName) .guitarChordCard>strong{height:2.4em;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.guitarChordCard>svg{order:2;display:block;width:100%;height:auto;flex:none}
+.guitarChordCard>.capoPosition{order:3}
+.guitarChordCard>.chordPitchNotice,.guitarChordCard>.mobileCapoTarget{order:4}
+.guitarChordCard>.capoPosition,.guitarChordCard>.chordPitchNotice,.guitarChordCard>.mobileCapoTarget,.guitarChordCard>.chordSlideSummary{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.guitarChordCard>.chordSlideSummary{order:5}

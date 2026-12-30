@@ -1,3 +1,10 @@
+ailleurs. RC16.136 · build 200157 / Mobile 1.6.36
+Paroles (Mac) : boutons de même hauteur et même typographie ; Images suit Séquences, puis Plein écran en dernier. Sur Mobile, Images suit les repères.
+La couleur du fond extérieur et du L sous le titre reste identique ; les couleurs saturées extraites des photos sont automatiquement adoucies, sans changer l'original, les émotions ou les couleurs de séquences.
+Photo en filigrane : photo entière (ou recadrage manuel existant), proportions préservées, opacité 10 %, y compris en plein écran sur Mac.
+Grilles d'accords : les chiffres de doigté redondants ne débordent plus des vignettes de variantes ; les diagrammes sont alignés et les informations de capo, avertissements et slides sont conservés. Les doigtés restent modifiables et disponibles dans l'explorateur.
+Tests automatisés ciblés réussis : palette, barre des paroles, filigrane, variantes et import idempotent, repères, répétitions, copie de chanson, transfert et recadrage des médias, scénario et cache. Pas de test visuel dans un navigateur (exécutable indisponible), ni sur appareils physiques, ni synchronisation Drive réelle.
+
 ailleurs. RC16.135 · build 200156 / Mobile 1.6.35
 Mac : la couleur du L sous le titre est exactement celle du fond extérieur extrait de la photo ; sans photo, retour à la couleur émotionnelle. Les couleurs de séquences et de classement restent indépendantes.
 Le menu Images rejoint la barre des paroles : ajouter, ouvrir la galerie sur la photo principale, recadrer, masquer/afficher le filigrane. Le recadrage est une métadonnée réversible, sans modification de l'original. Les photos de l'Atelier gardent leur accès habituel.

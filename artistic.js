@@ -23,5 +23,17 @@
  // Choose only cuts between nonempty lines, never within a repeated group.
  function cuts(text,ranges,rows){const out=[];for(let i=1;i<rows.length;i++){if(ranges.some(r=>r.start<i&&i<=r.end))continue;const a=rows[i-1].end,b=rows[i].start;out.push({a,b,index:i,stanza:/\n[ \t\r]*\n/.test(text.slice(a,b))})}return out}
  function splitRanges(ranges,index){return [ranges.filter(r=>r.end<index).map(r=>({...r})),ranges.filter(r=>r.start>=index).map(r=>({...r,start:r.start-index,end:r.end-index}))]}
- return {families,palette,sequencePalette,emotionPalette,emotions,songEmotion,emotionCollections,assignEmotion,themes,playlists,hex,songTheme,songColor,partColor,sceneColor,clipColors,entries,isCollection,defaultPartColor,cuts,splitRanges};
+ // One quiet photo-derived accent shared by the surround and title.
+ function photoSurroundColor(col,amount=75){
+  const base=[8,23,33],clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  const rgb=base.map((v,i)=>Number.isFinite(col?.[i])?clamp(col[i],0,255):v);
+  const chroma=Math.max(...rgb)-Math.min(...rgb),strength=Number.isFinite(amount)?clamp(amount/100,0,1):.75;
+  const t=strength*(1-.50*clamp((chroma-55)/120,0,1));
+  let mixed=base.map((v,i)=>v+(rgb[i]-v)*t);
+  const spread=Math.max(...mixed)-Math.min(...mixed),mean=mixed.reduce((a,b)=>a+b,0)/3;
+  if(spread>70)mixed=mixed.map(v=>mean+(v-mean)*70/spread);
+  const peak=Math.max(...mixed);if(peak>150)mixed=mixed.map(v=>v*150/peak);
+  return `rgb(${mixed.map(v=>Math.round(clamp(v,0,255))).join(', ')})`;
+ }
+ return {photoSurroundColor,families,palette,sequencePalette,emotionPalette,emotions,songEmotion,emotionCollections,assignEmotion,themes,playlists,hex,songTheme,songColor,partColor,sceneColor,clipColors,entries,isCollection,defaultPartColor,cuts,splitRanges};
 });
