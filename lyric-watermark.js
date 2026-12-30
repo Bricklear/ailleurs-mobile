@@ -41,6 +41,13 @@
   if(typeof ResizeObserver==='function'){observer??=new ResizeObserver(entries=>{for(const entry of entries){for(const [h,r] of active)if(r.frame===entry.target){if(!h.isConnected)dispose(h);else layout(r);break}}});observer.observe(f)}
   apply(host,r.settings);return r
  }
+ async function waitForIdle(isBusy,notify=()=>{},timeout=12000){
+  if(!isBusy())return;
+  notify('Synchronisation en cours. Tes réglages sont conservés…');
+  const end=Date.now()+timeout;
+  while(isBusy()&&Date.now()<end)await new Promise(resolve=>setTimeout(resolve,150));
+  if(isBusy())throw Error('Le transfert est encore en cours. Tes réglages sont conservés ; réessaie de valider dans un instant.');
+ }
  function editing(){return !!document.querySelector('.lyricWatermarkDialog[open]')}
  function dialog(options){
   if(editing())return Promise.resolve(null);
@@ -65,18 +72,18 @@
   controls.append(position,fit);[opacity,opacityOutput]=slider('Opacité',0,40,'opacity');[zoom,zoomOutput]=slider('Zoom',100,300,'zoom');
   const footer=el('div','wmFooter'),hint=el('small','wmHint','Glisse dans l’aperçu pour déplacer la photo.'),message=el('p','wmError','');
   message.setAttribute('role','status');
-  const reset=btn('Réinitialiser',()=>{s=normalize(null);refresh()}),cancel=btn('Annuler',()=>d.close()),keep=btn('Valider',async()=>{if(busy)return;busy=true;keep.disabled=cancel.disabled=true;try{if(options.commit)await options.commit(normalize(s));result=normalize(s);d.close()}catch(e){message.textContent=e?.message||String(e);busy=false;keep.disabled=cancel.disabled=false}});
+  const reset=btn('Réinitialiser',()=>{s=normalize(null);refresh()}),cancel=btn('Annuler',()=>d.close()),keep=btn('Valider',async()=>{if(busy)return;busy=true;const submitted=normalize(s);message.textContent='';keep.disabled=cancel.disabled=reset.disabled=true;controls.inert=true;try{if(options.commit)await options.commit(submitted,text=>{message.textContent=text});result=submitted;d.close()}catch(e){message.textContent=e?.message||String(e);busy=false;keep.disabled=cancel.disabled=reset.disabled=false;controls.inert=false}});
   footer.append(reset,cancel,keep);d.append(controls,hint,message,footer);document.body.append(d);
   return new Promise(resolve=>{
    let drag=null;
    d.onclose=()=>{dispose(host);d.remove();resolve(result)};
    d.oncancel=e=>{if(busy)e.preventDefault()};
    stage.onpointerdown=e=>{if(busy||e.button!==0)return;e.preventDefault();const r=active.get(host);drag={id:e.pointerId,x:e.clientX,y:e.clientY,s:{...s},g:r?.geometry};stage.setPointerCapture(e.pointerId);stage.focus()};
-   stage.onpointermove=e=>{if(drag?.id!==e.pointerId)return;s=pan(drag.s,drag.g,e.clientX-drag.x,e.clientY-drag.y);refresh()};
+   stage.onpointermove=e=>{if(busy||drag?.id!==e.pointerId)return;s=pan(drag.s,drag.g,e.clientX-drag.x,e.clientY-drag.y);refresh()};
    for(const name of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(name,()=>{drag=null});
-   stage.onkeydown=e=>{const amount=e.shiftKey?10:2,dx=e.key==='ArrowLeft'?-amount:e.key==='ArrowRight'?amount:0,dy=e.key==='ArrowUp'?-amount:e.key==='ArrowDown'?amount:0;if(dx||dy){e.preventDefault();s=normalize({...s,x:s.x-dx,y:s.y-dy});refresh()}};
+   stage.onkeydown=e=>{if(busy)return;const amount=e.shiftKey?10:2,dx=e.key==='ArrowLeft'?-amount:e.key==='ArrowRight'?amount:0,dy=e.key==='ArrowUp'?-amount:e.key==='ArrowDown'?amount:0;if(dx||dy){e.preventDefault();s=normalize({...s,x:s.x-dx,y:s.y-dy});refresh()}};
    d.showModal();mount(host,options.image,options.crop,s);refresh()
   })
  }
- return {defaults:normalize(null),normalize,valid,equal,packetValid,decision,frame,geometry,pan,mount,apply,dispose,editing,dialog}
+ return {defaults:normalize(null),normalize,valid,equal,packetValid,decision,frame,geometry,pan,mount,apply,dispose,editing,dialog,waitForIdle}
 });

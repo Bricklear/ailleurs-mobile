@@ -1,3 +1,9 @@
+ailleurs. RC16.138 · build 200159 / Mobile 1.6.38
+Correction : Filigrane… n'est plus bloqué lorsque Google Drive vérifie ou archive des fichiers. Sur Mac, ouverture et validation locales possibles pendant la synchronisation, avec contrôle du choix de chanson, de la photo, de son recadrage et des réglages. La révision locale protège la synchronisation existante contre les écrasements.
+Synchronisation Mac automatique après 15 secondes sans modifications (anciennement 5) ; vérification périodique lorsqu'aucune modification n'est en attente toutes les 3 minutes (anciennement 1). Vérification des installateurs espacée à 15 minutes en arrière-plan ; synchronisation manuelle toujours possible.
+Sur Mobile : édition du filigrane pendant le transfert ; si une écriture dans la file est déjà en cours, la validation attend brièvement en conservant les réglages, puis permet de réessayer. Annuler ou valider sans changement ne déclenche pas de synchronisation supplémentaire.
+Tests automatisés ciblés : édition pendant Drive occupé, changement concurrent de photo, rechargement du même identifiant, échec de sauvegarde, espacement des vérifications et envois, annulation, réception idempotente et préservation de l'original. Rendu sur appareils et synchronisation Drive réelle non testés ici.
+
 ailleurs. RC16.137 · build 200158 / Mobile 1.6.37
 Dans Paroles > Images > Filigrane… : choisir Tout le fond, Centrée, À droite ou À gauche ; Remplir ou Photo entière ; opacité de 0 à 40 % et zoom de 100 à 300 %, déplacement de l'image par glisser ou flèches dans l'aperçu. Annuler, réinitialiser et valider.
 Par défaut : tout le fond rempli, opacité 10 %, zoom 100 %. Fondu sur les bords intérieurs des cadres partiels et des photos entières. Pas de déformation. Le cadrage du filigrane est indépendant de l'édition de la photo en galerie ; le recadrage déjà enregistré constitue la source du filigrane. Même réglage en lecture plein écran.

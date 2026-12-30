@@ -164,24 +164,30 @@ function mobileVisualToggle(s,type){try{localStorage.setItem('ailleurs-lyric-'+t
 let mobileWatermarkLoading=false;
 function mobileWatermarkSettings(s){return LyricWatermark.normalize(lastText(s,'lyric-watermark')?.next??s.lyricWatermark)}
 async function editMobileWatermark(s,im,host){
- if(!mobileReady||!folder||driveBusy||driveAuthBusy||textEditorOpen()||mobileWatermarkLoading||LyricWatermark.editing()){status('Attends la fin de la synchronisation.');return}
+ if(!mobileReady||!folder||driveAuthBusy||textEditorOpen()||mobileWatermarkLoading||LyricWatermark.editing()){status('Attends la fin de l’ouverture de la bibliothèque.');return}
  mobileWatermarkLoading=true;
+ let changed=false;
  try{
+  const ownerId=s.id,photoId=im.id,crop=PhotoCrop.normalize(im.photoCrop),account=folder;
   const photo=elem('img',undefined,'lyricWatermarkImage');photo.alt='';
   const data=im.data||await blob64(await mobileMedia({mobileRef:true,asset:im.asset}));
-  if(song()!==s||mobilePhoto(s)?.id!==im.id||driveBusy)throw Error('La chanson a changé. Rouvre le filigrane.');
+  const current=song(),main=mobilePhoto(current);
+  if(current?.id!==ownerId||main?.id!==photoId||!PhotoCrop.same(main.photoCrop,crop)||folder!==account)throw Error('La chanson ou la photo a changé. Rouvre le filigrane.');
   photo.src=data;
-  const base=mobileWatermarkSettings(s),last=lastText(s,'lyric-watermark'),account=folder;
-  const columns=[TextStyle.plain(visibleText(s,'lyrics')),TextStyle.plain(visibleText(s,'lyricsRight'))].filter(Boolean);
-  const next=await LyricWatermark.dialog({image:photo,crop:im.photoCrop,settings:base,ratio:host.clientWidth/host.clientHeight,columns:[columns.join('\n\n')],commit:async next=>{
-   if(song()!==s||mobilePhoto(s)?.id!==im.id||folder!==account||driveBusy||!LyricWatermark.equal(mobileWatermarkSettings(s),base))throw Error('La chanson ou ses réglages ont changé. Rouvre le filigrane.');
+  const base=mobileWatermarkSettings(current);
+  const columns=[TextStyle.plain(visibleText(current,'lyrics')),TextStyle.plain(visibleText(current,'lyricsRight'))].filter(Boolean);
+  const next=await LyricWatermark.dialog({image:photo,crop,settings:base,ratio:host.clientWidth/host.clientHeight,columns:[columns.join('\n\n')],commit:async(next,notify)=>{
    if(LyricWatermark.equal(base,next))return;
-   const proposal={format:'ailleurs-mobile-watermark-v1',id:uid(),song:s.id,field:'lyric-watermark',base,next,after:last?.id||null,created:now(),folder:account,sent:false};
-   const queued=[...textOutbox,proposal];await write('text-outbox-v1',queued);textOutbox=queued;
+   await LyricWatermark.waitForIdle(()=>driveBusy||driveAuthBusy,notify);
+   const target=song(),cover=mobilePhoto(target);
+   if(target?.id!==ownerId||cover?.id!==photoId||!PhotoCrop.same(cover.photoCrop,crop)||folder!==account||!LyricWatermark.equal(mobileWatermarkSettings(target),base))throw Error('La chanson ou ses réglages ont changé. Rouvre le filigrane.');
+   const last=lastText(target,'lyric-watermark');
+   const proposal={format:'ailleurs-mobile-watermark-v1',id:uid(),song:ownerId,field:'lyric-watermark',base,next,after:last?.id||null,created:now(),folder:account,sent:false};
+   const queued=[...textOutbox,proposal];await write('text-outbox-v1',queued);textOutbox=queued;changed=true;
   }});
-  if(next&&song()===s){try{localStorage.setItem('ailleurs-lyric-photo-'+s.id,'0')}catch{}render();status('Filigrane enregistré sur le téléphone'+(LyricWatermark.equal(base,next)?'':' · à synchroniser avec le Mac'))}
+  if(next&&song()?.id===ownerId){try{localStorage.setItem('ailleurs-lyric-photo-'+ownerId,'0')}catch{}render();status('Filigrane enregistré sur le téléphone'+(changed?' · à synchroniser avec le Mac':''))}
  }catch(e){status(e?.message||String(e));alert(e?.message||String(e))}
- finally{mobileWatermarkLoading=false;if(driveSession||driveAccess)void autoDrive()}
+ finally{mobileWatermarkLoading=false;if(changed&&(driveSession||driveAccess))void autoDrive()}
 }
 function mobileLyricVisuals(s,im){const host=$('lyrics'),tools=elem('div',undefined,'mobileLyricTools'),seq=button(mobileVisualHidden(s,'sequences')?'Afficher les repères':'Masquer les repères',()=>{mobileVisualToggle(s,'sequences');seq.textContent=mobileVisualHidden(s,'sequences')?'Afficher les repères':'Masquer les repères';LyricSequenceUI.refresh()});if(LyricSequences.get(s).length)tools.append(seq);if(tools.children.length||im)host.prepend(tools);if(!im)return;const layer=elem('div',undefined,'lyricWatermark');layer.setAttribute('aria-hidden','true');layer.hidden=mobileVisualHidden(s,'photo');host.prepend(layer);const images=elem('details',undefined,'mobileLyricImages'),summary=elem('summary','Images ▾'),actions=elem('div',undefined,'mobileLyricImageActions');const b=button(layer.hidden?'Afficher la photo':'Masquer la photo',()=>{mobileVisualToggle(s,'photo');layer.hidden=mobileVisualHidden(s,'photo');b.textContent=layer.hidden?'Afficher la photo':'Masquer la photo';images.open=false});const gallery=button('Galerie',()=>{images.open=false;window.MobilePhotoTransfer?.open(s)});actions.append(gallery,button('Filigrane…',()=>{images.open=false;void editMobileWatermark(s,im,host)}),b);images.append(summary,actions);tools.append(images);const photo=elem('img',undefined,'lyricWatermarkImage');photo.alt='';LyricWatermark.mount(layer,photo,im.photoCrop,mobileWatermarkSettings(s));if(im.data)photo.src=im.data;else void(async()=>{try{const blob=await mobileMedia({mobileRef:true,asset:im.asset}),data=await blob64(blob);if(photo.isConnected&&song()===s){photo.src=data;mobileTint(s,{...im,data})}}catch(e){if(photo.isConnected)photo.alt=''}})()}
 function render(){normalizeGains(state);normalizeGrid(state);renderNav();let s=song();$('details').replaceChildren(elem('h1',s?.name||'Captures'),elem('p',s?[s.bpm?s.bpm+' BPM':'',s.key?capoKey(s):''].filter(Boolean).join(' · '):'Enregistre une idée, puis retrouve-la sur ton Mac.'));if(window.Artistic&&s)$('details').style.setProperty('--song-emotion-color',Artistic.songColor(state,s));else $('details').style.removeProperty('--song-emotion-color');if(s&&capoValue(s)>0)$('details').append(elem('span','Capo '+capoValue(s),'mobileCapoActive'),elem('small','Doigtés relatifs','mobileCapoHint'));const oldWatermark=$('lyrics').querySelector('.lyricWatermark');if(oldWatermark)LyricWatermark.dispose(oldWatermark);$('lyrics').replaceChildren();$('notes').replaceChildren();if(isAtelierSong(s))$('details').append(elem('small','Chanson en cours · Atelier','atelierSongStatus'));if(s){const suggestion=MusicTools.analyze(window.SequenceVariants?{...s,parts:s.parts.map(window.SequenceVariants.primary)}:s,chordName);if(suggestion){const keyHint=elem('small','Tonalité suggérée : '+suggestion.display+' ('+suggestion.confidence+')','mobileKeyHint');keyHint.title=suggestion.reason+' Essaie de terminer sur '+suggestion.tonicChord+'.';$('details').append(keyHint)}}const im=mobilePhoto(s);mobileTint(s,im?.data?im:null);if(s){if(!isIdea(s)){$('lyrics').append(textPanel(s,'lyrics'),textPanel(s,'lyricsRight'));mobileLyricVisuals(s,im)}$('notes').append(textPanel(s,'notes'));mobileLinks($('notes'),s)}renderChordSequences(s);if(s&&!isIdea(s))renderScenes();else $('scenes').replaceChildren();renderDrafts();window.MobileNarrative?.render(s);window.MobileSongSheet?.render(s,isIdea(s),state);setTab(tab)}
