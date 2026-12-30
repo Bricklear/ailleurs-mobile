@@ -4,6 +4,7 @@
  const defaults=[['lumiere','Lumière','#f3cc56'],['mouvement','Mouvement','#f29d49'],['tension','Tension','#d94b58'],['intimite','Intimité','#dc83a5'],['introspection','Introspection','#9386cf'],['melancolie','Mélancolie','#549fda'],['evasion','Évasion','#78cee8'],['contemplation','Contemplation','#83b879'],['quotidien','Le quotidien','#cbb395'],['ombre','Ombre','#a7b7c7']];
  const hex=v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)?v.toLowerCase():null;
  const palette=families.flatMap(x=>x[1]);
+ const sequencePalette=[['Jaune pastel','#efda91'],['Pêche','#e7b58a'],['Vert tendre','#b7cc9a'],['Menthe','#8cc9b8'],['Bleu ciel','#9dd4e7'],['Bleu pervenche','#9dafd9'],['Lavande','#b8a7d6'],['Rose poudré','#d5b3cc']];
  const themes=lib=>Array.isArray(lib.artisticThemes)?lib.artisticThemes.filter(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&hex(t.color)):defaults.map(([id,name,color])=>({id,name,color}));
  const playlists=lib=>Array.isArray(lib.playlists)?lib.playlists.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Array.isArray(p.songIds)):[];
  function songTheme(lib,s){return themes(lib).find(t=>t.id===s?.themeId)}
@@ -13,9 +14,9 @@
  function clipColors(s,c){return [...new Set((s?.parts||[]).filter(p=>(c?.chordPartIds||[]).includes(p.id)).map(p=>partColor(s,p)).filter(Boolean))]}
  function entries(lib,category){if(category?.startsWith('playlist:')){const p=playlists(lib).find(p=>p.id===category.slice(9));return [...new Set(p?.songIds||[])].map(id=>lib.songs.find(s=>s.id===id)).filter(Boolean)}if(category?.startsWith('theme:'))return lib.songs.filter(s=>s.themeId===category.slice(6));return null}
  const isCollection=category=>typeof category==='string'&&/^(playlist|theme):/.test(category);
- function defaultPartColor(s,p){const name=(p.name||'').toLowerCase();return /intro/.test(name)?'#78cee8':/outro/.test(name)?'#f3cc56':['#46c4bb','#f29d49','#9386cf','#83b879','#dc83a5','#549fda'][Math.max(0,s.parts.indexOf(p))%6]}
+ function defaultPartColor(s,p){return sequencePalette[Math.max(0,s.parts.indexOf(p))%sequencePalette.length][1]}
  // Choose only cuts between nonempty lines, never within a repeated group.
  function cuts(text,ranges,rows){const out=[];for(let i=1;i<rows.length;i++){if(ranges.some(r=>r.start<i&&i<=r.end))continue;const a=rows[i-1].end,b=rows[i].start;out.push({a,b,index:i,stanza:/\n[ \t\r]*\n/.test(text.slice(a,b))})}return out}
  function splitRanges(ranges,index){return [ranges.filter(r=>r.end<index).map(r=>({...r})),ranges.filter(r=>r.start>=index).map(r=>({...r,start:r.start-index,end:r.end-index}))]}
- return {families,palette,themes,playlists,hex,songTheme,songColor,partColor,sceneColor,clipColors,entries,isCollection,defaultPartColor,cuts,splitRanges};
+ return {families,palette,sequencePalette,themes,playlists,hex,songTheme,songColor,partColor,sceneColor,clipColors,entries,isCollection,defaultPartColor,cuts,splitRanges};
 });

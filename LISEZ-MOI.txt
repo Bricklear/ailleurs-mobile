@@ -1,3 +1,7 @@
+ailleurs. RC16.130 · build 200151 / Mobile 1.6.30
+Séquences : palette dédiée de huit pastels sans rouge ni thématiques, en deux rangées de quatre, avec Sans couleur.
+Les couleurs existantes sont conservées, y compris hors palette (option Conserver la couleur actuelle). Les nouvelles séquences utilisent les pastels. Les liens vers accords, idées audio et scènes sont inchangés.
+La palette des chansons et leurs thématiques restent identiques. Mobile : lecture des couleurs synchronisées.
 ailleurs. RC16.129 · build 200150 / Mobile 1.6.29
 • Palette de 16 couleurs, quatre familles, thématiques de chansons personnalisables.
 • Playlist = liste ordonnée de références aux chansons originales. Déplacer/copier une chanson restent distincts. Classer → Playlist. Créer/modifier les playlists et thèmes sur Mac, les consulter sur Mobile après synchronisation.
