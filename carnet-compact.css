@@ -22,3 +22,12 @@
 .sharePhotoPreview{min-width:0;display:grid;gap:5px}
 .sharePhotoPreview img{width:100%;max-height:220px;object-fit:contain;background:#0d202a;border-radius:7px}
 .sharedSource{overflow-wrap:anywhere;font-size:12px}
+
+.culturePhotoNote{display:block;width:100%;margin:12px 0;padding:12px;border:1px solid #32515c;border-radius:9px;box-sizing:border-box;background:#102b38}
+.culturePhotoRead,.culturePhotoEdit{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.culturePhotoNote [hidden]{display:none!important}
+.culturePhotoNoteText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:0}
+.culturePhotoNoteButton{align-self:flex-start;text-align:left}
+.culturePhotoEdit label{display:flex;flex-direction:column;gap:6px;color:#d4e4e9}
+.culturePhotoEdit textarea{width:100%;box-sizing:border-box;min-height:145px;resize:vertical;font:inherit;line-height:1.5;padding:10px;background:#0b202e;color:#eef8fc;border:1px solid #456b76;border-radius:7px}
+.culturePhotoNoteActions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}

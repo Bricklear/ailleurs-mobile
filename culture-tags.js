@@ -1,7 +1,7 @@
 'use strict';
 /* Culture et réflexions — même schéma que sur Mac. */
 window.CultureTags=(()=>{
- const defs=[['film','Film','#aab9cf'],['bd','BD','#d5bca4'],['livres','Livres','#e2c18f'],['photos','Photos','#9acbd1'],['exposition','Exposition','#b2c9b0'],['serie','Série','#b9accc'],['artiste','Artiste','#c9b7ac'],['reflexion','Réflexion','#a5bcbc']].map(([id,label,color])=>({id,label,color}));
+ const defs=[['film','Film','#aab9cf'],['bd','BD','#d5bca4'],['livres','Livres','#e2c18f'],['photos','Photos','#9acbd1'],['peintures','Peintures','#d4a9bd'],['exposition','Exposition','#b2c9b0'],['serie','Série','#b9accc'],['artiste','Artiste','#c9b7ac'],['reflexion','Réflexion','#a5bcbc']].map(([id,label,color])=>({id,label,color}));
  const valid=tags=>[...new Set((Array.isArray(tags)?tags:[]).filter(id=>defs.some(t=>t.id===id)))];
  const display=tags=>{const box=document.createElement('div');box.className='mobile157-tags';for(const id of valid(tags)){const t=defs.find(x=>x.id===id);const badge=document.createElement('span');badge.className='mobile157-tag';badge.style.setProperty('--culture-accent',t.color);badge.textContent=t.label;box.append(badge)}return box};
  function mount(host,catSelect,initial=[]){const selected=new Set(valid(initial));host.className='mobile157-tag-editor';const label=document.createElement('small');label.textContent='Étiquettes culturelles (facultatives)';host.append(label);const list=document.createElement('div');list.className='mobile157-tags';host.append(list);
@@ -20,4 +20,34 @@ window.CarnetMedia=(()=>{
  function seriesOptions(items){return [...new Set([...series,...items.map(x=>label(x.photoSeries)).filter(Boolean).sort((a,b)=>a.localeCompare(b,'fr'))])]}
  function title(item){return item.originalName&&item.name===item.originalName.replace(/\.[^.]+$/,'')?'':item.name||''}
  return Object.freeze({mime,category,validate,series,label,seriesOptions,title});
+})();
+
+// Notes and cultural labels on a photo: metadata only, never touch the media.
+window.CulturePhotoNote=(()=>{
+ const fields=item=>({note:String(item.note||''),cultureTags:CultureTags.valid(item.cultureTags)});
+ const equal=(a,b)=>Array.isArray(a)||Array.isArray(b)?JSON.stringify(a)===JSON.stringify(b):a===b;
+ function changes(base,next){return Object.fromEntries(Object.keys(base).filter(k=>!equal(base[k],next[k])).map(k=>[k,next[k]]))}
+ function matches(item,base,patch){const current=fields(item);return Object.keys(patch).every(k=>equal(current[k],base[k])||equal(current[k],patch[k]))}
+ function mount(item,commit){
+  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+  const button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b};
+  let saved=fields(item);
+  const section=el('section',undefined,'culturePhotoNote'),read=el('div',undefined,'culturePhotoRead'),edit=el('div',undefined,'culturePhotoEdit');
+  const label=el('label','Ma note'),note=el('textarea');note.rows=6;note.maxLength=50000;note.placeholder='Une idée, une impression, un détail à retenir…';label.append(note);
+  const tagHost=el('div');
+  let picker;
+  const toggle=button('',()=>{edit.hidden=false;read.hidden=true;note.value=saved.note;tagHost.replaceChildren();const cat=el('select'),opt=el('option','Culture');opt.value='culture';cat.append(opt);cat.value='culture';picker=CultureTags.mount(tagHost,cat,saved.cultureTags);note.focus()});
+  toggle.className='culturePhotoNoteButton';
+  const reset=()=>{read.replaceChildren();if(saved.cultureTags.length)read.append(CultureTags.display(saved.cultureTags));if(saved.note)read.append(el('p',saved.note,'culturePhotoNoteText'));toggle.textContent=saved.note?'Modifier la note et les étiquettes':'+ Note et étiquettes';read.append(toggle);read.hidden=false;edit.hidden=true};
+  const cancel=button('Annuler',reset),save=button('Enregistrer',async()=>{
+   const next={note:note.value,cultureTags:picker.getTags()},patch=changes(saved,next);
+   if(!Object.keys(patch).length){reset();return}
+   // Preserve the existing note if it already exceeds the normal writing limit.
+   if('note'in patch&&next.note.length>50000){alert('La note dépasse 50 000 caractères.');return}
+   save.disabled=cancel.disabled=true;
+   try{const actual=await commit(saved,patch);saved=fields(actual||{...saved,...patch});reset()}catch(e){alert(e?.message||String(e))}finally{save.disabled=cancel.disabled=false}
+  });
+  const actions=el('div',undefined,'culturePhotoNoteActions');actions.append(cancel,save);edit.append(label,tagHost,actions);section.append(read,edit);reset();return section;
+ }
+ return {fields,changes,matches,mount}
 })();

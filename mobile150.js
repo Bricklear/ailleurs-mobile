@@ -167,6 +167,7 @@
     ...(remove?{}:{changes}),...(lastEdit?{after:lastEdit.id}:{}),
     created:now(),sent:false
    };
+   const {sent,...wire}=proposal;if(new Blob([JSON.stringify(wire)]).size>262144)throw Error('Cette modification est trop volumineuse pour être synchronisée. Raccourcis la note.');
    nextEdits.push(proposal);
    await write('carnet-edits-v1',nextEdits);carnetEdits=nextEdits;
   }
@@ -443,8 +444,9 @@
  }
  async function showFile(item){
   clean();const d=node('dialog','mobile150-dialog mobile150-preview'),wrap=node('div');
-  wrap.append(node('h3',null,item.name));if(item.note)wrap.append(node('p',null,item.note));
-  const type=CarnetMedia.mime(item.file||item.asset,item.originalName);
+  wrap.append(node('h3',null,item.name));
+  const type=CarnetMedia.mime(item.file||item.asset,item.originalName),photoNoteInline=type.startsWith('image/')&&categoryForItem(item)==='culture';
+  if(item.note&&!photoNoteInline)wrap.append(node('p',null,item.note));
   try{
    let file=item.file instanceof Blob?item.file:item.file?.mobileRef?await mobileMedia(item.file):item.asset?await mobileMedia({mobileRef:true,asset:item.asset}):null;
    if(!file)throw Error('Fichier non disponible sur cet appareil');
@@ -459,6 +461,11 @@
    else if(type.startsWith('audio/')){let audio=node('audio');audio.src=activeObjectURL;audio.controls=true;wrap.append(audio)}
    else {const link=node('a',null,'Ouvrir le document');link.href=activeObjectURL;link.target='_blank';link.rel='noopener';wrap.append(link)}
   }catch(e){wrap.append(node('p',null,e.message))}
+  if(photoNoteInline){const editor=CulturePhotoNote.mount(item,async(base,patch)=>{
+   const current=currentItems().find(x=>x.id===item.id);
+   if(!current||categoryForItem(current)!=='culture'||!CulturePhotoNote.matches(current,base,patch))throw Error('Cette note ou ses étiquettes ont changé. Rouvre la photo.');
+   await changeCarnetItem(current,patch);Object.assign(item,patch);return currentItems().find(x=>x.id===item.id)||item;
+  });const photo=wrap.querySelector('.mobile150-photo-display');if(photo)photo.after(editor);else wrap.append(editor)}
   if(activeObjectURL){const a=node('a',null,'Télécharger l’original');a.href=activeObjectURL;a.download=item.originalName||item.name;wrap.append(a)}
   wrap.append(act('Fermer',()=>d.close()));d.append(wrap);document.body.append(d);d.onclose=()=>{clean();d.remove()};d.showModal();
  }

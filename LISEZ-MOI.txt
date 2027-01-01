@@ -1,3 +1,9 @@
+ailleurs. RC16.141 · build 200162 / Mobile 1.6.41
+Carnet > Culture : nouvelle étiquette Peintures, disponible dans le filtre et à l'import.
+Dans la fenêtre d'une photo culturelle : bouton Note et étiquettes, saisie multiligne, modification et annulation. Aperçu de la note sur la vignette. Pas de modification ou copie du fichier original, ni changement de catégorie.
+Synchronisation : propositions de métadonnées existantes, base de comparaison et conflits conservés en attente. Mettre à jour les deux versions.
+Tests : DOM simulé Mac/Mobile, réception Drive simulée, intégrité média, conflits et reçus, régressions galerie miroir, Esquisses, partage et Labo. Pas de test sur appareils réels.
+
 ailleurs. RC16.140 · build 200161 / Mobile 1.6.40
 Navigation : Répertoires, Atelier, Labo, Carnet, Photos.
 ESQUISSES : dossier conservé, déplacé sous Atelier, fiches complètes et IDs stables. Transfert inverse vers un dossier Répertoires, sans copie. Mobile : proposition versionnée, traitement par le Mac, conflit de classement à arbitrer.
