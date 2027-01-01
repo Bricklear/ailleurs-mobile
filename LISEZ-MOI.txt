@@ -1,3 +1,12 @@
+ailleurs. RC16.139 · build 200160 / Mobile 1.6.39
+LABO — 1 objectif, jusqu'à 3 axes et 9 expériences.
+Parcours initial : Trouver ma signature sonore acoustique, voix d’abord, puis guitare et ensemble.
+Une expérience active ; question, protocole, matériel, configuration/réglages, écoute, conclusion. Progression automatique, historique, idées pour plus tard.
+Six fiches de matériel éditables (RØDE, Shure modèle à préciser, Zoom H5, Taylor nylon, DBX, Ableton). Import audio/photo original jusqu'à 75 Mo/fichier, comparaison A/B/C et rapprochement RMS avec limite de gain/crêtes (pas un étalonnage LUFS), téléchargement original. Import/export de canevas JSON ailleurs-labo-v1 (1–3 axes, 1–3 expériences par axe). Les autres objectifs sont conservés.
+Les événements Labo sont des références Carnet internes append-only, masquées des vues ordinaires, stockées via les sauvegardes médias et les propositions mobiles existantes. Les modifications restent dans l’historique ; les dernières par champ l’emportent. Connexion initiale Drive nécessaire sur mobile pour la file de propositions. Aucune migration destructive des chansons, photos, notes et audios. Mettre les deux versions à jour.
+Carnet Culture : nouveau label Livres, filtre inclus.
+Tests : modèles Labo et DOM simulé, transmission Carnet simulée avec empreinte et reçus, intégrité de l’original, régressions filigrane, photos, scénarios, accords, copie et rétention Drive. Pas de test réel sur macOS/WebKit, Android, Google Drive, ni écoute comparative réelle dans cet environnement. Configuration enregistrée en texte, pas de configurateur graphique à ce stade. Import de prises depuis Ableton, pas de nouvelle capture multipiste intégrée.
+
 ailleurs. RC16.138 · build 200159 / Mobile 1.6.38
 Correction : Filigrane… n'est plus bloqué lorsque Google Drive vérifie ou archive des fichiers. Sur Mac, ouverture et validation locales possibles pendant la synchronisation, avec contrôle du choix de chanson, de la photo, de son recadrage et des réglages. La révision locale protège la synchronisation existante contre les écrasements.
 Synchronisation Mac automatique après 15 secondes sans modifications (anciennement 5) ; vérification périodique lorsqu'aucune modification n'est en attente toutes les 3 minutes (anciennement 1). Vérification des installateurs espacée à 15 minutes en arrière-plan ; synchronisation manuelle toujours possible.

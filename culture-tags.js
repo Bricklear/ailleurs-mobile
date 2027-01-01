@@ -1,7 +1,7 @@
 'use strict';
 /* Culture et réflexions — même schéma que sur Mac. */
 window.CultureTags=(()=>{
- const defs=[['film','Film','#aab9cf'],['bd','BD','#d5bca4'],['exposition','Exposition','#b2c9b0'],['serie','Série','#b9accc'],['artiste','Artiste','#c9b7ac'],['reflexion','Réflexion','#a5bcbc']].map(([id,label,color])=>({id,label,color}));
+ const defs=[['film','Film','#aab9cf'],['bd','BD','#d5bca4'],['livres','Livres','#e2c18f'],['exposition','Exposition','#b2c9b0'],['serie','Série','#b9accc'],['artiste','Artiste','#c9b7ac'],['reflexion','Réflexion','#a5bcbc']].map(([id,label,color])=>({id,label,color}));
  const valid=tags=>[...new Set((Array.isArray(tags)?tags:[]).filter(id=>defs.some(t=>t.id===id)))];
  const display=tags=>{const box=document.createElement('div');box.className='mobile157-tags';for(const id of valid(tags)){const t=defs.find(x=>x.id===id);const badge=document.createElement('span');badge.className='mobile157-tag';badge.style.setProperty('--culture-accent',t.color);badge.textContent=t.label;box.append(badge)}return box};
  function mount(host,catSelect,initial=[]){const selected=new Set(valid(initial));host.className='mobile157-tag-editor';const label=document.createElement('small');label.textContent='Étiquettes culturelles (facultatives)';host.append(label);const list=document.createElement('div');list.className='mobile157-tags';host.append(list);

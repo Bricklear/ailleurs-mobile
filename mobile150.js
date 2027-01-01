@@ -1,7 +1,7 @@
 'use strict';
 // ailleurs. Mobile 1.5.0 — quatre espaces et ajout Carnet sans écriture de snapshot Drive.
 (function(){
- const SPACES=[['repertoires','Répertoires'],['atelier','Atelier'],['carnet','Carnet'],['expo','Expo']];
+ const SPACES=[['repertoires','Répertoires'],['atelier','Atelier'],['carnet','Carnet'],['expo','Expo'],['labo','Labo']];
  const CATEGORIES={carnet:[['all','Tout'],['musique','Musique'],['culture','Culture'],['samples','Samples'],['libre','Réflexions']],expo:[['all','Toutes les photos']]};
  const SAMPLE_TAGS=[['all','Tous'],['drum','Drum'],['synth','Synth'],['bass','Bass'],['ambient','Ambient'],['paysage','Paysage']];
  const OLD_INSP=new Set(['inspiration-rhythm','inspiration-cover','inspiration-sounds']);
@@ -38,7 +38,7 @@
   area=next;
   // Carnet et Expo sont des collections : ne jamais rouvrir automatiquement
   // un échantillon ou un document en cliquant sur leur onglet.
-  const collection=next==='carnet'||next==='expo'||next==='atelier'||(next==='repertoires'&&window.Artistic?.isCollection(category.repertoires));
+  const collection=next==='carnet'||next==='expo'||next==='atelier'||next==='labo'||(next==='repertoires'&&window.Artistic?.isCollection(category.repertoires));
   if(collection)last[next]=null;
   saveView();
   const resume=collection?null:last[next];
@@ -260,7 +260,7 @@
   const cat=category[area]||'all',q=$('search').value.toLocaleLowerCase().trim();
   if(area==='repertoires')return (window.Artistic?.entries(state,cat)||state.songs).filter(s=>isSongEntry(s)&&!isLegacy(s)&&(cat==='all'||window.Artistic?.isCollection(cat)||folderDesc(s,cat))&&(!q||s.name.toLocaleLowerCase().includes(q))).map(s=>({kind:'song',s,id:s.id,name:s.name}));
   if(area==='atelier')return state.songs.filter(s=>isAtelierEntry(s)&&(cat==='all'||s.ideaCategory===cat)&&(!q||s.name.toLocaleLowerCase().includes(q))).map(s=>({kind:'song',s,id:s.id,name:s.name}));
-  const all=currentItems().filter(i=>area==='expo'?(categoryForItem(i)==='photographies'&&(cat==='all'||i.photoSeries===cat)):categoryForItem(i)!=='photographies'&&(cat==='all'||categoryForItem(i)===cat)&&(cat!=='samples'||sampleTag==='all'||i.sampleTag===sampleTag)&&(cat!=='musique'||musicTagFilter==='all'||musicLabels(i).includes(musicTagFilter))&&(cat!=='culture'||cultureTagFilter==='all'||cultureLabels(i).includes(cultureTagFilter))).map(i=>({kind:'carnet',i,id:i.id,name:i.name}));
+  const all=currentItems().filter(i=>!AilleursLabo.isRecord(i)).filter(i=>area==='expo'?(categoryForItem(i)==='photographies'&&(cat==='all'||i.photoSeries===cat)):categoryForItem(i)!=='photographies'&&(cat==='all'||categoryForItem(i)===cat)&&(cat!=='samples'||sampleTag==='all'||i.sampleTag===sampleTag)&&(cat!=='musique'||musicTagFilter==='all'||musicLabels(i).includes(musicTagFilter))&&(cat!=='culture'||cultureTagFilter==='all'||cultureLabels(i).includes(cultureTagFilter))).map(i=>({kind:'carnet',i,id:i.id,name:i.name}));
   if(area==='carnet')all.push(...state.songs.filter(isLegacy).filter(s=>(cat==='all'||cat==='samples')&&(cat==='all'||sampleTag==='all'||s.sampleTag===sampleTag)).map(s=>({kind:'song',s,id:s.id,name:s.name,legacy:true})));
   return all.filter(v=>!q||[v.name,v.i?.note,v.i?.originalName,v.i?.photoSeries,v.i?.url,v.s?.ideaCategory].some(x=>String(x||'').toLocaleLowerCase().includes(q)));
  }
@@ -558,7 +558,7 @@
  function update(){
   if(!initialized)return;
   if(selected){frontPage=null;if(area!==areaFor(selected))area=areaFor(selected)}
-  clearThumbs();window.AilleursMasonry?.clear();panel.replaceChildren();
+  const oldLab=panel.querySelector('.laboRoot');if(oldLab&&(area!=='labo'||frontPage))AilleursLabo.stop();clearThumbs();window.AilleursMasonry?.clear();panel.replaceChildren();
   window.MobileIdentity?.renderPortrait($('mobileArtist'),state,frontPage==='artist');
   const carnetDetail=area==='carnet'&&!!selected&&state.songs.some(x=>x.id===selected);
   searchWrap.hidden=!!frontPage||carnetDetail;
@@ -570,6 +570,12 @@
    if(frontPage==='home')window.MobileIdentity?.renderHome(panel,state,openHomeCapture);
    else window.MobileIdentity?.renderArtist(panel,state);
    return;
+  }
+  if(area==='labo'){
+   panel.append(top);searchWrap.hidden=true;document.body.classList.remove('mobile-v150-detail');document.body.classList.add('mobile-v150-overview');
+   const lab=oldLab||node('section','laboRoot');panel.append(lab);
+   AilleursLabo.mount(lab,{items:currentItems,id:uid,keep:keepItems,load:it=>it.file instanceof Blob?Promise.resolve(it.file):mobileMedia(it.file||{mobileRef:true,asset:it.asset})});
+   saveView();return;
   }
   if(!carnetDetail){
   const strip=node('div','mobile150-choices'),label=node('label','mobile150-picker-wrap');
