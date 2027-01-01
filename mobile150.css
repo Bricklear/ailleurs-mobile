@@ -187,3 +187,7 @@ dialog.carnet-note-dialog{width:min(640px,calc(100vw - 14px));max-width:calc(100
 .mobile150-list .mobile156-music-title{min-height:44px!important;max-height:none!important;padding:9px 10px!important}
 .mobile150-list .carnet-note-tile{min-height:0;align-self:start}
 .mobile150-list .carnet-note-tile-foot{margin-top:0}
+
+.mirrorSongLink{display:block;text-align:left;width:100%;margin-top:5px;font-size:.88em;color:#a8d7d9;white-space:normal}.emotionFilterRow{display:flex;align-items:center;gap:4px;flex-shrink:0}.emotionFilterButton{padding:9px;font-size:15px}.emotionOption{display:block;width:100%;margin:5px 0;text-align:left}
+
+.mobile150-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.mobile150-tabs button{font-size:clamp(10px,2.7vw,15px);padding:8px 1px;letter-spacing:-.3px}.mobile150-choices .mobile150-picker-wrap{min-width:0;flex:1}

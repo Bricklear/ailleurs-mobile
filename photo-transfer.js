@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const categories=[['culture','Carnet · Culture'],['musique','Carnet · Musique'],['libre','Carnet · Réflexions'],['photographies','Expo']];
+const categories=[['culture','Carnet · Culture'],['musique','Carnet · Musique'],['libre','Carnet · Réflexions'],['photographies','Photos']];
 const imageType=t=>/^image\/(png|jpeg|webp|gif)$/.test(t||'');
 const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9-]{1,120}$/.test(x);
 function item(lib,src){return src.owner==='carnet'?(lib.carnet?.items||[]).find(x=>x.id===src.id&&x.kind==='file'&&x.category===src.category):lib.songs.find(s=>s.id===src.owner)?.images?.find(x=>x.id===src.id)}
@@ -12,7 +12,7 @@ function folderGroup(lib,s){
  const f=lib.folders?.find(x=>x.id===id);if(!f)break;path.unshift(folderName(f.name));id=f.parent}
  return 'Répertoires'+(path.length?' · '+path.join(' / '):'');
 }
-function targets(lib,src){return [...categories.map(([category,label])=>({owner:'carnet',category,group:category==='photographies'?'Expo':'Carnet',label:label.split(' · ').at(-1)})),...lib.songs.filter(s=>s.id!==src.owner).map(s=>({owner:s.id,group:folderGroup(lib,s),label:s.name}))].filter(d=>!(d.owner===src.owner&&d.category===src.category))}
+function targets(lib,src){return [...categories.map(([category,label])=>({owner:'carnet',category,group:category==='photographies'?'Photos':'Carnet',label:label.split(' · ').at(-1)})),...lib.songs.filter(s=>s.id!==src.owner).map(s=>({owner:s.id,group:folderGroup(lib,s),label:s.name}))].filter(d=>!(d.owner===src.owner&&d.category===src.category))}
 function dialog(lib,src,mode,run,preferred){
  const d=document.createElement('dialog');d.className='photoTransferDialog';const h=document.createElement('h3');h.textContent=mode==='move'?'Déplacer la photo':'Copier la photo';const form=document.createElement('form');const select=document.createElement('select');select.setAttribute('aria-label','Destination');
  const opts=targets(lib,src),groups=new Map();for(const [i,t] of opts.entries()){if(!groups.has(t.group)){const g=document.createElement('optgroup');g.label=t.group;groups.set(t.group,g);select.append(g)}const o=document.createElement('option');o.value=i;o.textContent=t.label;groups.get(t.group).append(o);if(preferred&&t.owner===preferred.owner&&t.category===preferred.category)select.value=i}

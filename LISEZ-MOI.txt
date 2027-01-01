@@ -1,3 +1,10 @@
+ailleurs. RC16.140 · build 200161 / Mobile 1.6.40
+Navigation : Répertoires, Atelier, Labo, Carnet, Photos.
+ESQUISSES : dossier conservé, déplacé sous Atelier, fiches complètes et IDs stables. Transfert inverse vers un dossier Répertoires, sans copie. Mobile : proposition versionnée, traitement par le Mac, conflit de classement à arbitrer.
+Photos : galerie des photos personnelles et photos des Répertoires en miroir, dédoublonnage par SHA-256, liens vers les chansons, sans copie ou modification des médias. Les photos du Carnet Culture restent dans le Carnet ; label Photos.
+Émotions : filtre indépendant du classement principal, combinable et effaçable.
+Partage Android : déclaration PWA mise à jour ; installation depuis Chrome requise pour apparaître dans les cibles de partage. Ne pas désinstaller si des éléments sont en attente du Mac.
+
 ailleurs. RC16.139 · build 200160 / Mobile 1.6.39
 LABO — 1 objectif, jusqu'à 3 axes et 9 expériences.
 Parcours initial : Trouver ma signature sonore acoustique, voix d’abord, puis guitare et ensemble.

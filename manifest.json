@@ -34,6 +34,18 @@
           "name": "photos",
           "accept": [
             "image/*",
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/gif",
+            "image/heic",
+            "image/heif",
+            "image/avif",
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp",
+            ".gif",
             ".heic",
             ".heif",
             ".avif"
@@ -41,5 +53,6 @@
         }
       ]
     }
-  }
+  },
+  "id": "./"
 }
