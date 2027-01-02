@@ -1,3 +1,8 @@
+ailleurs. RC16.146 · build 200167 / Mobile 1.6.46
+Labo : aucune exploration préremplie imposée. Studio = pièce et photos, contour et recoins, obstacles et états portes/rideaux ; Explorations = configurations, prises directes, notes facultatives, duplication, référence et comparaison des différences ; Matériel = champs techniques par famille, aides facultatives, détails repliés. Ableton retiré des équipements proposés par défaut (fiches historiques préservées).
+Enregistrement rapide sans créer de recherche ; configuration libre enregistrée avec la prise. Plan de référence partagé, plan historique figé dans chaque prise. Envoi de pistes vers chanson/Atelier sur Mac, photos vers Photos par réemploi des médias. Envoi de pistes depuis Mobile vers chanson/Atelier non implémenté.
+Tests : DOM et Drive simulés, migrations et conservation des médias, réception idempotente. Enregistrement multipiste matériel et présentation sur appareils réels non vérifiés.
+
 ailleurs. RC16.145 · build 200166 / Mobile 1.6.45
 Labo : Studio direct, configuration de test préremplie (dimensions et placements d'exemple à adapter). Dimensions de pièce, hauteur sous plafond, matériaux ; défaut partagé pour les nouvelles configurations. Microphones, source, directivité, hauteur, distance, orientation et inclinaison, position assis/debout ; plan et vue de profil. Étoiles, notes libres et notes vocales liées aux prises ; aucun ressenti imposé. Les prises existantes conservent leurs plans et originaux. Les dimensions réelles et l'affectation des entrées doivent être vérifiées par l'utilisateur. Enregistrement multipiste natif non validé sur un Mac physique.
 Tests : modèles, migrations, rendu DOM simulé, synchronisation Drive simulée et reçu idempotent. Aucun test matériel.
