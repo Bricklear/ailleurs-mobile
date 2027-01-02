@@ -196,7 +196,7 @@ function mobileSequenceView(s){
  const V=window.SequenceVariants;if(!V)return s;const pending=pendingText().filter(p=>p.song===s.id&&p.format==='ailleurs-mobile-sequence-v1');
  if(!pending.length)return s;
  const copy={...s,parts:structuredClone(s.parts||[])};
- for(const p of pending){try{V.applyImport(copy,p.text,p.dest,V.operationIds(p.id),MusicTools,window.Artistic?.defaultPartColor)}catch(e){console.warn('Import séquence en attente',e.message)}}
+ for(const p of pending){try{p.field==='sequence-duplicate'?V.applyDuplicate(copy,p.text,p.dest,V.operationIds(p.id)):V.applyImport(copy,p.text,p.dest,V.operationIds(p.id),MusicTools,window.Artistic?.defaultPartColor)}catch(e){console.warn('Import séquence en attente',e.message)}}
  return copy;
 }
 function mobileImportSequence(s){
@@ -221,6 +221,24 @@ function mobileImportSequence(s){
  buttons.append(cancel,add);dialog.append(head,help,select,file,input,message,buttons);document.body.append(dialog);mobileSequenceDialogOpen=true;dialog.onclose=()=>{mobileSequenceDialogOpen=false;dialog.remove()};dialog.oncancel=e=>{if(add.disabled)e.preventDefault()};dialog.showModal();
 }
 
+async function mobileDuplicateVariant(s,base,p){
+ if(!folder||!mobileReady){status('Connecte d’abord la bibliothèque Google Drive.');return}
+ if(textSaving)return;
+ const name=prompt('Dupliquer '+(p.variantName||'l’original')+' en variante','Variante '+((window.SequenceVariants.list(base).length||1)+1));
+ if(!name?.trim())return;
+ if(song()!==s)return;
+ textSaving=true;
+ try{
+  const V=window.SequenceVariants,source=p.variantId||'',raw=V.duplicatePacket(base,source,name.trim().slice(0,120)),id=uid();
+  if(raw.length>500000)throw Error('Séquence trop volumineuse.');
+  const packet={format:'ailleurs-mobile-sequence-v1',id,song:s.id,field:'sequence-duplicate',text:raw,dest:base.id,created:now(),folder,sent:false};
+  const next=[...textOutbox,packet];await write('text-outbox-v1',next);textOutbox=next;
+  const preview=mobileSequenceView(s).parts.find(x=>x.id===base.id),v=V.list(preview).find(x=>!V.list(base).some(y=>y.id===x.id)&&x.name===name.trim().slice(0,120));
+  if(v)mobileVariantSelection.set(s.id+':'+base.id,v.id);
+  render();status('Variante copiée · à synchroniser');if(driveSession||driveAccess)void autoDrive()
+ }catch(e){status('Duplication impossible : '+(e.message||e))}finally{textSaving=false}
+}
+
 const mobileVariantSelection=new Map();
 function renderChordSequences(s){
  const host=$('chords');host.replaceChildren();if(!s)return;const originalSong=s;if(window.SequenceVariants){host.append(button('Importer une séquence',()=>mobileImportSequence(originalSong)));s=mobileSequenceView(s);if(pendingText().some(p=>p.song===s.id&&p.format==='ailleurs-mobile-sequence-v1'))host.append(elem('small','Variantes importées · en attente du Mac','mobileTextPending'))}
@@ -239,9 +257,10 @@ function renderChordSequences(s){
  if(piano){const label=c.soundingName||capoChordText(c.name||chordName(c),ctx),card=button('',()=>window.PianoUI.openChord({song:s,part:p,chord:c,capo,label}));card.className='chord';window.PianoUI.previewCard(card,c,capo,label);g.append(card);continue}
 let baseLabel=c.name||chordName(c),heard=c.soundingName||capoChordText(baseLabel,ctx);
  const current={...c,capo,label:heard},original=c.fingeringOriginal,reference=original&&Array.isArray(original.frets)&&original.frets.length===6?{...original,label:original.soundingName||capoChordText(original.name||chordName(original),{capo:original.capo})}:null;
- let d=button('',()=>window.ChordExplorer.open({initial:heard,capo,current,original:reference,sameOriginal:!!reference&&['frets','first','barre','name','soundingName','slides','slideNext','capo'].every(k=>JSON.stringify(current[k])===JSON.stringify(reference[k]))}));d.className='chord chordExplorerSource guitarChordCard'+(String(heard).length>8?' longChordName':'');d.title='Autres positions de '+heard;d.append(elem('strong',heard));const detail=[baseLabel!==heard?'Doigté '+baseLabel:'',capo?'Capo '+capo:''].filter(Boolean).join(' · ');if(detail)d.append(elem('small',detail,'capoPosition'));if(c.soundingName&&(!MusicTools.matchesVoicing(c,heard,capo)))d.append(elem('small','Vérifier le doigté · accord cible conservé','mobileCapoTarget'));d.insertAdjacentHTML('beforeend',diagram(c));g.append(d)}
+ let d=button('',()=>window.ChordExplorer.open({initial:heard,capo,current,original:reference,sameOriginal:!!reference&&['frets','first','barre','name','soundingName','slides','slideNext','capo'].every(k=>JSON.stringify(current[k])===JSON.stringify(reference[k]))}));d.className='chord chordExplorerSource guitarChordCard'+(String(heard).length>8?' longChordName':'');d.title=heard?'Autres positions de '+heard:'Accord à vide · autres positions';d.append(elem('strong',heard));const detail=[baseLabel&&baseLabel!==heard?'Doigté '+baseLabel:'',capo?'Capo '+capo:''].filter(Boolean).join(' · ');if(detail)d.append(elem('small',detail,'capoPosition'));if(c.soundingName&&(!MusicTools.matchesVoicing(c,heard,capo)))d.append(elem('small','Vérifier le doigté · accord cible conservé','mobileCapoTarget'));d.insertAdjacentHTML('beforeend',diagram(c));g.append(d)}
   disclosure.append(title);
   if(variants.length){const tabs=elem('div',undefined,'variantTabs');for(const v of variants){const b=button((v.id===base.mainVariantId?'★ ':'')+v.name,()=>{mobileVariantSelection.set(vk,v.id);open.add(base.id);renderChordSequences(originalSong)});b.className='variantTab'+(v.id===p.variantId?' active':'');b.setAttribute('aria-pressed',String(v.id===p.variantId));tabs.append(b)}disclosure.append(tabs);if(p.variantKey||p.variantNote)disclosure.append(elem('div',[p.variantKey,p.variantNote].filter(Boolean).join(' · '),'variantNote'))}
+  if(V){const copy=button('Dupliquer en variante',()=>void mobileDuplicateVariant(originalSong,base,p));copy.className='variantAdd';disclosure.append(copy)}
   if(piano&&count){const midi=button('MIDI séquence',()=>window.PianoUI.exportSequence(s,p,capo));midi.className='pianoMidiButton';disclosure.append(midi)}
   groupChordCards(g,p);disclosure.append(g);host.append(disclosure);
   disclosure.ontoggle=()=>{if(!disclosure.isConnected)return;if(disclosure.open)open.add(p.id);else open.delete(p.id)};

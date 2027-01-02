@@ -11,7 +11,21 @@ function setCurrent(p,v){p.variantId=v.id;p.variantName=v.name;for(const k of fi
 function select(p,id){if(!p.variantId||p.variantId===id)return false;const i=(p.variants||[]).findIndex(v=>v.id===id);if(i<0)return false;const old=current(p),next=p.variants[i];p.variants.splice(i,1,old);setCurrent(p,next);return true}
 function remapChords(v,ids,uid){for(const c of v.chords||[]){const old=c.id;if(!ids.has(old))ids.set(old,uid());c.id=ids.get(old)}for(const mark of v.chordPhrases||[])mark.ids=(mark.ids||[]).map(id=>ids.get(id)).filter(Boolean)}
 function add(p,values,uid,{activate=true}={}){if(!values.length)return;init(p,uid);for(const data of values){const v=copy(data);v.id=uid();p.variants.push(v);p.variantOrder.push(v.id);if(activate)select(p,v.id)}}
-function duplicate(p,name,uid){init(p,uid);const v=copy(current(p));v.name=name;remapChords(v,new Map(),uid);add(p,[v],uid)}
+function duplicate(p,name,uid,{sourceId=p.variantId||'',activate=true}={}){
+ const source=sourceId?list(p).find(v=>v.id===sourceId):!p.variantId?current(p):null;
+ if(!source)throw Error('Variante source indisponible.');
+ const v=copy(source);v.name=name;remapChords(v,new Map(),uid);add(p,[v],uid,{activate});
+}
+function duplicatePacket(p,sourceId,name){const source=sourceId?list(p).find(v=>v.id===sourceId):!p.variantId?current(p):null;if(!source)throw Error('Variante source indisponible.');return JSON.stringify({sourceId:sourceId||'',name,base:source})}
+function applyDuplicate(song,raw,dest,uid){
+ if(typeof raw!=='string'||raw.length>500000||!dest)throw Error('Duplication invalide.');
+ const d=JSON.parse(raw),p=song.parts.find(x=>x.id===dest);
+ if(!d||typeof d.sourceId!=='string'||(d.sourceId&&!/^[a-zA-Z0-9-]{1,128}$/.test(d.sourceId))||typeof d.name!=='string'||!d.name.trim()||d.name.length>120||!d.base||typeof d.base!=='object')throw Error('Duplication invalide.');
+ if(!p)return false;
+ const source=d.sourceId?list(p).find(x=>x.id===d.sourceId):!p.variantId?current(p):null;
+ if(!source||JSON.stringify(source)!==JSON.stringify(d.base))return false;
+ duplicate(p,d.name.trim(),uid,{sourceId:d.sourceId,activate:false});return true
+}
 function remove(p,id){if(list(p).length<2||!list(p).some(v=>v.id===id))return false;if(id===p.variantId)select(p,list(p).find(v=>v.id!==id).id);p.variants=p.variants.filter(v=>v.id!==id);p.variantOrder=p.variantOrder.filter(v=>v!==id);if(p.mainVariantId===id)p.mainVariantId=p.variantId;return true}
 function view(p,id){const target=list(p).find(v=>v.id===id);if(!target||target.id===p.variantId)return p;const v={...p};setCurrent(v,target);return v}
 function primary(p){return view(p,p.mainVariantId)}
@@ -40,5 +54,5 @@ function parse(raw,uid,music){if(typeof raw!=='string'||raw.length>500000)throw 
 function operationIds(id){let n=0;return ()=>id+"-v"+(++n)}
 function importPart(parsed,uid){const [first,...rest]=parsed.variants,p={id:uid(),name:parsed.name};const v={...copy(first),id:uid()};setCurrent(p,v);p.mainVariantId=v.id;p.variantOrder=[v.id];p.variants=[];add(p,rest,uid,{activate:false});return p}
 function applyImport(song,raw,dest,uid,music,color){const parsed=parse(raw,uid,music);let p;if(dest){p=song.parts.find(x=>x.id===dest);if(!p)throw Error('Séquence de destination supprimée');add(p,parsed.variants,uid,{activate:false})}else{p=importPart(parsed,uid);song.parts.push(p);if(color)p.color=color(song,p)}return {p,parsed}}
-return {current,list,init,select,add,duplicate,remove,view,primary,remapChords,remapAlternates,hasChords,parse,importPart,applyImport,operationIds};
+return {current,list,init,select,add,duplicate,duplicatePacket,applyDuplicate,remove,view,primary,remapChords,remapAlternates,hasChords,parse,importPart,applyImport,operationIds};
 });

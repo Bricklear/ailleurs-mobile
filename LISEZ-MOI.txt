@@ -1,3 +1,9 @@
+ailleurs. RC16.143 · build 200164 / Mobile 1.6.43
+Grilles : lorsque les six cordes sont à vide (aucune note frettée), aucun nom n'est attribué automatiquement. Les noms saisis explicitement sont conservés. Le capo et le diagramme restent visibles et les autres accords sont nommés comme auparavant.
++ Variante (Mac) : choix par défaut « Dupliquer l’original / la variante active » ou « Variante vide ». Une copie reste indépendante, avec nouveaux identifiants d’accords, structure, capo, slides, doigtés d’origine et annotations. La séquence et la variante principale existantes restent intactes.
+Mobile : « Dupliquer en variante » depuis la séquence affichée ; copie locale et proposition de synchronisation. Une modification concurrente de la source laisse la proposition en attente, sans écrasement. Mettre à jour les deux versions.
+Tests : détection des accords, duplication et indépendance, réception Drive simulée et reçu idempotent, non-régression Labo. Pas de test sur appareils réels.
+
 ailleurs. RC16.142 · build 200163 / Mobile 1.6.42
 Labo : carnet de recherche libre. Accueil automatique, recherches et archives, découvertes, pistes et Mon son. Suppression du parcours imposé dans l'interface. Anciennes données conservées par projection (notes, observations, conclusions, médias et matériel), sans réécriture.
 Les recherches peuvent être dupliquées et réorganisées. Le cheminement se construit automatiquement, y compris les ramifications. Comparaison audio A/B/C et rapprochement de niveau RMS conservés.
