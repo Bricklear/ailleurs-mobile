@@ -1,3 +1,7 @@
+ailleurs. RC16.145 · build 200166 / Mobile 1.6.45
+Labo : Studio direct, configuration de test préremplie (dimensions et placements d'exemple à adapter). Dimensions de pièce, hauteur sous plafond, matériaux ; défaut partagé pour les nouvelles configurations. Microphones, source, directivité, hauteur, distance, orientation et inclinaison, position assis/debout ; plan et vue de profil. Étoiles, notes libres et notes vocales liées aux prises ; aucun ressenti imposé. Les prises existantes conservent leurs plans et originaux. Les dimensions réelles et l'affectation des entrées doivent être vérifiées par l'utilisateur. Enregistrement multipiste natif non validé sur un Mac physique.
+Tests : modèles, migrations, rendu DOM simulé, synchronisation Drive simulée et reçu idempotent. Aucun test matériel.
+
 ailleurs. RC16.144 · build 200165 / Mobile 1.6.44
 Labo libre : explorations, configurations, matériel ; plan 2D et prises séparées Mac (validation matérielle à faire), microphone navigateur sur mobile. Les prises sont limitées à 180 s ou 65 Mo par piste. Les originaux ne sont pas modifiés.
 
