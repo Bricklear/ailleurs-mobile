@@ -349,6 +349,9 @@
  async function finishShared(record){await ShareInbox.remove(record.id);await refreshShareInbox()}
  async function openShared(record){
   if(shareDialog?.open)return;
+  if(!(record.files||[]).length&&window.AilleursLabo?.looksSession(record.text)){
+   shareDialog=AilleursLabo.importDialog({items:currentItems,id:uid,keep:keepItems,load:it=>it.file instanceof Blob?Promise.resolve(it.file):mobileMedia(it.file||{mobileRef:true,asset:it.asset})},record.text,async()=>{await finishShared(record);selected=null;frontPage=null;area='labo';saveView();update()},()=>{shareDialog=null});return;
+  }
   const d=node('dialog','mobile150-dialog carnet-note-dialog'),form=node('form','mobile150-note-form carnet-writing-form');shareDialog=d;
   const files=record.files||[],url=ShareInbox.urlFrom(record),ref=CaptureMoment.parse(url),raw=ShareInbox.cleanText(record,url);
   const title=node('input');title.maxLength=160;title.value=record.title||((!files.length&&raw.length<=160)?raw:'')||(!files.length&&url?new URL(url).hostname:'');title.placeholder=files.length?'Titre facultatif':'Titre';

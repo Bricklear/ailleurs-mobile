@@ -1,0 +1,13 @@
+Demander à ChatGPT : « Prépare une synthèse importable dans ailleurs au format ailleurs-labo-session-v1, en JSON seul. Distingue hypothèses et découvertes. N'indique que les rubriques pertinentes. »
+Exemple fictif, à adapter :
+{
+  "format": "ailleurs-labo-session-v1",
+  "researchTitle": "Trouver une voix plus enveloppante",
+  "date": "2027-01-02",
+  "subject": "Choix du placement",
+  "summary": "Comparer deux placements du microphone de chant.",
+  "experiments": [{"text": "Comparer deux distances à niveau d'écoute équivalent.", "proposed": true}],
+  "nextTrails": ["Écouter les deux prises en mono."]
+}
+Rubriques facultatives : researchId, sessionId, date, subject, summary, knowledge, experiments, observations, discoveries, preferences, nextTrails, references, questions, notes, configurations.
+Les rubriques en tableaux acceptent des chaînes ou objets {title,text,url}. experiments accepte proposed:true. configurations accepte des objets {title,material,placement,settings,treatments,notes}. L'identifiant de recherche est fourni automatiquement dans le contexte « Reprendre dans ChatGPT ». Au moins le titre ou l'identifiant et un contenu de session sont nécessaires.

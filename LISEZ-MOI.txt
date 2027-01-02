@@ -1,3 +1,11 @@
+ailleurs. RC16.142 · build 200163 / Mobile 1.6.42
+Labo : carnet de recherche libre. Accueil automatique, recherches et archives, découvertes, pistes et Mon son. Suppression du parcours imposé dans l'interface. Anciennes données conservées par projection (notes, observations, conclusions, médias et matériel), sans réécriture.
+Les recherches peuvent être dupliquées et réorganisées. Le cheminement se construit automatiquement, y compris les ramifications. Comparaison audio A/B/C et rapprochement de niveau RMS conservés.
+Importer une synthèse ChatGPT : coller un JSON au format ailleurs-labo-session-v1 (ou un bloc de code JSON), analyser, confirmer la destination et intégrer. Les propositions de configurations ne modifient pas la configuration actuelle. Les sessions identiques sont dédoublonnées au sein d'une recherche. « Reprendre dans ChatGPT » copie le contexte et les instructions de format.
+Mobile : le partage Android existant détecte le format lorsqu'un texte complet est transmis. Si ChatGPT n'envoie qu'un lien ou ne propose pas ailleurs, copier le bloc JSON, puis ouvrir Labo > Importer une synthèse. Mac : même procédure via presse-papiers, sans extension ni connexion directe à ChatGPT.
+Synchronisation : événements Labo immuables dans le Carnet existant, médias originaux, reçus et transport Drive inchangés. Mettre à jour Mac et Mobile ensemble avant d'utiliser les nouvelles fonctions.
+Tests : DOM simulé, migration, import, répétition, configuration courante, liens, duplication, transfert et réception Drive simulés avec Blob et SHA-256. Pas de test sur appareils réels.
+
 ailleurs. RC16.141 · build 200162 / Mobile 1.6.41
 Carnet > Culture : nouvelle étiquette Peintures, disponible dans le filtre et à l'import.
 Dans la fenêtre d'une photo culturelle : bouton Note et étiquettes, saisie multiligne, modification et annulation. Aperçu de la note sur la vignette. Pas de modification ou copie du fichier original, ni changement de catégorie.
