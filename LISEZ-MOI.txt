@@ -1,3 +1,7 @@
+ailleurs. RC16.147 · build 200168 / Mobile 1.6.47
+Atelier : Tout, Idées, Esquisses ; titres automatiques pour les nouvelles idées et esquisses sur Mac, titres existants conservés, commentaires libres, potentiel facultatif de 0 à 100 % pour les idées seulement ; tri par date ou potentiel, esquisses colorées sur toute la vignette. Les anciens dossiers et catégories sont conservés dans les données. Mobile : modification du titre/commentaire/potentiel et transformation d’une idée en esquisse par proposition Drive, sans écrasement silencieux. Les captures non nommées reçoivent leur numéro sur le Mac.
+Dates historiques tirées de la première prise si disponible, sinon non renseignées. Les idées sans potentiel (y compris les esquisses dans Tout) suivent les idées évaluées.
+
 ailleurs. RC16.146 · build 200167 / Mobile 1.6.46
 Labo : aucune exploration préremplie imposée. Studio = pièce et photos, contour et recoins, obstacles et états portes/rideaux ; Explorations = configurations, prises directes, notes facultatives, duplication, référence et comparaison des différences ; Matériel = champs techniques par famille, aides facultatives, détails repliés. Ableton retiré des équipements proposés par défaut (fiches historiques préservées).
 Enregistrement rapide sans créer de recherche ; configuration libre enregistrée avec la prise. Plan de référence partagé, plan historique figé dans chaque prise. Envoi de pistes vers chanson/Atelier sur Mac, photos vers Photos par réemploi des médias. Envoi de pistes depuis Mobile vers chanson/Atelier non implémenté.

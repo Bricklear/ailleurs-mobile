@@ -191,3 +191,12 @@ dialog.carnet-note-dialog{width:min(640px,calc(100vw - 14px));max-width:calc(100
 .mirrorSongLink{display:block;text-align:left;width:100%;margin-top:5px;font-size:.88em;color:#a8d7d9;white-space:normal}.emotionFilterRow{display:flex;align-items:center;gap:4px;flex-shrink:0}.emotionFilterButton{padding:9px;font-size:15px}.emotionOption{display:block;width:100%;margin:5px 0;text-align:left}
 
 .mobile150-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.mobile150-tabs button{font-size:clamp(10px,2.7vw,15px);padding:8px 1px;letter-spacing:-.3px}.mobile150-choices .mobile150-picker-wrap{min-width:0;flex:1}
+
+/* Atelier — idées et esquisses */
+.mobile150-card.atelierCard{background:#102e3b;border:1px solid #335667;gap:8px}
+.mobile150-card.atelierSketch{background:color-mix(in srgb,#102e3b 65%,var(--item-color) 35%);border-color:color-mix(in srgb,#335667 45%,var(--item-color) 55%)}
+.atelierCardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:5px}.atelierCardHead .mobile150-card-title{flex:1;min-width:0;color:#e3f2f5}
+.atelierCardMore{flex:none;padding:4px 8px!important;min-height:30px!important}
+.atelierComment{white-space:pre-wrap;overflow-wrap:anywhere;color:#c1d5dc;font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.atelierPotential{display:flex;align-items:center;gap:6px;color:#b9d1da;font-size:12px}.atelierPotential progress{flex:1;min-width:0;width:0;height:7px;accent-color:#69bdb9}
+.atelierSort{max-width:100%;min-height:36px;font-size:13px;align-self:flex-end;margin-top:5px}
