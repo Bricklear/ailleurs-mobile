@@ -1,3 +1,6 @@
+ailleurs. RC16.144 · build 200165 / Mobile 1.6.44
+Labo libre : explorations, configurations, matériel ; plan 2D et prises séparées Mac (validation matérielle à faire), microphone navigateur sur mobile. Les prises sont limitées à 180 s ou 65 Mo par piste. Les originaux ne sont pas modifiés.
+
 ailleurs. RC16.143 · build 200164 / Mobile 1.6.43
 Grilles : lorsque les six cordes sont à vide (aucune note frettée), aucun nom n'est attribué automatiquement. Les noms saisis explicitement sont conservés. Le capo et le diagramme restent visibles et les autres accords sont nommés comme auparavant.
 + Variante (Mac) : choix par défaut « Dupliquer l’original / la variante active » ou « Variante vide ». Une copie reste indépendante, avec nouveaux identifiants d’accords, structure, capo, slides, doigtés d’origine et annotations. La séquence et la variante principale existantes restent intactes.
